@@ -12,8 +12,10 @@ on:
     tags: ["v*"]
   workflow_dispatch:
 
+# Actions pinned by commit (the tag is in the comment), on majors that run on
+# Node 24. The token is read-only except for the release job.
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
@@ -39,8 +41,8 @@ jobs:
             flags: ""
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
         with:
           go-version-file: go.mod
       - name: Linux build dependencies
@@ -62,7 +64,7 @@ jobs:
           cd build/bin && ls -la
           app=$(ls -d *.app | head -1)
           ditto -c -k --keepParent "$app" "${{ matrix.output }}.zip"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: ${{ matrix.output }}
           path: |
@@ -74,12 +76,14 @@ jobs:
     needs: build
     runs-on: ubuntu-22.04
     if: startsWith(github.ref, 'refs/tags/')
+    permissions:
+      contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
           path: dist
           merge-multiple: true
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           path: src
           sparse-checkout: THIRD-PARTY-NOTICES.md
@@ -87,8 +91,10 @@ jobs:
       - name: Checksums
         run: |
           cp src/THIRD-PARTY-NOTICES.md dist/
-          cd dist && sha256sum * > SHA256SUMS.txt
-      - uses: softprops/action-gh-release@v2
+          # The glob is expanded before the redirection creates the file, so the
+          # list never names itself; the check proves it before publishing.
+          cd dist && sha256sum * > SHA256SUMS.txt && sha256sum -c SHA256SUMS.txt
+      - uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3
         with:
           files: dist/*
           generate_release_notes: true
