@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [Unreleased]
 
+### Added
+
+- **Verification from the files themselves** (engine and command line; the desktop screen follows). Hand over a proof document and any of the files it covers — the Email PDF, attachments, the deposit receipt of a registered delivery — and every check is recomputed: facts to leaf, leaf to Merkle root, root to timestamp token, signed decision to signature. Each file gets its own result, so one attachment and the proof are enough.
+- `mailstone-verify`, a command-line front end to the same engine (`--json` for a machine-readable report; exit status 0 conforming, 1 otherwise, 2 on input error).
+- Reader for the proof documents issued so far (certified-email proof and registered-delivery proof bundle), which have no machine-readable annex: Merkle proofs, timestamp tokens, event facts and the signed decision are read back from the printed text, whatever the language of the document. A value misread from the page makes a check fail; it cannot make one pass.
+- `internal/pdftext`: text of Chromium-rendered PDFs through the fonts' ToUnicode tables, with ligatures expanded.
+
+### Changed
+
+- New dependency: `github.com/digitorus/pdf` (BSD-3-Clause), to read the proof documents.
+
 ## [2.1.1] - 2026-11-14
 
 ### Added

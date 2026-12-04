@@ -53,7 +53,7 @@ Thanks for taking the time to help. The Verifier exists so anyone can independen
 The Verifier is intentionally minimal:
 
 - It runs **offline**.
-- It depends only on Go's standard library plus `github.com/digitorus/timestamp`, `github.com/smallstep/pkcs7`, and `github.com/wailsapp/wails/v2`.
+- It depends only on Go's standard library plus `github.com/digitorus/timestamp`, `github.com/digitorus/pdf`, `github.com/smallstep/pkcs7`, and `github.com/wailsapp/wails/v2`.
 - It does not embed MailStone-specific secrets, branding theming, or telemetry.
 
 PRs that add network calls, telemetry, analytics, or proprietary dependencies will be declined. Changes to the verification logic must be backed by the relevant standard (RFC 3161, RFC 6234 for SHA-256, the proof-document spec linked from the README).
