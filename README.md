@@ -19,7 +19,7 @@ Four tools remain for checking a single value by hand (the advanced mode):
 3. **Merkle Verifier** - Verify that a hash is included in a Merkle tree and reconstruct the root
 4. **ERE Verifier** - Check the recipient's Ed25519 decision signature and recompute the evidence hash of every event of a delivery
 
-**Current version: 2.2.0** — see [CHANGELOG.md](CHANGELOG.md). New in 2.2: verification by dropping the files, the electronic seal, the origin of a proof established against published [trust anchors](docs/trust-anchors.md), optional reading of the Stellar ledger, the verification record, and the `mailstone-verify` command line.
+**Current version: 2.2.0** — see [CHANGELOG.md](CHANGELOG.md). New in 2.2: verification by dropping the files, the electronic seal, the origin of a proof established against published [trust anchors](docs/trust-anchors.md), optional reading of the Stellar ledger, the verification record, and the `msnv` command line.
 
 ---
 
@@ -30,7 +30,7 @@ Four tools remain for checking a single value by hand (the advanced mode):
 - ✅ **Electronic seal** - A file changed after it was sealed is rejected, down to one byte appended
 - ✅ **Stellar ledger, on request** - The anchoring transaction must carry the Merkle root and come from a MailStone account; only transaction hashes are sent
 - ✅ **Verification record** - A PDF (and JSON) stating the verdict, the fingerprint of every file, each check, and the fingerprint of the executable that ran
-- ✅ **Command line** - `mailstone-verify`, the same engine for scripts and audits
+- ✅ **Command line** - `msnv`, the same engine for scripts and audits
 - ✅ **SHA-256 Hash Calculation** - Fast and secure hashing of any file
 - ✅ **RFC 3161 Timestamp Verification** - Signature checked against the embedded TSA certificate; provider, date, serial number, hash algorithm, signer identity; optional check that the token covers a given hash (a Merkle root, a file)
 - ✅ **Merkle Tree Verification** - Reconstruct Merkle root and verify leaf inclusion (single-leaf ERE blocks and multi-leaf V2 blocks)
@@ -104,7 +104,7 @@ Download the latest release for your platform from the [Releases](https://github
 
 `SHA256SUMS.txt` next to the binaries lets you check what you downloaded. Do check: the trust anchors protect you against a forged proof, not against a forged Verifier. The verification record prints the fingerprint of the executable that produced it, to compare with the same list.
 
-The command-line tool is published for the same platforms as `mailstone-verify-<os>-<arch>`.
+The command-line tool is published for the same platforms as `msnv-<os>-<arch>`.
 
 On Linux, run `build/linux/install.sh` once (after `wails build`, or from a release archive): it installs the binary in `~/.local/bin`, the `.desktop` entry and the icon theme files. GNOME takes the dock and switcher icon from that entry, not from the window — without it the app shows a dark placeholder. `install.sh --remove` undoes it.
 
@@ -191,11 +191,11 @@ The proof documents issued so far carry no machine-readable annex: the Verifier 
 #### From the command line
 
 ```bash
-mailstone-verify proof.pdf email.pdf attachment.docx          # exit status 0 conforming, 1 otherwise, 2 input error
-mailstone-verify --stellar --lang fr --pv record.pdf folder/   # ledger, French, verification record
-mailstone-verify --json proof.pdf email.pdf                    # machine-readable report
-mailstone-verify --horizon public=https://horizon.example.org --stellar proof.pdf   # another Horizon server
-mailstone-verify --anchors                                     # the trust anchors of this version
+msnv proof.pdf email.pdf attachment.docx          # exit status 0 conforming, 1 otherwise, 2 input error
+msnv --stellar --lang fr --pv record.pdf folder/   # ledger, French, verification record
+msnv --json proof.pdf email.pdf                    # machine-readable report
+msnv --horizon public=https://horizon.example.org --stellar proof.pdf   # another Horizon server
+msnv --anchors                                     # the trust anchors of this version
 ```
 
 "Conforming" in the exit status is about integrity; the origin and the environment are in the report.
@@ -366,7 +366,7 @@ The Merkle JSON should follow this format (from MailStone proof documents):
 mailstone-verifier/
 ├── main.go                 # Wails entry point
 ├── app.go                  # Backend API (VerifyFiles, SaveRecord, CalculateHash, DecodeTimestamp, VerifyMerkle, …)
-├── cmd/mailstone-verify/   # Command line on the same engine
+├── cmd/msnv/   # Command line on the same engine
 ├── internal/
 │   ├── verify/             # The engine: checks, verdict, origin, report (English / French)
 │   ├── legacy/             # Reader of the proof documents issued so far

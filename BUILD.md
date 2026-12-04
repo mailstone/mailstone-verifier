@@ -255,11 +255,11 @@ Cross-compiling Wails apps requires the target platform's CGO toolchain. If a ta
 
 ## Command-line tool
 
-`mailstone-verify` runs the same engine without the interface. It is plain Go, needs neither Wails nor WebKit, and cross-compiles to every platform:
+`msnv` runs the same engine without the interface. It is plain Go, needs neither Wails nor WebKit, and cross-compiles to every platform:
 
 ```bash
-make cli                       # build/bin/mailstone-verify
-GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -o mailstone-verify.exe ./cmd/mailstone-verify
+make cli                       # build/bin/msnv
+GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -o msnv.exe ./cmd/msnv
 ```
 
 ## If `wails build` fails with "package … without types was imported"

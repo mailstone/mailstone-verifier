@@ -1,7 +1,7 @@
-// Command mailstone-verify verifies a MailStone proof from the command line,
+// Command msnv verifies a MailStone proof from the command line,
 // with the same engine as the desktop application.
 //
-//	mailstone-verify [options] <proof.pdf> [email.pdf attachment… receipt.pdf]
+//	msnv [options] <proof.pdf> [email.pdf attachment… receipt.pdf]
 //
 // Exit status: 0 conforming, 1 non-conforming or nothing verifiable, 2 usage
 // or input error. "Conforming" is about integrity; the origin and the
@@ -37,7 +37,7 @@ func main() {
 	version := flag.Bool("version", false, "print the version and exit")
 	anchors := flag.Bool("anchors", false, "print the trust anchors compiled into this version and exit")
 	flag.Usage = func() {
-		fmt.Fprintln(os.Stderr, "usage: mailstone-verify [--json] [--lang fr] [--stellar] [--pv record.pdf] <proof.pdf> [email.pdf attachment… receipt.pdf]")
+		fmt.Fprintln(os.Stderr, "usage: msnv [--json] [--lang fr] [--stellar] [--pv record.pdf] <proof.pdf> [email.pdf attachment… receipt.pdf]")
 		flag.PrintDefaults()
 	}
 	flag.Parse()
@@ -58,7 +58,7 @@ func main() {
 	var opt verify.Options
 	sources, err := sourcesOf(horizon)
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "mailstone-verify:", err)
+		fmt.Fprintln(os.Stderr, "msnv:", err)
 		os.Exit(2)
 	}
 	if *ledger || len(horizon) > 0 {
@@ -66,7 +66,7 @@ func main() {
 	}
 	rep, err := verify.Run(flag.Args(), opt)
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "mailstone-verify:", err)
+		fmt.Fprintln(os.Stderr, "msnv:", err)
 		os.Exit(2)
 	}
 	rep.Localize(*lang)
@@ -79,7 +79,7 @@ func main() {
 			}
 		}
 		if err != nil {
-			fmt.Fprintln(os.Stderr, "mailstone-verify: verification record:", err)
+			fmt.Fprintln(os.Stderr, "msnv: verification record:", err)
 			os.Exit(2)
 		}
 	}

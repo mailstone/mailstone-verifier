@@ -85,13 +85,13 @@ jobs:
           mkdir -p build/bin
           for target in linux/amd64 windows/amd64 darwin/amd64 darwin/arm64; do
             ext=""; [ "${target%/*}" = windows ] && ext=".exe"
-            CGO_ENABLED=0 GOOS=${target%/*} GOARCH=${target#*/} go build -trimpath -ldflags "-s -w" -o "build/bin/mailstone-verify-${target%/*}-${target#*/}$ext" ./cmd/mailstone-verify
+            CGO_ENABLED=0 GOOS=${target%/*} GOARCH=${target#*/} go build -trimpath -ldflags "-s -w" -o "build/bin/msnv-${target%/*}-${target#*/}$ext" ./cmd/msnv
           done
           ls -la build/bin
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
-          name: mailstone-verify
-          path: build/bin/mailstone-verify-*
+          name: msnv
+          path: build/bin/msnv-*
 
   release:
     needs: [build, cli]

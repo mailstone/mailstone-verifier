@@ -5,7 +5,7 @@ MailStone Verifier answers two questions about a proof, separately.
 - **Integrity**: the files are exactly those that were timestamped and anchored. This is pure recomputation and needs no trust in anyone.
 - **Origin**: the proof was issued by MailStone. Recomputation cannot answer that: anyone can build a Merkle tree, write its root in a Stellar memo, obtain a timestamp from any authority and sign a PDF with a home-made certificate named "MailStone".
 
-The origin is therefore established against the anchors below, which are compiled into the tool (`internal/trust`). They never come from the document under verification, since a forger would write their own. They are public data: certificates of authorities and public account identifiers. Each verification record prints the list of the version that produced it, and `mailstone-verify --anchors` prints it too.
+The origin is therefore established against the anchors below, which are compiled into the tool (`internal/trust`). They never come from the document under verification, since a forger would write their own. They are public data: certificates of authorities and public account identifiers. Each verification record prints the list of the version that produced it, and `msnv --anchors` prints it too.
 
 A new anchor (a renewed certificate, a new account, a new authority) ships with a new version of the Verifier. Old anchors stay.
 
