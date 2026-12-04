@@ -91,7 +91,7 @@ type Document struct {
 	ID     string // "C", "R", "P1", "P2"…
 	Kind   string
 	SHA256 string
-	Size   int64
+	Size   int64  // in bytes; 0 when the issuer did not record it: the line then leaves it out
 	Name   string // attachments: the file name, any characters
 }
 
@@ -172,7 +172,11 @@ func (b *Block) Lines() ([]string, error) {
 		add("EMETTEUR COMPTE: %s %s", a.Network, a.ID)
 	}
 	for _, d := range b.Documents {
-		add("DOCUMENT %s: %s %s %d", d.ID, d.Kind, d.SHA256, d.Size)
+		if d.Size > 0 {
+			add("DOCUMENT %s: %s %s %d", d.ID, d.Kind, d.SHA256, d.Size)
+		} else {
+			add("DOCUMENT %s: %s %s", d.ID, d.Kind, d.SHA256)
+		}
 		if d.Name != "" {
 			b64("NOM-b64 "+d.ID, []byte(d.Name))
 		}
@@ -439,12 +443,15 @@ func decode(lines []string) (*Block, error) {
 				return nil, bad(l)
 			}
 		case "DOCUMENT":
-			if len(args) != 1 || len(f) != 3 || !hexRe.MatchString(f[1]) {
+			if len(args) != 1 || len(f) < 2 || len(f) > 3 || !hexRe.MatchString(f[1]) {
 				return nil, bad(l)
 			}
-			size, err := strconv.ParseInt(f[2], 10, 64)
-			if err != nil {
-				return nil, bad(l)
+			var size int64 // optional: the issuer may not have recorded it
+			if len(f) == 3 {
+				var err error
+				if size, err = strconv.ParseInt(f[2], 10, 64); err != nil || size <= 0 {
+					return nil, bad(l)
+				}
 			}
 			docs[arg(0)] = len(b.Documents)
 			b.Documents = append(b.Documents, Document{ID: arg(0), Kind: f[0], SHA256: f[1], Size: size})

@@ -68,7 +68,7 @@ In the order a writer emits them.
 | `GENERE:` | Date the dossier was generated, RFC 3339, UTC |
 | `EMETTEUR CACHET:` | SHA-256 of the certificate the dossier is sealed with |
 | `EMETTEUR COMPTE:` | Network and Stellar account the anchorings were sent from; one line per network used |
-| `DOCUMENT <id>:` | Kind (`contenu`, `recepisse`, `piece-jointe`), SHA-256 of the file, size in bytes |
+| `DOCUMENT <id>:` | Kind (`contenu`, `recepisse`, `piece-jointe`), SHA-256 of the file, then its size in bytes when the issuer recorded it (a dossier regenerated for a document issued before sizes were recorded leaves it out). The receipt line is absent when its hash was not recorded |
 | `NOM-b64 <id>:` | Name of an attachment |
 | `ETAPE <id>:` | Registered delivery: kind of event — `depot`, `contenu`, `emission`, `remise`, `presentation`, `decision`, `expiration`, `annulation` |
 | `FAIT <id> <name>:` / `FAIT-b64 <id> <name>:` | A fact of the event, under the name the platform hashes it (`ere_id`, `subject`, `content_hash`, `submitted_at`…), with the exact value that was hashed |
