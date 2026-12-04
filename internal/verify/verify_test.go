@@ -48,7 +48,7 @@ func (s set) inputs(names ...string) []Input {
 
 func run(t *testing.T, ins []Input) *Report {
 	t.Helper()
-	r, err := RunInputs(ins)
+	r, err := RunInputs(ins, Options{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -199,10 +199,10 @@ func TestAlteredValuesAreDetected(t *testing.T) {
 
 func TestProofSelection(t *testing.T) {
 	mail, ere := loadSet(t, "mail"), loadSet(t, "ere-accepted")
-	if _, err := RunInputs([]Input{{Path: "a.txt", SHA256: mail.sums["conditions.txt"]}}); !errors.Is(err, ErrNoProof) {
+	if _, err := RunInputs([]Input{{Path: "a.txt", SHA256: mail.sums["conditions.txt"]}}, Options{}); !errors.Is(err, ErrNoProof) {
 		t.Errorf("no proof: err = %v", err)
 	}
-	if _, err := RunInputs([]Input{mail.proof, ere.proof}); !errors.Is(err, ErrSeveralProofs) {
+	if _, err := RunInputs([]Input{mail.proof, ere.proof}, Options{}); !errors.Is(err, ErrSeveralProofs) {
 		t.Errorf("two proofs: err = %v", err)
 	}
 }
@@ -248,7 +248,7 @@ func TestCorpus(t *testing.T) {
 		if len(files) == 0 {
 			continue
 		}
-		r, err := Run(files)
+		r, err := Run(files, Options{})
 		if err != nil {
 			t.Errorf("%s: %v", filepath.Base(d), err)
 			continue

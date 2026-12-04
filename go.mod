@@ -7,6 +7,7 @@ toolchain go1.26.10
 require (
 	github.com/digitorus/pdf v0.2.0
 	github.com/digitorus/timestamp v0.0.0-20231217203849-220c5c2851b7
+	github.com/go-pdf/fpdf v0.9.0
 	github.com/smallstep/pkcs7 v0.2.1
 	github.com/wailsapp/wails/v2 v2.10.2
 )
