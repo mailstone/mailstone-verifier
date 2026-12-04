@@ -176,7 +176,7 @@ func (a *App) VerifyEreDecision(req EreDecisionRequest) (*signature.Result, erro
 }
 
 // EreEvidenceRequest is the input for an evidence-hash recomputation: the
-// stage and the facts the proof document prints for it.
+// stage and the facts the proof dossier prints for it.
 type EreEvidenceRequest struct {
 	Stage  string            `json:"stage"`
 	Fields map[string]string `json:"fields"`
@@ -273,11 +273,11 @@ func (a *App) ConfirmDialog(title, message string) (bool, error) {
 	return res == "Yes" || res == "Ok", nil
 }
 
-// SelectFiles opens a file dialog for several files: the proof document and
+// SelectFiles opens a file dialog for several files: the proof dossier and
 // the files to check against it.
 func (a *App) SelectFiles() ([]string, error) {
 	paths, err := runtime.OpenMultipleFilesDialog(a.ctx, runtime.OpenDialogOptions{
-		Title:   "Select the proof document and the files to check",
+		Title:   "Select the proof dossier and the files to check",
 		Filters: []runtime.FileFilter{{DisplayName: "All Files", Pattern: "*.*"}},
 	})
 	if err != nil {
@@ -302,7 +302,7 @@ type VerifyResponse struct {
 	Error     string         `json:"error"`
 }
 
-// VerifyFiles verifies a proof document and the files handed over with it.
+// VerifyFiles verifies a proof dossier and the files handed over with it.
 func (a *App) VerifyFiles(req VerifyRequest) VerifyResponse {
 	var opt verify.Options
 	if req.Stellar {

@@ -125,7 +125,7 @@ func (v *legacyRun) stageStep(st legacy.Stage, res *evidence.Result, err error) 
 		values = append(values, val("hashed.bytes (hex)", res.Preimage))
 		redo = append(redo, fmt.Sprintf("printf '%%s' %s | xxd -r -p | sha256sum", res.Preimage))
 	} else {
-		redo = append(redo, "# the leaf of this event is the SHA-256 of the Email PDF itself: see the fingerprint of that file")
+		redo = append(redo, "# the leaf of this event is the SHA-256 of the content proof itself: see the fingerprint of that file")
 	}
 	values = append(values, val("leaf.computed", res.LeafHash), val("leaf.stated", st.LeafHash))
 	v.r.step("event.leaf", status, title, m("st.event.how"), values, redo...)

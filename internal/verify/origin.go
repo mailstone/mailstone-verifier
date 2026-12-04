@@ -23,10 +23,10 @@ func leafKind(entity string) T {
 }
 
 // sealOf reports the electronic seal of a document MailStone seals: the proof
-// document, the Email PDF, the deposit receipt. Other files (attachments) are
+// document, the content proof, the deposit receipt. Other files (attachments) are
 // the sender's own and are not expected to carry it.
 func (v *legacyRun) sealOf(f *File, s *seal.Result) {
-	if s == nil || (f.Role != RoleProof && f.Role != RoleEmailPDF && f.Role != RoleReceipt) {
+	if s == nil || (f.Role != RoleProof && f.Role != RoleContentProof && f.Role != RoleReceipt) {
 		return
 	}
 	subject := m("s.seal", f.Name)
@@ -180,7 +180,7 @@ func (v *legacyRun) coverage() {
 	for h, ref := range v.leaves {
 		switch {
 		case ref.entity == "email" || (h == v.contentSum && v.contentSum != ""):
-			docs[h] = RoleEmailPDF
+			docs[h] = RoleContentProof
 		case ref.entity == "attachment" || ref.entity == "ere_attachment":
 			docs[h] = RoleAttachment
 		}
@@ -198,7 +198,7 @@ func (v *legacyRun) coverage() {
 	sort.Slice(v.r.Missing, func(i, j int) bool {
 		a, b := v.r.Missing[i], v.r.Missing[j]
 		if a.Role != b.Role {
-			return a.Role == RoleEmailPDF
+			return a.Role == RoleContentProof
 		}
 		return a.SHA256 < b.SHA256
 	})

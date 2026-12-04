@@ -77,13 +77,13 @@
             <div class="tab-content active" id="verify-tab">
                 <div class="card">
                     <h2 data-i18n="v.title">Verify a proof</h2>
-                    <p class="description" data-i18n="v.desc">Drop the proof document and the files it covers. The Verifier checks that each file is exactly the one that was timestamped and anchored, and tells you who issued the proof.</p>
+                    <p class="description" data-i18n="v.desc">Drop the proof dossier and the files it covers. The Verifier checks that each file is exactly the one that was timestamped and anchored, and tells you who issued the proof.</p>
 
                     <div class="drop-zone" id="v-drop" style="--wails-drop-target: drop;">
                         <svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
                         <p class="drop-title" data-i18n="v.drop">Drop your files here</p>
                         <p class="drop-more" data-i18n="v.dropMore">To check other files against this proof, drop them here</p>
-                        <p class="drop-sub" data-i18n="v.dropSub">The proof document (PDF), then any of: the Email PDF, the attachments, the deposit receipt.</p>
+                        <p class="drop-sub" data-i18n="v.dropSub">The proof dossier (PDF), then any of: the content proof, the attachments, the deposit receipt.</p>
                         <div class="drop-actions">
                             <button class="btn btn-primary" id="v-browse" data-i18n="v.browse">Choose files…</button>
                             <button class="btn btn-secondary" id="v-new" data-i18n="v.reset">New verification</button>
@@ -146,7 +146,7 @@
                 <p class="advanced-note" data-i18n="adv.note"></p>
                 <div class="card">
                     <h2 data-i18n="hash.title">Calculate SHA-256 Hash</h2>
-                    <p class="description" data-i18n="hash.desc">Select a file (Email PDF, Attachment, or ACK JSON) to calculate its SHA-256 hash.</p>
+                    <p class="description" data-i18n="hash.desc">Select a file (content proof, Attachment, or ACK JSON) to calculate its SHA-256 hash.</p>
 
                     <div class="file-upload-area" id="hash-drop-zone">
                         <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -185,7 +185,7 @@
                 <p class="advanced-note" data-i18n="adv.note"></p>
                 <div class="card">
                     <h2 data-i18n="ts.title">Decode RFC 3161 TimeStamp</h2>
-                    <p class="description" data-mk="T" data-i18n="ts.desc">Paste the Base64-encoded TSA timestamp token from your proof document.</p>
+                    <p class="description" data-mk="T" data-i18n="ts.desc">Paste the Base64-encoded TSA timestamp token from your proof dossier.</p>
 
                     <textarea
                         id="timestamp-input"
@@ -232,7 +232,7 @@
                     <p class="description" data-i18n="merkle.desc">Verify that a hash is included in the Merkle tree and reconstruct the root.</p>
 
                     <div class="input-group">
-                        <label for="merkle-json-input" data-mk="M" data-i18n="merkle.json">Merkle JSON (from proof document):</label>
+                        <label for="merkle-json-input" data-mk="M" data-i18n="merkle.json">Merkle JSON (from proof dossier):</label>
                         <textarea
                             id="merkle-json-input"
                             class="input-textarea"
@@ -288,7 +288,7 @@
                 <p class="advanced-note" data-i18n="adv.note"></p>
                 <div class="card">
                     <h2 data-i18n="ere.sig.title">Recipient Decision Signature (Ed25519)</h2>
-                    <p class="description" data-i18n="ere.sig.desc">The recipient signed their decision (accept / refuse) with a private key that never left their device. Give the verifier the three elements printed in the proof document — the signed text, the public key and the signature — and it answers true or false. Nothing is recomputed or compared by hand.</p>
+                    <p class="description" data-i18n="ere.sig.desc">The recipient signed their decision (accept / refuse) with a private key that never left their device. Give the verifier the three elements printed in the proof dossier — the signed text, the public key and the signature — and it answers true or false. Nothing is recomputed or compared by hand.</p>
                     <div class="where-to-find" data-i18n-html="ere.sig.where"></div>
 
                     <div class="input-group">
@@ -333,7 +333,7 @@
                         <label for="ere-stage-select" data-i18n="ere.ev.event">Event:</label>
                         <select id="ere-stage-select" class="input-text">
                             <option value="deposit" data-i18n="ere.ev.stage.deposit">Deposit (receipt)</option>
-                            <option value="content" data-i18n="ere.ev.stage.content">Content (Email PDF)</option>
+                            <option value="content" data-i18n="ere.ev.stage.content">Content proof</option>
                             <option value="emission" data-i18n="ere.ev.stage.emission">Dispatch to the sending service</option>
                             <option value="delivery" data-i18n="ere.ev.stage.delivery">First presentation</option>
                             <option value="presentation" data-i18n="ere.ev.stage.presentation">Later presentation (reminder)</option>

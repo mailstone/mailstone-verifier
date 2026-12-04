@@ -53,10 +53,10 @@ A token signed by any other authority is reported as unknown to this version, an
 
 | Situation | Origin |
 |---|---|
-| The proof document carries MailStone's seal, and nothing contradicts it | established |
+| The proof dossier carries MailStone's seal, and nothing contradicts it | established |
 | No seal (the file was saved again by another program), and the ledger confirms that every anchoring was sent by a MailStone account | established |
 | No seal, and the ledger was not consulted or did not confirm every anchoring | not established |
-| The proof document is sealed by anyone else | not established |
+| The proof dossier is sealed by anyone else | not established |
 | An anchoring transaction was sent by another account | not established |
 | A timestamp token was signed by an unknown authority | not established |
 

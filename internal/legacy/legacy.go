@@ -1,6 +1,6 @@
-// Package legacy reads the proof documents MailStone issued before the
+// Package legacy reads the proof dossiers MailStone issued before the
 // machine-readable annex existed: the certified-email proof ("Dossier de
-// Preuve") and the registered-delivery proof bundle ("Dossier de preuve ERE").
+// Preuve") and the registered-delivery proof dossier ("Dossier de preuve ERE").
 //
 // Those documents were laid out for people. Labels are translated, values are
 // glued to their labels, long digests wrap, and page footers land in the
@@ -32,13 +32,13 @@ import (
 	"mailstone-verifier/internal/pdftext"
 )
 
-// Product of a proof document.
+// Product of a proof dossier.
 const (
 	ProductMail = "mail" // certified email
 	ProductERE  = "ere"  // registered electronic delivery
 )
 
-// Proof is everything a legacy proof document states that can be verified.
+// Proof is everything a legacy proof dossier states that can be verified.
 type Proof struct {
 	Product    string
 	Reference  string // email id or ERE id (UUID), empty if not found
@@ -48,7 +48,7 @@ type Proof struct {
 	Decision   *Decision // registered delivery, when the recipient decided
 	// Journal is true when the document prints the audit journal of a
 	// registered delivery (JSON that is not a Merkle proof). It identifies a
-	// proof bundle downloaded before anything was anchored.
+	// proof dossier downloaded before anything was anchored.
 	Journal bool
 	// Notes are reading incidents that did not prevent parsing (a JSON block
 	// that would not decode, a token cut short). They are reported to the
@@ -110,7 +110,7 @@ var factFields = []string{
 
 const leafHashField = "leaf_hash"
 
-// Parse reads a legacy proof document from its text.
+// Parse reads a legacy proof dossier from its text.
 func Parse(doc *pdftext.Document) *Proof {
 	p := &Proof{Product: ProductMail}
 	lines := doc.Lines

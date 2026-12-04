@@ -58,7 +58,7 @@ func (t T) In(lang string) string {
 // catalog holds every text of a report: English, then French.
 var catalog = map[string][2]string{
 	// Subjects
-	"s.proof":    {"proof document", "document de preuve"},
+	"s.proof":    {"proof dossier", "Dossier de preuve"},
 	"s.leaf":     {"leaf %s", "feuille %s"},
 	"s.event":    {"event: %s", "étape : %s"},
 	"s.token":    {"timestamp token %s", "jeton d'horodatage %s"},
@@ -80,7 +80,7 @@ var catalog = map[string][2]string{
 	"stage.expiry":       {"expiry", "expiration"},
 
 	// Kinds of leaf
-	"leaf.email":          {"Email PDF", "PDF Email"},
+	"leaf.email":          {"content proof", "Preuve de contenu"},
 	"leaf.attachment":     {"attachment", "pièce jointe"},
 	"leaf.ere":            {"event", "étape"},
 	"leaf.ere_attachment": {"attachment", "pièce jointe"},
@@ -123,7 +123,7 @@ var catalog = map[string][2]string{
 
 	// Seal
 	"seal.none":        {"this file carries no electronic seal", "ce fichier ne porte pas de cachet électronique"},
-	"seal.none.proof":  {"the proof document carries no electronic seal: it may have been saved again by another program. Its origin can only be established by the ledger", "le document de preuve ne porte pas de cachet électronique : il a peut-être été réenregistré par un autre logiciel. Son origine ne peut être établie que par le registre"},
+	"seal.none.proof":  {"the proof dossier carries no electronic seal: it may have been saved again by another program. Its origin can only be established by the ledger", "le Dossier de preuve ne porte pas de cachet électronique : il a peut-être été réenregistré par un autre logiciel. Son origine ne peut être établie que par le registre"},
 	"seal.appended":    {"the file was changed after it was sealed: data was added after the seal", "le fichier a été modifié après avoir été cacheté : des données ont été ajoutées après le cachet"},
 	"seal.broken":      {"the file was changed after it was sealed: its content no longer matches the seal", "le fichier a été modifié après avoir été cacheté : son contenu ne correspond plus au cachet"},
 	"seal.intact":      {"the file is exactly what was sealed by %q on %s", "le fichier est exactement celui qui a été cacheté par « %s » le %s"},
@@ -149,19 +149,19 @@ var catalog = map[string][2]string{
 	"env.test":        {"test", "test"},
 
 	// Origin
-	"origin.seal":          {"the proof document carries the seal of MailStone", "le document de preuve porte le cachet de MailStone"},
+	"origin.seal":          {"the proof dossier carries the seal of MailStone", "le Dossier de preuve porte le cachet de MailStone"},
 	"origin.ledger":        {"every anchoring transaction was sent by an account of MailStone", "chaque transaction d'ancrage a été émise par un compte de MailStone"},
-	"origin.no.seal":       {"the proof document carries no seal and the ledger was not consulted", "le document de preuve ne porte pas de cachet et le registre n'a pas été consulté"},
-	"origin.no.sealLedger": {"the proof document carries no seal and the ledger did not confirm every anchoring", "le document de preuve ne porte pas de cachet et le registre n'a pas confirmé tous les ancrages"},
-	"origin.no.untrusted":  {"the seal of the proof document is not the seal of MailStone", "le cachet du document de preuve n'est pas celui de MailStone"},
+	"origin.no.seal":       {"the proof dossier carries no seal and the ledger was not consulted", "le Dossier de preuve ne porte pas de cachet et le registre n'a pas été consulté"},
+	"origin.no.sealLedger": {"the proof dossier carries no seal and the ledger did not confirm every anchoring", "le Dossier de preuve ne porte pas de cachet et le registre n'a pas confirmé tous les ancrages"},
+	"origin.no.untrusted":  {"the seal of the proof dossier is not the seal of MailStone", "le cachet du Dossier de preuve n'est pas celui de MailStone"},
 	"origin.no.account":    {"an anchoring transaction was sent by an account that is not one of MailStone", "une transaction d'ancrage a été émise par un compte qui n'est pas un compte de MailStone"},
 	"origin.no.tsa":        {"a timestamp token was signed by an authority this version does not know", "un jeton d'horodatage a été signé par une autorité que cette version ne connaît pas"},
 	"origin.no.network":    {"the anchoring network is not one this version knows", "le réseau d'ancrage n'est pas connu de cette version"},
 	"origin.update":        {"If the document is recent, a newer version of the Verifier may know this anchor.", "Si le document est récent, une version plus récente du Verifier connaît peut-être cette ancre."},
 
 	// Files
-	"file.proof":        {"proof document, in the format issued until now: its values are read back from the printed text", "document de preuve, au format émis jusqu'à présent : ses valeurs sont relues dans le texte imprimé"},
-	"file.early":        {"cannot be checked yet: the proof document holds no anchored fingerprint", "ne peut pas encore être contrôlé : le document de preuve ne contient aucune empreinte ancrée"},
+	"file.proof":        {"proof dossier, in the format issued until now: its values are read back from the printed text", "Dossier de preuve, au format émis jusqu'à présent : ses valeurs sont relues dans le texte imprimé"},
+	"file.early":        {"cannot be checked yet: the proof dossier holds no anchored fingerprint", "ne peut pas encore être contrôlé : le Dossier de preuve ne contient aucune empreinte ancrée"},
 	"file.path":         {"its fingerprint is in the proof, but the Merkle path does not hold", "son empreinte figure dans la preuve, mais le chemin de Merkle ne tient pas"},
 	"file.untimed":      {"its fingerprint is anchored, but no valid timestamp token covers it", "son empreinte est ancrée, mais aucun jeton d'horodatage valide ne la couvre"},
 	"file.ok":           {"identical to the original: fingerprint found in the proof, anchored under root %s (transaction %s, Stellar %s), timestamped %s", "identique à l'original : empreinte retrouvée dans la preuve, ancrée sous la racine %s (transaction %s, Stellar %s), horodatée le %s"},
@@ -172,7 +172,7 @@ var catalog = map[string][2]string{
 
 	// Steps of the detailed record
 	"st.file":         {"Fingerprint of the file %s", "Empreinte du fichier %s"},
-	"st.file.how":     {"SHA-256 of the bytes of the file. The file is a document of the proof when this fingerprint is the leaf of a Merkle path printed in the proof document.", "SHA-256 des octets du fichier. Le fichier est un document de la preuve lorsque cette empreinte est la feuille d'un chemin de Merkle imprimé dans le document de preuve."},
+	"st.file.how":     {"SHA-256 of the bytes of the file. The file is a document of the proof when this fingerprint is the leaf of a Merkle path printed in the proof dossier.", "SHA-256 des octets du fichier. Le fichier est un document de la preuve lorsque cette empreinte est la feuille d'un chemin de Merkle imprimé dans le Dossier de preuve."},
 	"st.merkle":       {"Merkle path of a leaf (%s) up to the root of its batch", "Chemin de Merkle d'une feuille (%s) jusqu'à la racine de son lot"},
 	"st.merkle.how":   {"At each level, the node is SHA-256(left || right), on the 32 raw bytes of each hash, not on their hexadecimal text. The sibling is placed on the side the proof states (LEFT or RIGHT). The last node must equal the root the proof states; that root is what the timestamp token covers and what the Stellar memo carries.", "À chaque niveau, le nœud est SHA-256(gauche || droite), sur les 32 octets bruts de chaque empreinte et non sur leur écriture hexadécimale. Le voisin se place du côté qu'indique la preuve (LEFT ou RIGHT). Le dernier nœud doit être égal à la racine annoncée par la preuve ; cette racine est ce que couvre le jeton d'horodatage et ce que porte le mémo Stellar."},
 	"st.event":        {"Leaf of the event: %s", "Feuille de l'étape : %s"},
@@ -196,7 +196,7 @@ var catalog = map[string][2]string{
 	"head.nothing":     {"Nothing to verify yet", "Rien de vérifiable pour l'instant"},
 	"why.files.all":    {"The %d files handed over match the proof: %d of the %d document(s) it covers were found by their fingerprint, exactly as they were timestamped and anchored.", "Les %d fichiers déposés correspondent à la preuve : %d des %d document(s) qu'elle couvre ont été retrouvés par leur empreinte, tels qu'ils ont été horodatés et ancrés."},
 	"why.files.all.1":  {"The file handed over matches the proof: %d of the %d document(s) it covers was found by its fingerprint, exactly as it was timestamped and anchored.", "Le fichier déposé correspond à la preuve : %d des %d document(s) qu'elle couvre a été retrouvé par son empreinte, tel qu'il a été horodaté et ancré."},
-	"why.files.none":   {"The proof document is consistent: every fingerprint, path, token and signature it prints was recomputed. No other file was handed over: add the Email PDF or the attachments to check them (%d document(s) in the proof).", "Le document de preuve est cohérent : chaque empreinte, chemin, jeton et signature qu'il imprime a été recalculé. Aucun autre fichier n'a été déposé : ajoutez le PDF Email ou les pièces jointes pour les contrôler (%d document(s) dans la preuve)."},
+	"why.files.none":   {"The proof dossier is consistent: every fingerprint, path, token and signature it prints was recomputed. No other file was handed over: add the content proof or the attachments to check them (%d document(s) in the proof).", "Le Dossier de preuve est cohérent : chaque empreinte, chemin, jeton et signature qu'il imprime a été recalculé. Aucun autre fichier n'a été déposé : ajoutez la Preuve de contenu ou les pièces jointes pour les contrôler (%d document(s) dans la preuve)."},
 	"why.nothing":      {"Nothing is anchored yet in this document. Download it again once the delivery has been timestamped and anchored, then verify again.", "Rien n'est encore ancré dans ce document. Téléchargez-le de nouveau lorsque l'envoi aura été horodaté et ancré, puis vérifiez de nouveau."},
 	"why.test":         {"It was produced on a test environment of MailStone (Stellar test network).", "Il a été produit par un environnement de test de MailStone (réseau de test Stellar)."},
 	"why.unqualified":  {"At least one timestamp comes from MailStone's internal authority: it is not a qualified timestamp.", "Au moins un horodatage provient de l'autorité interne de MailStone : ce n'est pas un horodatage qualifié."},

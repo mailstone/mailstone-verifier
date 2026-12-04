@@ -1,8 +1,8 @@
 // Package verify runs the whole verification of a MailStone proof from the
-// files a user hands over: the proof document, and any of the documents it
-// covers (the Email PDF, attachments, the deposit receipt).
+// files a user hands over: the proof dossier, and any of the documents it
+// covers (the content proof, attachments, the deposit receipt).
 //
-// The proof document is the reference. Every other file is looked up in it by
+// The proof dossier is the reference. Every other file is looked up in it by
 // its SHA-256; a file the proof does not know is reported, never ignored.
 // From there each check is a recomputation: facts to leaf, leaf to Merkle
 // root, root to timestamp token, signed message to signature. Nothing is
@@ -61,17 +61,17 @@ const (
 
 // Role of a file in a proof.
 const (
-	RoleProof      = "proof"
-	RoleEmailPDF   = "email-pdf"
-	RoleAttachment = "attachment"
-	RoleReceipt    = "receipt"
-	RoleUnknown    = "unknown"
+	RoleProof        = "proof"
+	RoleContentProof = "content-proof"
+	RoleAttachment   = "attachment"
+	RoleReceipt      = "receipt"
+	RoleUnknown      = "unknown"
 )
 
-// Format of the proof document.
+// Format of the proof dossier.
 const FormatLegacy = "legacy" // values read back from the printed text
 
-// newerFormatMarker opens the machine-readable annex of the proof documents
+// newerFormatMarker opens the machine-readable annex of the proof dossiers
 // that follow the legacy format. This version cannot read it; it must say so
 // instead of calling such a document unreadable.
 const newerFormatMarker = "-----DEBUT DONNEES MAILSTONE-----"
@@ -354,7 +354,7 @@ func RunInputs(ins []Input, opt Options) (*Report, error) {
 	if opt.Now.IsZero() {
 		opt.Now = time.Now()
 	}
-	// The proof document is the PDF that carries Merkle proofs, event facts
+	// The proof dossier is the PDF that carries Merkle proofs, event facts
 	// or timestamp tokens. A registered delivery downloaded before anything
 	// was anchored carries none of them yet: it is recognised by its audit
 	// journal, and only when no other file qualifies.
@@ -428,9 +428,9 @@ func RunInputs(ins []Input, opt Options) (*Report, error) {
 
 // Errors of Run that the caller turns into a message for the user.
 var (
-	ErrNoProof       = errors.New("none of the files is a MailStone proof document")
-	ErrSeveralProofs = errors.New("several proof documents were given: verify one proof at a time")
-	ErrNewerFormat   = errors.New("this proof document is in a newer format than this version reads: update MailStone Verifier")
+	ErrNoProof       = errors.New("none of the files is a MailStone proof dossier")
+	ErrSeveralProofs = errors.New("several proof dossiers were given: verify one proof at a time")
+	ErrNewerFormat   = errors.New("this proof dossier is in a newer format than this version reads: update MailStone Verifier")
 )
 
 type legacyRun struct {
@@ -448,7 +448,7 @@ type legacyRun struct {
 
 	foreignAccount bool // an anchoring was sent by an account that is not MailStone's
 	unknownNetwork bool
-	contentSum     string // registered delivery: SHA-256 of the Email PDF
+	contentSum     string // registered delivery: SHA-256 of the content proof
 	depositLeaf    string
 }
 
@@ -681,7 +681,7 @@ func (v *legacyRun) file(in Input) File {
 	if ref, ok := v.leaves[in.SHA256]; ok {
 		f.Role = RoleAttachment
 		if ref.entity == "email" || in.SHA256 == v.contentSum {
-			f.Role = RoleEmailPDF
+			f.Role = RoleContentProof
 		}
 		f.Root, f.Transaction, f.Network = ref.root, ref.tx, ref.net
 		f.Timestamp = v.tokenOn[ref.root]
@@ -700,7 +700,7 @@ func (v *legacyRun) file(in Input) File {
 		return f
 	}
 	if in.SHA256 == v.contentSum && v.contentSum != "" {
-		f.Role, f.Status = RoleEmailPDF, Fail
+		f.Role, f.Status = RoleContentProof, Fail
 		f.detail = m("file.unanchored")
 		return f
 	}

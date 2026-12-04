@@ -160,7 +160,7 @@ func TestHeadlines(t *testing.T) {
 func TestCoverage(t *testing.T) {
 	s := loadSet(t, "mail")
 	r := run(t, s.inputs("releve.csv"))
-	if r.Documents != 3 || r.Verified != 1 || len(r.Missing) != 2 || r.Missing[0].Role != RoleEmailPDF {
+	if r.Documents != 3 || r.Verified != 1 || len(r.Missing) != 2 || r.Missing[0].Role != RoleContentProof {
 		t.Fatalf("documents=%d verified=%d missing=%+v", r.Documents, r.Verified, r.Missing)
 	}
 	if r := run(t, s.inputs("email.pdf", "conditions.txt", "releve.csv")); r.Verified != 3 || len(r.Missing) != 0 {

@@ -49,7 +49,7 @@ const (
 	Test       = "test"
 )
 
-// Stellar networks, as the proof documents name them.
+// Stellar networks, as the proof dossiers name them.
 const (
 	NetworkPublic  = "public"
 	NetworkTestnet = "testnet"

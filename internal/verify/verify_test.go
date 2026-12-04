@@ -77,7 +77,7 @@ func TestMailProofConforming(t *testing.T) {
 			t.Errorf("%s: chain incomplete: %+v", f.Name, f)
 		}
 	}
-	want := map[string]string{"proof.pdf": "proof/info", "email.pdf": "email-pdf/ok", "conditions.txt": "attachment/ok", "releve.csv": "attachment/ok"}
+	want := map[string]string{"proof.pdf": "proof/info", "email.pdf": "content-proof/ok", "conditions.txt": "attachment/ok", "releve.csv": "attachment/ok"}
 	for n, w := range want {
 		if roles[n] != w {
 			t.Errorf("%s = %s, want %s", n, roles[n], w)
