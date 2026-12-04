@@ -50,6 +50,8 @@ type Result struct {
 	SignatureOK bool   // the signature verifies over the signed ranges
 	Note        string // why not, when it does not
 
+	ByteRange [4]int // the signed ranges: offset and length, twice
+
 	Cert         *x509.Certificate // the seal certificate
 	Organisation string            // its organisation identifier
 	SignedAt     time.Time         // from the embedded timestamp when there is one, else the date the signature states
@@ -99,6 +101,7 @@ func Verify(data []byte, tr Trust, now time.Time) (*Result, error) {
 		r[i] = n
 	}
 	a, b, c, d := r[0], r[1], r[2], r[3]
+	res.ByteRange = r
 	if a < 0 || b < 0 || d < 0 || c < a+b || c+d > len(data) || c+d < c {
 		res.Note = "the signed ranges fall outside the file"
 		return res, nil

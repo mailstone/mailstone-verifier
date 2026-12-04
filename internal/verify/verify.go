@@ -166,7 +166,10 @@ type Report struct {
 	Files      []File      `json:"files"`
 	Anchorings []Anchoring `json:"anchorings"`
 	Checks     []Check     `json:"checks"`
-	Notes      []string    `json:"notes,omitempty"`
+	// Steps is the detailed record: every operation with its complete
+	// values, for an expert who wants to redo the verification by hand.
+	Steps []Step   `json:"steps"`
+	Notes []string `json:"notes,omitempty"`
 
 	LedgerConsulted bool      `json:"ledgerConsulted"`
 	Started         time.Time `json:"started"`
@@ -192,6 +195,9 @@ func (r *Report) Localize(lang string) *Report {
 	}
 	for i := range r.Files {
 		r.Files[i].Detail = r.Files[i].detail.In(lang)
+	}
+	for i := range r.Steps {
+		r.Steps[i].Title, r.Steps[i].Method = r.Steps[i].title.In(lang), r.Steps[i].method.In(lang)
 	}
 	r.Headline = r.headline.In(lang)
 	r.Explanation = r.Explanation[:0]
@@ -390,7 +396,7 @@ func RunInputs(ins []Input, opt Options) (*Report, error) {
 
 	r := &Report{Format: FormatLegacy, Product: proof.Product, Reference: proof.Reference, Notes: proof.Notes, Started: opt.Now,
 		// Never nil: the report is read as JSON by the page and by scripts.
-		Files: []File{}, Anchorings: []Anchoring{}, Checks: []Check{}, Explanation: []string{}}
+		Files: []File{}, Anchorings: []Anchoring{}, Checks: []Check{}, Steps: []Step{}, Explanation: []string{}}
 	v := &legacyRun{r: r, proof: proof, proofDoc: ins[proofIdx].Doc, opt: opt}
 	v.reading()
 	v.inclusions()
@@ -402,16 +408,20 @@ func RunInputs(ins []Input, opt Options) (*Report, error) {
 		Role: RoleProof, Status: Info, detail: m("file.proof")}
 	v.sealOf(&pf, ins[proofIdx].Seal)
 	r.Files = append(r.Files, pf)
+	v.sealStep(pf, ins[proofIdx].Seal)
 	for i, in := range ins {
 		if i != proofIdx {
 			f := v.file(in)
 			v.sealOf(&f, in.Seal)
 			r.Files = append(r.Files, f)
+			v.fileStep(f)
+			v.sealStep(f, in.Seal)
 		}
 	}
 	v.ledger()
 	v.coverage()
 	v.conclude(ins[proofIdx].Seal)
+	orderSteps(r)
 	r.Finished = time.Now()
 	return r.Localize(EN), nil
 }
@@ -491,6 +501,22 @@ func (v *legacyRun) inclusions() {
 			}
 			res, err := merkle.VerifyHash(h, &d)
 			ok := err == nil && res != nil && res.Success
+			var path []struct{ position, sibling string }
+			for _, n := range leaf.MerklePath {
+				path = append(path, struct{ position, sibling string }{n.Position, n.SiblingHash})
+			}
+			values, redo, got := climb(h, path)
+			values = append(values, val("root.computed", got), val("root.stated", root),
+				val("leaf.index", leaf.LeafIndex), val("batch.leaf_count", d.LeafCount),
+				val("anchoring.network", d.Blockchain.Network), val("anchoring.transaction", d.Blockchain.TxHash))
+			if len(path) == 0 {
+				redo = []string{"# a batch of one leaf: the leaf is the root"}
+			}
+			status := OK
+			if !ok {
+				status = Fail
+			}
+			v.r.step("merkle.path", status, m("st.merkle", leafKind(leaf.EntityType)), m("st.merkle.how"), values, redo...)
 			v.leaves[h] = &leafRef{entity: leaf.EntityType, root: root, tx: d.Blockchain.TxHash, net: d.Blockchain.Network, ok: ok}
 			if ok {
 				v.r.add("merkle.path", OK, m("s.leaf", short(h)), m("merkle.ok", leafKind(leaf.EntityType), short(root), len(leaf.MerklePath)))
@@ -508,6 +534,7 @@ func (v *legacyRun) stages() {
 	for _, st := range v.proof.Stages {
 		subject := m("s.event", m("stage."+st.Kind))
 		res, err := evidence.Compute(st.Kind, st.Fields)
+		v.stageStep(st, res, err)
 		switch {
 		case err != nil:
 			v.r.add("event.leaf", Fail, subject, m("event.hash.err", err.Error()))
@@ -570,6 +597,7 @@ func (v *legacyRun) tokens() {
 			who, v.unknownTSA = m("tsa.unknown"), true
 		}
 		v.r.add("timestamp.token", OK, subject, m("token.ok", tok.Signer.Subject.CommonName, what, short(h), date, who))
+		v.tokenStep(t.DER, tok, ref, isRoot)
 	}
 	var roots []string
 	for root := range v.rootOK {
@@ -627,6 +655,7 @@ func (v *legacyRun) decision() {
 			if res, err := signature.Verify(key, sig, d.Message); err == nil && res.Valid {
 				line := strings.Split(d.Message, "\n")
 				v.r.add("decision.signature", OK, subject, m("decision.ok", key, line[2], line[3]))
+				v.decisionStep(d.Message, key, sig, OK)
 				if staged == "" {
 					v.r.add("decision.anchored", Info, subject, m("decision.pending"))
 				}
@@ -635,6 +664,9 @@ func (v *legacyRun) decision() {
 		}
 	}
 	v.r.add("decision.signature", Fail, subject, m("decision.fail"))
+	if len(sigs) > 0 && len(d.KeyCandidatesB64) > 0 {
+		v.decisionStep(d.Message, d.KeyCandidatesB64[0], sigs[0], Fail)
+	}
 }
 
 // file places one handed-over file in the proof.

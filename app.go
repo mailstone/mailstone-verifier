@@ -338,7 +338,8 @@ func (a *App) LocalizeReport(lang string) *verify.Report {
 }
 
 // SaveRecord writes the verification record of the last proof verified:
-// format "pdf" for the procès-verbal, "json" for the data. It returns the
+// format "pdf" for the procès-verbal, "txt" for the detailed record (every
+// step with its values and the commands to redo it), "json" for the data. It returns the
 // path written, or "" when the reader cancelled.
 func (a *App) SaveRecord(format, lang string) (string, error) {
 	a.mu.Lock()
@@ -355,9 +356,19 @@ func (a *App) SaveRecord(format, lang string) (string, error) {
 		stem += "-" + rep.Reference[:8]
 	}
 	filter := runtime.FileFilter{DisplayName: "PDF (*.pdf)", Pattern: "*.pdf"}
-	if format == "json" {
+	switch format {
+	case "json":
 		filter = runtime.FileFilter{DisplayName: "JSON data (*.json)", Pattern: "*.json"}
-	} else {
+	case "txt":
+		filter = runtime.FileFilter{DisplayName: "Text (*.txt)", Pattern: "*.txt"}
+		stem = "detailed-record"
+		if rep.Language == verify.FR {
+			stem = "releve-detaille"
+		}
+		if len(rep.Reference) >= 8 {
+			stem += "-" + rep.Reference[:8]
+		}
+	default:
 		format = "pdf"
 	}
 	path, err := runtime.SaveFileDialog(a.ctx, runtime.SaveDialogOptions{
@@ -378,7 +389,10 @@ func (a *App) SaveRecord(format, lang string) (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("write record: %w", err)
 	}
-	if format == "json" {
+	meta := pv.Describe(internal.Name, internal.Version, nil)
+	if format == "txt" {
+		err = pv.WriteDetail(f, rep, meta)
+	} else if format == "json" {
 		enc := json.NewEncoder(f)
 		enc.SetIndent("", "  ")
 		err = enc.Encode(struct {
@@ -387,7 +401,7 @@ func (a *App) SaveRecord(format, lang string) (string, error) {
 			Report  *verify.Report `json:"report"`
 		}{internal.Name, internal.Version, rep})
 	} else {
-		err = pv.Write(f, rep, pv.Describe(internal.Name, internal.Version, nil))
+		err = pv.Write(f, rep, meta)
 	}
 	if cerr := f.Close(); err == nil {
 		err = cerr

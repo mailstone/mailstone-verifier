@@ -70,6 +70,7 @@ type Result struct {
 	Stage     string `json:"stage"`
 	LeafHash  string `json:"leafHash"`  // hex SHA-256
 	Canonical string `json:"canonical"` // the hashed text, printable (signature shown as base64)
+	Preimage  string `json:"preimage"`  // hex of the exact bytes that were hashed ("" for the content stage)
 	Error     string `json:"error,omitempty"`
 }
 
@@ -253,7 +254,7 @@ func Compute(stage string, fields map[string]string) (*Result, error) {
 	}
 
 	sum := sha256.Sum256(preimage)
-	return &Result{Stage: stage, LeafHash: hex.EncodeToString(sum[:]), Canonical: printable}, nil
+	return &Result{Stage: stage, LeafHash: hex.EncodeToString(sum[:]), Canonical: printable, Preimage: hex.EncodeToString(preimage)}, nil
 }
 
 // parseTime accepts RFC 3339 with or without fractional seconds, in any

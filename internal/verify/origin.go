@@ -136,14 +136,19 @@ func (v *legacyRun) ledger() {
 		switch {
 		case errors.Is(err, stellar.ErrNotFound):
 			a.Ledger = "not-found"
+			v.r.step("ledger.transaction", Info, m("st.ledger", a.Transaction), m("st.ledger.how"),
+				[]Value{val("network", a.Network), val("root.expected", a.Root), val("outcome", "not-found")})
 			v.r.add("ledger.transaction", Info, subject, m("ledger.notfound"))
 			continue
 		case err != nil:
 			a.Ledger = "error"
 			v.r.add("ledger.transaction", Info, subject, m("ledger.error", err.Error()))
+			v.r.step("ledger.transaction", Info, m("st.ledger", a.Transaction), m("st.ledger.how"),
+				[]Value{val("network", a.Network), val("root.expected", a.Root), val("outcome", "error"), val("error", err.Error())})
 			continue
 		}
 		a.LedgerNumber, a.Account, a.Source = tx.Ledger, tx.Account, tx.Source
+		defer v.ledgerStep(a, tx.MemoHash, tx.Successful)
 		closed := tx.ClosedAt.UTC().Format(dateLayout)
 		a.LedgerTime = closed
 		switch {

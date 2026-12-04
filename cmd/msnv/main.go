@@ -34,10 +34,11 @@ func main() {
 	ledger := flag.Bool("stellar", false, "read the anchoring transactions from the Stellar ledger (uses the network)")
 	flag.Var(&horizon, "horizon", "Horizon server to use instead of the default, as network=url (repeatable; network is public or testnet)")
 	record := flag.String("pv", "", "write the verification record (PDF) to this `file`")
+	detail := flag.String("detail", "", "write the detailed record (text: every step with its values and the commands to redo it) to this `file`")
 	version := flag.Bool("version", false, "print the version and exit")
 	anchors := flag.Bool("anchors", false, "print the trust anchors compiled into this version and exit")
 	flag.Usage = func() {
-		fmt.Fprintln(os.Stderr, "usage: msnv [--json] [--lang fr] [--stellar] [--pv record.pdf] <proof.pdf> [email.pdf attachment… receipt.pdf]")
+		fmt.Fprintln(os.Stderr, "usage: msnv [--json] [--lang fr] [--stellar] [--pv record.pdf] [--detail steps.txt] <proof.pdf> [email.pdf attachment… receipt.pdf]")
 		flag.PrintDefaults()
 	}
 	flag.Parse()
@@ -80,6 +81,19 @@ func main() {
 		}
 		if err != nil {
 			fmt.Fprintln(os.Stderr, "msnv: verification record:", err)
+			os.Exit(2)
+		}
+	}
+	if *detail != "" {
+		f, err := os.Create(*detail)
+		if err == nil {
+			err = pv.WriteDetail(f, rep, pv.Describe(internal.Name, internal.Version, sources))
+			if cerr := f.Close(); err == nil {
+				err = cerr
+			}
+		}
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "msnv: detailed record:", err)
 			os.Exit(2)
 		}
 	}

@@ -187,6 +187,27 @@
         });
     }
 
+    function renderSteps(r) {
+        const box = $('v-steps');
+        box.textContent = '';
+        const list = r.steps || [];
+        $('v-steps-count').textContent = '(' + list.length + ')';
+        list.forEach((st) => {
+            const block = el('details', 'v-step');
+            const sum = el('summary');
+            sum.appendChild(el('span', 'chip chip-' + st.status, t('v.ck.' + st.status)));
+            sum.appendChild(el('span', 'v-step-title', st.number + '. ' + st.title));
+            block.appendChild(sum);
+            block.appendChild(el('p', 'v-step-method', st.method));
+            (st.values || []).forEach((v) => block.appendChild(row(v.name, v.value, true)));
+            if (st.redo && st.redo.length) {
+                block.appendChild(el('div', 'v-step-redo-title', t('v.redo')));
+                block.appendChild(el('pre', 'v-step-redo', st.redo.join('\n')));
+            }
+            box.appendChild(block);
+        });
+    }
+
     function renderError() {
         errorBox.textContent = '';
         if (!errorCode) { errorBox.style.display = 'none'; return; }
@@ -219,6 +240,7 @@
         renderFiles(report);
         renderAnchorings(report);
         renderChecks(report);
+        renderSteps(report);
         result.style.display = 'block';
     }
 
@@ -240,6 +262,8 @@
     $('v-save-pdf').addEventListener('click', () => save('pdf'));
     $('v-save-json').addEventListener('click', () => save('json'));
     $('v-reset').addEventListener('click', reset);
+    $('v-new').addEventListener('click', (e) => { e.stopPropagation(); reset(); });
+    $('v-save-txt').addEventListener('click', () => save('txt'));
 
     // Files dropped anywhere on the window go to this tab.
     if (window.runtime && window.runtime.OnFileDrop) {
@@ -280,4 +304,24 @@
         });
     }
     renderAnchors();
+})();
+
+// Advanced tools: the four single-value tabs are folded away by default.
+(function () {
+    const KEY = 'mailstone-verifier-advanced';
+    const tabs = document.querySelector('.tabs');
+    const toggle = document.getElementById('advanced-toggle');
+    let open = false;
+    try { open = localStorage.getItem(KEY) === '1'; } catch (e) { /* no storage */ }
+    const apply = () => tabs.classList.toggle('advanced-open', open);
+    toggle.addEventListener('click', () => {
+        open = !open;
+        try { localStorage.setItem(KEY, open ? '1' : '0'); } catch (e) { /* ignore */ }
+        apply();
+        // Folding the tools away while one of them is shown returns to the main screen.
+        if (!open && !document.querySelector('.tab-button[data-tab="verify"]').classList.contains('active')) {
+            document.querySelector('.tab-button[data-tab="verify"]').click();
+        }
+    });
+    apply();
 })();

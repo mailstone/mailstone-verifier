@@ -186,6 +186,8 @@ Each file is listed with its result, its fingerprint and, for the documents Mail
 4. Tick **Also read the anchoring from the Stellar ledger** to have each anchoring transaction read from the ledger: its memo must be the Merkle root, and its sender a MailStone account. This is the only network access of the tool, it is off by default, and it sends transaction hashes only. A transaction the public server no longer serves (it keeps one year of history) is reported "not verifiable on this source", not as a failure.
 5. **Download the verification record** to keep a PDF of the run with the files: verdict, fingerprints, every check, timestamps and anchorings, the trust anchors and the fingerprint of the executable.
 
+6. For an expert: **Detailed record, step by step** saves a text file listing every operation in order — each fingerprint, each level of each Merkle path, the exact bytes hashed for each event, each timestamp token in full, the seal, the ledger answer — with complete values and the commands that redo the step with `sha256sum`, `xxd`, `openssl` and `curl`, without the Verifier. The same steps are on screen ("Step by step, with every value") and in the JSON export.
+
 The proof documents issued so far carry no machine-readable annex: the Verifier reads their values back from the printed text, in whatever language the document is. A value misread from the page makes a check fail; it cannot make one pass.
 
 #### From the command line
@@ -193,7 +195,8 @@ The proof documents issued so far carry no machine-readable annex: the Verifier 
 ```bash
 msnv proof.pdf email.pdf attachment.docx          # exit status 0 conforming, 1 otherwise, 2 input error
 msnv --stellar --lang fr --pv record.pdf folder/   # ledger, French, verification record
-msnv --json proof.pdf email.pdf                    # machine-readable report
+msnv --detail steps.txt proof.pdf email.pdf        # every step, with values and the commands to redo it
+msnv --json proof.pdf email.pdf                    # machine-readable report (same steps, structured)
 msnv --horizon public=https://horizon.example.org --stellar proof.pdf   # another Horizon server
 msnv --anchors                                     # the trust anchors of this version
 ```

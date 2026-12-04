@@ -232,7 +232,7 @@ func TestCatalog(t *testing.T) {
 // Every text the engine asks for exists in the catalog.
 func TestCatalogCoversTheCode(t *testing.T) {
 	call := regexp.MustCompile(`\bmn?\("([a-zA-Z0-9.]+)"`)
-	for _, file := range []string{"verify.go", "origin.go"} {
+	for _, file := range []string{"verify.go", "origin.go", "steps.go"} {
 		src, err := os.ReadFile(file)
 		if err != nil {
 			t.Fatal(err)

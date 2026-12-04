@@ -51,20 +51,23 @@
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
                     <span data-i18n="tab.verify">Verify a proof</span>
                 </button>
-                <span class="tabs-label" data-i18n="tab.advanced">Advanced:</span>
-                <button class="tab-button" data-tab="hash">
+                <button class="tabs-toggle" id="advanced-toggle" data-i18n-title="tab.advancedTitle" title="Tools to check a single value by hand">
+                    <span data-i18n="tab.advanced">Advanced tools</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                </button>
+                <button class="tab-button tab-advanced" data-tab="hash">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h6v6H4z"/><path d="M14 4h6v6h-6z"/><path d="M4 14h6v6H4z"/><path d="M14 14h6v6h-6z"/></svg>
                     <span data-i18n="tab.hash">Hash Calculation</span>
                 </button>
-                <button class="tab-button" data-tab="timestamp">
+                <button class="tab-button tab-advanced" data-tab="timestamp">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
                     <span data-i18n="tab.timestamp">TimeStamp Decoder</span>
                 </button>
-                <button class="tab-button" data-tab="merkle">
+                <button class="tab-button tab-advanced" data-tab="merkle">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
                     <span data-i18n="tab.merkle">Merkle Verification</span>
                 </button>
-                <button class="tab-button" data-tab="ere">
+                <button class="tab-button tab-advanced" data-tab="ere">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
                     <span data-i18n="tab.ere">ERE Verification</span>
                 </button>
@@ -81,7 +84,10 @@
                         <p class="drop-title" data-i18n="v.drop">Drop your files here</p>
                         <p class="drop-more" data-i18n="v.dropMore">To check other files against this proof, drop them here</p>
                         <p class="drop-sub" data-i18n="v.dropSub">The proof document (PDF), then any of: the Email PDF, the attachments, the deposit receipt.</p>
-                        <button class="btn btn-primary" id="v-browse" data-i18n="v.browse">Choose files…</button>
+                        <div class="drop-actions">
+                            <button class="btn btn-primary" id="v-browse" data-i18n="v.browse">Choose files…</button>
+                            <button class="btn btn-secondary" id="v-new" data-i18n="v.reset">New verification</button>
+                        </div>
                     </div>
 
                     <label class="v-option">
@@ -105,6 +111,7 @@
                         <ul id="v-explanation"></ul>
                         <div class="verdict-actions">
                             <button class="btn btn-primary" id="v-save-pdf" data-i18n="v.savePdf">Download the verification record (PDF)</button>
+                            <button class="btn btn-secondary" id="v-save-txt" data-i18n="v.saveTxt" data-i18n-title="v.saveTxtTitle">Detailed record, step by step (text)</button>
                             <button class="btn btn-secondary" id="v-save-json" data-i18n="v.saveJson">Export the data (JSON)</button>
                             <button class="btn btn-secondary" id="v-reset" data-i18n="v.reset">Start again</button>
                         </div>
@@ -125,12 +132,18 @@
                             <summary><span data-i18n="v.checks">Checks performed</span> <span class="v-count" id="v-checks-count"></span></summary>
                             <div id="v-checks"></div>
                         </details>
+                        <details class="v-details">
+                            <summary><span data-i18n="v.steps">Step by step, with every value</span> <span class="v-count" id="v-steps-count"></span></summary>
+                            <p class="description v-steps-intro" data-i18n="v.stepsIntro"></p>
+                            <div id="v-steps"></div>
+                        </details>
                     </div>
                 </div>
             </div>
 
             <!-- Tab 1: Hash Calculation -->
             <div class="tab-content" id="hash-tab">
+                <p class="advanced-note" data-i18n="adv.note"></p>
                 <div class="card">
                     <h2 data-i18n="hash.title">Calculate SHA-256 Hash</h2>
                     <p class="description" data-i18n="hash.desc">Select a file (Email PDF, Attachment, or ACK JSON) to calculate its SHA-256 hash.</p>
@@ -169,6 +182,7 @@
 
             <!-- Tab 2: TimeStamp Decoder -->
             <div class="tab-content" id="timestamp-tab">
+                <p class="advanced-note" data-i18n="adv.note"></p>
                 <div class="card">
                     <h2 data-i18n="ts.title">Decode RFC 3161 TimeStamp</h2>
                     <p class="description" data-mk="T" data-i18n="ts.desc">Paste the Base64-encoded TSA timestamp token from your proof document.</p>
@@ -212,6 +226,7 @@
 
             <!-- Tab 3: Merkle Verification -->
             <div class="tab-content" id="merkle-tab">
+                <p class="advanced-note" data-i18n="adv.note"></p>
                 <div class="card">
                     <h2 data-i18n="merkle.title">Merkle Tree Verification</h2>
                     <p class="description" data-i18n="merkle.desc">Verify that a hash is included in the Merkle tree and reconstruct the root.</p>
@@ -270,6 +285,7 @@
 
             <!-- Tab 4: ERE Verification -->
             <div class="tab-content" id="ere-tab">
+                <p class="advanced-note" data-i18n="adv.note"></p>
                 <div class="card">
                     <h2 data-i18n="ere.sig.title">Recipient Decision Signature (Ed25519)</h2>
                     <p class="description" data-i18n="ere.sig.desc">The recipient signed their decision (accept / refuse) with a private key that never left their device. Give the verifier the three elements printed in the proof document — the signed text, the public key and the signature — and it answers true or false. Nothing is recomputed or compared by hand.</p>
