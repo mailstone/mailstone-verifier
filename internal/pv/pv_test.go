@@ -79,7 +79,7 @@ func TestLabels(t *testing.T) {
 		}
 	}
 	for _, dynamic := range []string{"product.mail", "product.ere", "format.legacy", "env.production", "env.test",
-		"role.proof", "role.content-proof", "role.attachment", "role.receipt", "role.unknown", "seal.absent", "seal.intact", "seal.broken",
+		"role.proof", "role.content-proof", "role.attachment", "role.receipt", "role.verification-data", "role.unknown", "seal.absent", "seal.intact", "seal.broken",
 		"ledger.not-consulted", "ledger.confirmed", "ledger.foreign-account", "ledger.not-found", "ledger.mismatch", "ledger.error",
 		"anchor.seal-organisation", "anchor.seal-certificate", "anchor.stellar-account", "anchor.timestamp-ca"} {
 		if _, ok := labels[dynamic]; !ok {

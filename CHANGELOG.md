@@ -17,11 +17,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 - The four single-value tools are folded behind "Advanced tools"; each states that the markers it mentions are those of the proof dossiers issued until now.
 - `msnv`, a command-line front end to the same engine: `--json`, `--lang`, `--stellar`, `--horizon network=url`, `--pv record.pdf`, `--detail steps.txt`, `--anchors`, `--version`. Exit status 0 conforming, 1 otherwise, 2 on input error.
 - Reader for the proof dossiers issued so far (certified-email proof and registered-delivery proof dossier), which have no machine-readable annex: Merkle proofs, timestamp tokens, event facts and the signed decision are read back from the printed text, whatever the language of the document. A value misread from the page makes a check fail; it cannot make one pass.
-- A proof dossier in the format that follows this one is answered "update MailStone Verifier", not "not a proof".
+- A proof dossier whose verification data are in a later version of the format is answered "update MailStone Verifier", not "not a proof".
 - The report and the record are in English and French, like the interface.
 - `internal/pdftext`: text of Chromium-rendered PDFs through the fonts' ToUnicode tables, with ligatures expanded.
 
-- Specification of **`mailstone-preuve/1`**, the format of the verification data the next proof dossiers will carry, printed in an annex and attached to the PDF (`docs/FORMAT-mailstone-preuve-1.md`), with two real examples. `internal/bloc` reads and writes it, `internal/pdfattach` reads the file attached to a PDF. This version does not verify such dossiers yet: it answers "update MailStone Verifier".
+- **`mailstone-preuve/1`**, the format of the verification data the new proof dossiers carry, printed in an annex and attached to the PDF (`docs/FORMAT-mailstone-preuve-1.md`), with two real examples. `internal/bloc` reads and writes it, `internal/pdfattach` reads the file attached to a PDF.
+- **Verification of the dossiers in that format.** The block is read from the attached file and from the printed annex, and the two are compared; a dossier that lost its attachment (printed, re-saved) is read from its annex. The checks are the same as for the dossiers issued until now — only the reading differs, values stated without ambiguity instead of read back from printed text. In addition: the deposit receipt is recognised by its fingerprint; what the dossier declares of its issuer (certificate of the seal, anchoring account, class of each token) is compared with what is observed, and a declaration that contradicts it makes the dossier not conforming.
 
 ### Changed
 

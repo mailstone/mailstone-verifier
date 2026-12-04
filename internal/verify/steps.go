@@ -264,7 +264,7 @@ func sortedKeys(mm map[string]string) []string {
 // paths, the events, the tokens, the decision, the seals, the ledger —
 // whatever the order they were computed in, and numbers them.
 func orderSteps(r *Report) {
-	rank := map[string]int{"file.fingerprint": 1, "merkle.path": 2, "event.leaf": 3, "timestamp.token": 4,
+	rank := map[string]int{"block.read": 0, "file.fingerprint": 1, "merkle.path": 2, "event.leaf": 3, "timestamp.token": 4,
 		"decision.signature": 5, "seal": 6, "ledger.transaction": 7}
 	sort.SliceStable(r.Steps, func(i, j int) bool { return rank[r.Steps[i].Kind] < rank[r.Steps[j].Kind] })
 	for i := range r.Steps {

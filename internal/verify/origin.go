@@ -343,5 +343,9 @@ func (v *legacyRun) conclude(proofSeal *seal.Result) {
 	default:
 		r.explanation = append(r.explanation, m("why.ledger.part", confirmed, len(r.Anchorings)))
 	}
-	r.explanation = append(r.explanation, m("why.legacy"))
+	if v.block != nil {
+		r.explanation = append(r.explanation, m("why.block"))
+	} else {
+		r.explanation = append(r.explanation, m("why.legacy"))
+	}
 }

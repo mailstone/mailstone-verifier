@@ -178,16 +178,28 @@ func TestReceiptChangedAfterSealing(t *testing.T) {
 	}
 }
 
-// A proof in the format that follows this one must be answered "update",
-// not "this is not a proof" and never "not conforming".
+// A dossier whose block is in a later version of the format must be answered
+// "update", not "this is not a proof" and never "not conforming"; one whose
+// block does not read at all says so.
 func TestNewerFormat(t *testing.T) {
 	s := loadSet(t, "mail")
-	doc := *s.proof.Doc
-	doc.Lines = append(append([]pdftext.Line(nil), doc.Lines...), pdftext.Line{Page: doc.Pages, Text: "-----DEBUT DONNEES MAILSTONE-----"})
-	in := s.proof
-	in.Doc = &doc
-	if _, err := RunInputs([]Input{in}, Options{}); !errors.Is(err, ErrNewerFormat) {
-		t.Fatalf("err = %v", err)
+	with := func(lines ...string) Input {
+		doc := *s.proof.Doc
+		doc.Lines = append([]pdftext.Line(nil), doc.Lines...)
+		for _, l := range lines {
+			doc.Lines = append(doc.Lines, pdftext.Line{Page: doc.Pages, Text: l})
+		}
+		in := s.proof
+		in.Doc = &doc
+		return in
+	}
+	later := with("-----DEBUT DONNEES MAILSTONE-----", "FORMAT: mailstone-preuve/2", "CONTROLE: 00", "-----FIN DONNEES MAILSTONE-----")
+	if _, err := RunInputs([]Input{later}, Options{}); !errors.Is(err, ErrNewerFormat) {
+		t.Fatalf("later version: err = %v", err)
+	}
+	cut := with("-----DEBUT DONNEES MAILSTONE-----", "FORMAT: mailstone-preuve/1")
+	if _, err := RunInputs([]Input{cut}, Options{}); !errors.Is(err, ErrBlock) {
+		t.Fatalf("cut block: err = %v", err)
 	}
 }
 

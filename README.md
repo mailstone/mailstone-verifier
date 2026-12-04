@@ -188,7 +188,10 @@ Each file is listed with its result, its fingerprint and, for the documents Mail
 
 6. For an expert: **Detailed record, step by step** saves a text file listing every operation in order — each fingerprint, each level of each Merkle path, the exact bytes hashed for each event, each timestamp token in full, the seal, the ledger answer — with complete values and the commands that redo the step with `sha256sum`, `xxd`, `openssl` and `curl`, without the Verifier. The same steps are on screen ("Step by step, with every value") and in the JSON export.
 
-The proof dossiers issued so far carry no machine-readable annex: the Verifier reads their values back from the printed text, in whatever language the document is. A value misread from the page makes a check fail; it cannot make one pass.
+Two formats of proof dossier are read, and the same checks run on both:
+
+- **`mailstone-preuve/1`** ([specification](docs/FORMAT-mailstone-preuve-1.md)): the dossier carries its verification data as a block, attached to the PDF as `mailstone-preuve.txt` and printed in its annex "Données de vérification". The Verifier reads both copies and compares them; a dossier that lost its attachment (printed, re-saved) is read from its annex.
+- **The dossiers issued until now** carry no such block: the Verifier reads their values back from the printed text, in whatever language the document is. A value misread from the page makes a check fail; it cannot make one pass.
 
 #### From the command line
 

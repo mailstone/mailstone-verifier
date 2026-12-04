@@ -28,9 +28,11 @@ import (
 	"strings"
 	"time"
 
+	"mailstone-verifier/internal/bloc"
 	"mailstone-verifier/internal/evidence"
 	"mailstone-verifier/internal/legacy"
 	"mailstone-verifier/internal/merkle"
+	"mailstone-verifier/internal/pdfattach"
 	"mailstone-verifier/internal/pdftext"
 	"mailstone-verifier/internal/seal"
 	"mailstone-verifier/internal/signature"
@@ -65,16 +67,12 @@ const (
 	RoleContentProof = "content-proof"
 	RoleAttachment   = "attachment"
 	RoleReceipt      = "receipt"
+	RoleData         = "verification-data" // the block of the dossier, extracted from it and handed over as a file
 	RoleUnknown      = "unknown"
 )
 
 // Format of the proof dossier.
 const FormatLegacy = "legacy" // values read back from the printed text
-
-// newerFormatMarker opens the machine-readable annex of the proof dossiers
-// that follow the legacy format. This version cannot read it; it must say so
-// instead of calling such a document unreadable.
-const newerFormatMarker = "-----DEBUT DONNEES MAILSTONE-----"
 
 // Check is one verification step and its outcome.
 type Check struct {
@@ -245,6 +243,9 @@ type Input struct {
 	SHA256 string
 	Doc    *pdftext.Document // nil when the file is not a readable PDF
 	Seal   *seal.Result      // nil when the seal was not examined
+	// Attached is the content of the file mailstone-preuve.txt attached to
+	// the PDF, nil when there is none.
+	Attached []byte
 }
 
 // Run verifies the files at paths. Exactly one of them must be a proof
@@ -278,6 +279,9 @@ func Run(paths []string, opt Options) (*Report, error) {
 			in.Doc = doc
 			if s, err := seal.Verify(b, seal.MailStone(), opt.Now); err == nil {
 				in.Seal = s
+			}
+			if att, err := pdfattach.Find(b, bloc.FileName); err == nil {
+				in.Attached = att
 			}
 		}
 		ins = append(ins, in)
@@ -360,15 +364,19 @@ func RunInputs(ins []Input, opt Options) (*Report, error) {
 	// journal, and only when no other file qualifies.
 	proofIdx, proofs, emptyIdx := -1, 0, -1
 	var proof, empty *legacy.Proof
-	newer := false
+	var block *blockRead
 	for i, in := range ins {
 		if in.Doc == nil {
 			continue
 		}
-		for _, l := range in.Doc.Lines {
-			if strings.Contains(l.Text, newerFormatMarker) {
-				newer = true
+		// A dossier that carries a mailstone-preuve block is read from it,
+		// never from its printed pages.
+		if br := readBlock(in); br != nil {
+			proofs++
+			if proofIdx < 0 {
+				proofIdx, block = i, br
 			}
+			continue
 		}
 		p := legacy.Parse(in.Doc)
 		switch {
@@ -381,9 +389,6 @@ func RunInputs(ins []Input, opt Options) (*Report, error) {
 			emptyIdx, empty = i, p
 		}
 	}
-	if newer {
-		return nil, ErrNewerFormat
-	}
 	if proofs == 0 && empty != nil {
 		proofIdx, proof, proofs = emptyIdx, empty, 1
 	}
@@ -393,11 +398,26 @@ func RunInputs(ins []Input, opt Options) (*Report, error) {
 	case proofs > 1:
 		return nil, ErrSeveralProofs
 	}
+	format := FormatLegacy
+	if block != nil {
+		if block.block == nil {
+			return nil, block.err()
+		}
+		format, proof = FormatBlock, proofOfBlock(block.block)
+	}
 
-	r := &Report{Format: FormatLegacy, Product: proof.Product, Reference: proof.Reference, Notes: proof.Notes, Started: opt.Now,
+	r := &Report{Format: format, Product: proof.Product, Reference: proof.Reference, Notes: proof.Notes, Started: opt.Now,
 		// Never nil: the report is read as JSON by the page and by scripts.
 		Files: []File{}, Anchorings: []Anchoring{}, Checks: []Check{}, Steps: []Step{}, Explanation: []string{}}
 	v := &legacyRun{r: r, proof: proof, proofDoc: ins[proofIdx].Doc, opt: opt}
+	if block != nil {
+		v.block = block.block
+		v.blockLines, _ = block.block.Lines()
+		sum := sha256.Sum256([]byte(strings.Join(v.blockLines, "\n") + "\n"))
+		v.blockSum = hex.EncodeToString(sum[:])
+		v.proofName = filepath.Base(ins[proofIdx].Path)
+		v.blockReading(block)
+	}
 	v.reading()
 	v.inclusions()
 	v.stages()
@@ -406,6 +426,9 @@ func RunInputs(ins []Input, opt Options) (*Report, error) {
 
 	pf := File{Path: ins[proofIdx].Path, Name: filepath.Base(ins[proofIdx].Path), Size: ins[proofIdx].Size, SHA256: ins[proofIdx].SHA256,
 		Role: RoleProof, Status: Info, detail: m("file.proof")}
+	if v.block != nil {
+		pf.detail = m("file.proof.block")
+	}
 	v.sealOf(&pf, ins[proofIdx].Seal)
 	r.Files = append(r.Files, pf)
 	v.sealStep(pf, ins[proofIdx].Seal)
@@ -419,6 +442,9 @@ func RunInputs(ins []Input, opt Options) (*Report, error) {
 		}
 	}
 	v.ledger()
+	if v.block != nil {
+		v.declared(ins[proofIdx].Seal)
+	}
 	v.coverage()
 	v.conclude(ins[proofIdx].Seal)
 	orderSteps(r)
@@ -434,10 +460,16 @@ var (
 )
 
 type legacyRun struct {
-	r        *Report
-	proof    *legacy.Proof
-	proofDoc *pdftext.Document
-	opt      Options
+	r     *Report
+	proof *legacy.Proof
+	// block is set for a dossier read from its mailstone-preuve block; proof
+	// then restates it (proofOfBlock).
+	block      *bloc.Block
+	blockLines []string
+	blockSum   string // SHA-256 of the block as its attached file holds it
+	proofName  string // file name of the dossier
+	proofDoc   *pdftext.Document
+	opt        Options
 
 	leaves      map[string]*leafRef  // leaf hash → where it is anchored
 	rootOK      map[string]bool      // root → every path to it recomputed
@@ -475,6 +507,9 @@ func short(h string) string {
 
 // reading reports what could not be read from the page.
 func (v *legacyRun) reading() {
+	if v.block != nil {
+		return // nothing is read from the printed text: see blockReading
+	}
 	if v.proofDoc.Unmapped > 0 {
 		v.r.add("read.text", Fail, m("s.proof"), m("read.text.fail", v.proofDoc.Unmapped))
 	} else {
@@ -506,9 +541,12 @@ func (v *legacyRun) inclusions() {
 				path = append(path, struct{ position, sibling string }{n.Position, n.SiblingHash})
 			}
 			values, redo, got := climb(h, path)
-			values = append(values, val("root.computed", got), val("root.stated", root),
-				val("leaf.index", leaf.LeafIndex), val("batch.leaf_count", d.LeafCount),
-				val("anchoring.network", d.Blockchain.Network), val("anchoring.transaction", d.Blockchain.TxHash))
+			values = append(values, val("root.computed", got), val("root.stated", root))
+			if v.block == nil {
+				// The block gives the path itself, not a position in the batch.
+				values = append(values, val("leaf.index", leaf.LeafIndex), val("batch.leaf_count", d.LeafCount))
+			}
+			values = append(values, val("anchoring.network", d.Blockchain.Network), val("anchoring.transaction", d.Blockchain.TxHash))
 			if len(path) == 0 {
 				redo = []string{"# a batch of one leaf: the leaf is the root"}
 			}
@@ -671,6 +709,11 @@ func (v *legacyRun) decision() {
 
 // file places one handed-over file in the proof.
 func (v *legacyRun) file(in Input) File {
+	if v.block != nil {
+		if f, ok := v.blockFile(in); ok {
+			return f
+		}
+	}
 	f := File{Path: in.Path, Name: filepath.Base(in.Path), Size: in.Size, SHA256: in.SHA256, Role: RoleUnknown}
 	if len(v.proof.Inclusions) == 0 {
 		// Nothing is anchored yet: the proof cannot vouch for any file, and
@@ -707,6 +750,11 @@ func (v *legacyRun) file(in Input) File {
 	if in.Doc != nil && v.proof.Product == legacy.ProductERE && v.isReceipt(in.Doc) {
 		f.Role, f.Status = RoleReceipt, OK
 		f.detail = m("file.receipt")
+		if v.receiptStated() != "" {
+			// It reads as the receipt of this delivery, but the dossier
+			// states the fingerprint of the receipt and this is not it.
+			f.Status, f.detail = Fail, m("file.receipt.other")
+		}
 		return f
 	}
 	f.Status = Fail
