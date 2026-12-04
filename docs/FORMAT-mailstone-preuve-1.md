@@ -63,7 +63,7 @@ In the order a writer emits them.
 | Line | Value |
 |---|---|
 | `FORMAT:` | `mailstone-preuve/1` |
-| `PRODUIT:` | `mail-opposable` (certified email) or `ere` (registered electronic delivery) |
+| `PRODUIT:` | `mail-certifie` (certified email) or `ere` (registered electronic delivery) |
 | `REFERENCE:` | Identifier of the email or of the delivery (UUID) |
 | `GENERE:` | Date the dossier was generated, RFC 3339, UTC |
 | `EMETTEUR CACHET:` | SHA-256 of the certificate the dossier is sealed with |

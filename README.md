@@ -8,7 +8,7 @@
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Go Version](https://img.shields.io/badge/go-1.26+-00ADD8?logo=go)
 
-**MailStone Verifier** is an open-source desktop application for verifying the proofs MailStone issues: certified emails (*mail opposable*) and registered electronic deliveries (*Envoi Recommandé Électronique*, ERE).
+**MailStone Verifier** is an open-source desktop application for verifying the proofs MailStone issues: certified emails (*mail certifié*) and registered electronic deliveries (*Envoi Recommandé Électronique*, ERE).
 
 **Drop the proof dossier and the files it covers, read the verdict.** The Verifier recomputes everything — fingerprints, Merkle paths, timestamp tokens, the recipient's signature — checks the electronic seal, and tells you two things separately: whether each file is exactly the one that was timestamped and anchored, and whether the proof was issued by MailStone. It then hands you a verification record (PDF) to keep with the files.
 
@@ -289,7 +289,7 @@ Every event of a delivery is anchored as its own Merkle leaf. The leaf is the SH
 
 1. Pick the event and enter the facts printed in the proof (values are kept when you switch events). For the content event, hash the content proof file directly from the card.
 2. Optionally paste the event's proof block (the "Preuve Merkle (JSON)" of the matching "Preuve d'étape" card) and click **Compute Leaf Hash**: the tool rebuilds the leaf, checks it is the block's leaf (`leaf_hash`) and reconstructs the anchored root. Without the block, **Use in Merkle tab** carries the hash over.
-3. In the **TimeStamp Decoder**, paste the event's TSA token with the block's `root_hash` as the hash to cover: the token's date is then the opposable date of that event
+3. In the **TimeStamp Decoder**, paste the event's TSA token with the block's `root_hash` as the hash to cover: the token's date is then the date that can be relied on for that event
 
 Times are hashed in UTC; a time pasted with a zone is converted.
 

@@ -9,7 +9,7 @@ var labels = map[string][2]string{
 	"proof":        {"Proof verified", "Preuve vérifiée"},
 	"format":       {"Format", "Format"},
 	"environment":  {"Environment", "Environnement"},
-	"product.mail": {"Certified email", "Mail opposable"},
+	"product.mail": {"Certified email", "Mail certifié"},
 	"product.ere":  {"Registered electronic delivery", "Envoi recommandé électronique"},
 	"product.":     {"MailStone proof", "Preuve MailStone"},
 	"format.legacy": {"format issued until now (values read back from the printed text)",

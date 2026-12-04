@@ -31,7 +31,7 @@ const (
 
 // Products.
 const (
-	ProductMail = "mail-opposable"
+	ProductMail = "mail-certifie"
 	ProductERE  = "ere"
 )
 

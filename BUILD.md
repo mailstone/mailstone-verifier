@@ -264,8 +264,9 @@ GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -o msnv.exe ./cmd/msnv
 
 ## If `wails build` fails with "package … without types was imported"
 
-The Wails CLI was compiled with a Go release older than the one now building the project. Reinstall it with the current Go (`go install github.com/wailsapp/wails/v2/cmd/wails@v2.10.2`). Until then the application builds directly, the generated bindings being already in `frontend/wailsjs/`:
+The Wails CLI reads the packages it builds with a library that lags behind the newest Go releases. When the Go on your machine is newer than the toolchain named in `go.mod`, build with that toolchain:
 
 ```bash
-go build -tags desktop,production,webkit2_41 -ldflags "-s -w" -o build/bin/mailstone-verifier .
+GOTOOLCHAIN=go1.26.10 wails build -tags webkit2_41                                    # Linux
+GOTOOLCHAIN=go1.26.10 wails build -platform windows/amd64 -o mailstone-verifier-windows-amd64.exe
 ```
