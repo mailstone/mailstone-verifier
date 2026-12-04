@@ -319,7 +319,9 @@ func RunInputs(ins []Input, opt Options) (*Report, error) {
 		return nil, ErrSeveralProofs
 	}
 
-	r := &Report{Format: FormatLegacy, Product: proof.Product, Reference: proof.Reference, Notes: proof.Notes, Started: opt.Now}
+	r := &Report{Format: FormatLegacy, Product: proof.Product, Reference: proof.Reference, Notes: proof.Notes, Started: opt.Now,
+		// Never nil: the report is read as JSON by the page and by scripts.
+		Files: []File{}, Anchorings: []Anchoring{}, Checks: []Check{}, Explanation: []string{}}
 	v := &legacyRun{r: r, proof: proof, proofDoc: ins[proofIdx].Doc, opt: opt}
 	v.reading()
 	v.inclusions()

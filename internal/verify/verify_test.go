@@ -226,6 +226,9 @@ func TestNothingAnchoredYet(t *testing.T) {
 	if r.Verdict != VerdictNothing || r.Files[1].Status != Info {
 		t.Fatalf("verdict = %s, file = %+v", r.Verdict, r.Files[1])
 	}
+	if r.Anchorings == nil || r.headline.Key != "head.nothing" {
+		t.Fatalf("anchorings = %v, headline = %s", r.Anchorings, r.headline.Key)
+	}
 }
 
 // With MAILSTONE_VERIFIER_CORPUS set to a directory of real cases (one

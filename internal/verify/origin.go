@@ -301,7 +301,7 @@ func (v *legacyRun) conclude(proofSeal *seal.Result) {
 		return
 	case VerdictNothing:
 		r.headline = m("head.nothing")
-		r.explanation = append(r.explanation, m("proof.empty"))
+		r.explanation = append(r.explanation, m("why.nothing"))
 		return
 	}
 	switch {
