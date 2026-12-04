@@ -48,6 +48,8 @@
         if (mine !== run) return;
         busy.style.display = 'none';
         report = res.report || null;
+        // A folder was replaced by its files: keep the files, so that each can be removed.
+        if (report && report.files) paths = report.files.map((f) => f.path);
         errorCode = report ? '' : (res.errorCode || 'input');
         errorText = res.error || '';
         render();

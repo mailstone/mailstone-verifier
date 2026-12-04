@@ -761,8 +761,8 @@ select.input-text option {
 .v-file-detail { font-size: 13px; color: var(--text-secondary); margin: 8px 0 6px; line-height: 1.5; }
 .v-kv { display: flex; gap: 10px; font-size: 12px; padding: 2px 0; }
 .v-k { flex: 0 0 150px; color: var(--text-tertiary); }
-.v-v { color: var(--text); word-break: break-all; }
-.v-v.mono { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 11.5px; }
+.v-v { color: var(--text); overflow-wrap: anywhere; }
+.v-v.mono { word-break: break-all; font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 11.5px; }
 
 .v-details { border-top: 1px solid var(--border); padding: 12px 0; }
 .v-details:first-child { border-top: none; padding-top: 0; }

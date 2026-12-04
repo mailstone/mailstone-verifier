@@ -1,5 +1,5 @@
-# Builds the four binaries on every version tag and attaches them to a
-# GitHub release. macOS cannot be cross-compiled from Linux (Cocoa + cgo):
+# Builds the four binaries of the application, and the four of the command
+# line, on every version tag and attaches them to a GitHub release. macOS cannot be cross-compiled from Linux (Cocoa + cgo):
 # both macOS targets are built on an Apple-silicon macos-15 runner (Go cross-builds
 # darwin/amd64 there). Windows is cross-compiled from Linux, which works as
 # long as go-webview2 stays at the version Wails pins. Linux links
@@ -72,8 +72,29 @@ jobs:
             build/bin/${{ matrix.output }}.zip
           if-no-files-found: ignore
 
+  # The command line is plain Go, without cgo: one runner cross-builds the four.
+  cli:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version-file: go.mod
+      - name: Build
+        run: |
+          mkdir -p build/bin
+          for target in linux/amd64 windows/amd64 darwin/amd64 darwin/arm64; do
+            ext=""; [ "${target%/*}" = windows ] && ext=".exe"
+            CGO_ENABLED=0 GOOS=${target%/*} GOARCH=${target#*/} go build -trimpath -ldflags "-s -w" -o "build/bin/mailstone-verify-${target%/*}-${target#*/}$ext" ./cmd/mailstone-verify
+          done
+          ls -la build/bin
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: mailstone-verify
+          path: build/bin/mailstone-verify-*
+
   release:
-    needs: build
+    needs: [build, cli]
     runs-on: ubuntu-22.04
     if: startsWith(github.ref, 'refs/tags/')
     permissions:

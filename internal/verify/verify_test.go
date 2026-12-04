@@ -263,3 +263,26 @@ func TestCorpus(t *testing.T) {
 	}
 	t.Logf("%d case(s) verified", n)
 }
+
+// A folder is handed over as the files it holds, hidden ones excepted.
+func TestExpandFolders(t *testing.T) {
+	dir := t.TempDir()
+	os.MkdirAll(filepath.Join(dir, "attachments"), 0o755)
+	os.MkdirAll(filepath.Join(dir, ".cache"), 0o755)
+	for _, f := range []string{"proof.pdf", "attachments/a.txt", ".hidden", ".cache/x"} {
+		if err := os.WriteFile(filepath.Join(dir, f), []byte(f), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	single := filepath.Join(dir, "proof.pdf")
+	got, err := expand([]string{dir, single})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got) != 2 || filepath.Base(got[0]) != "a.txt" || got[1] != single {
+		t.Fatalf("expand = %v", got)
+	}
+	if _, err := expand([]string{filepath.Join(dir, "absent")}); err == nil {
+		t.Fatal("a missing path must be an error")
+	}
+}

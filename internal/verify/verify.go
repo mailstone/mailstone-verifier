@@ -251,7 +251,12 @@ func Run(paths []string, opt Options) (*Report, error) {
 		opt.Now = time.Now()
 	}
 	started := time.Now()
+	paths, err := expand(paths)
+	if err != nil {
+		return nil, err
+	}
 	var ins []Input
+	same := map[string]bool{}
 	for _, p := range paths {
 		b, err := os.ReadFile(p)
 		if err != nil {
@@ -259,6 +264,10 @@ func Run(paths []string, opt Options) (*Report, error) {
 		}
 		sum := sha256.Sum256(b)
 		in := Input{Path: p, Size: int64(len(b)), SHA256: hex.EncodeToString(sum[:])}
+		if same[in.SHA256] {
+			continue // a second copy of a file already handed over
+		}
+		same[in.SHA256] = true
 		if doc, err := pdftext.Read(bytes.NewReader(b), int64(len(b))); err == nil {
 			in.Doc = doc
 			if s, err := seal.Verify(b, seal.MailStone(), opt.Now); err == nil {
@@ -272,6 +281,66 @@ func Run(paths []string, opt Options) (*Report, error) {
 		r.Started = started
 	}
 	return r, err
+}
+
+// maxFiles bounds what one run reads: a folder dropped by mistake (a home
+// directory) must not be hashed whole.
+const maxFiles = 200
+
+// expand replaces each directory by the regular files under it, so that a
+// folder holding a proof and its files can be handed over as it is. Hidden
+// files are skipped.
+func expand(paths []string) ([]string, error) {
+	var out []string
+	for _, p := range paths {
+		st, err := os.Stat(p)
+		if err != nil {
+			return nil, fmt.Errorf("cannot read %s: %w", filepath.Base(p), err)
+		}
+		if !st.IsDir() {
+			out = append(out, p)
+			continue
+		}
+		err = filepath.WalkDir(p, func(path string, d os.DirEntry, err error) error {
+			if err != nil {
+				return err
+			}
+			if strings.HasPrefix(d.Name(), ".") && path != p {
+				if d.IsDir() {
+					return filepath.SkipDir
+				}
+				return nil
+			}
+			if d.Type().IsRegular() {
+				out = append(out, path)
+				if len(out) > maxFiles {
+					return fmt.Errorf("more than %d files", maxFiles)
+				}
+			}
+			return nil
+		})
+		if err != nil {
+			return nil, fmt.Errorf("cannot read folder %s: %w", filepath.Base(p), err)
+		}
+	}
+	// The same file named twice (a folder and one of its files) counts once.
+	seen := map[string]bool{}
+	uniq := out[:0]
+	for _, p := range out {
+		key := p
+		if abs, err := filepath.Abs(p); err == nil {
+			key = abs
+		}
+		if !seen[key] {
+			seen[key] = true
+			uniq = append(uniq, p)
+		}
+	}
+	out = uniq
+	if len(out) == 0 {
+		return nil, fmt.Errorf("no file given")
+	}
+	return out, nil
 }
 
 // RunInputs verifies files already read. It is Run without the file system.

@@ -1,4 +1,4 @@
-.PHONY: help install dev build build-all clean test
+.PHONY: help install dev build build-all cli clean test
 
 # Detect Wails binary
 GOPATH ?= $(shell go env GOPATH)
@@ -42,6 +42,9 @@ build-all: ## Build for all platforms (Mac Intel, Mac ARM, Linux, Windows)
 	@echo ""
 	@echo "✅ All builds complete! Binaries are in build/bin/"
 	@ls -lh build/bin/
+
+cli: ## Build the command-line tool (mailstone-verify) for the current platform
+	go build -o build/bin/mailstone-verify ./cmd/mailstone-verify
 
 test: ## Run Go tests
 	@echo "Running tests..."
