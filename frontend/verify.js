@@ -261,7 +261,6 @@
     stellar.addEventListener('change', () => { if (paths.length) verify(); });
     $('v-save-pdf').addEventListener('click', () => save('pdf'));
     $('v-save-json').addEventListener('click', () => save('json'));
-    $('v-reset').addEventListener('click', reset);
     $('v-new').addEventListener('click', (e) => { e.stopPropagation(); reset(); });
     $('v-save-txt').addEventListener('click', () => save('txt'));
 
