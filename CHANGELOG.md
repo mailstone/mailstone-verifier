@@ -21,6 +21,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 - The report and the record are in English and French, like the interface.
 - `internal/pdftext`: text of Chromium-rendered PDFs through the fonts' ToUnicode tables, with ligatures expanded.
 
+- Specification of **`mailstone-preuve/1`**, the format of the verification data the next proof dossiers will carry, printed in an annex and attached to the PDF (`docs/FORMAT-mailstone-preuve-1.md`), with two real examples. `internal/bloc` reads and writes it, `internal/pdfattach` reads the file attached to a PDF. This version does not verify such dossiers yet: it answers "update MailStone Verifier".
+
 ### Changed
 
 - The tool is no longer strictly offline: reading the Stellar ledger is an explicit option (see above). Everything else still runs on the reader's machine.
