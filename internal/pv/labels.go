@@ -38,7 +38,7 @@ var labels = map[string][2]string{
 	"role.proof":             {"proof dossier", "Dossier de preuve"},
 	"role.content-proof":     {"content proof", "Preuve de contenu"},
 	"role.attachment":        {"attachment", "pièce jointe"},
-	"role.receipt":           {"deposit receipt", "récépissé de dépôt"},
+	"role.receipt":           {"receipt", "Récépissé"},
 	"role.verification-data": {"verification data of the dossier", "données de vérification du dossier"},
 	"role.unknown":           {"not a document of this proof", "étranger à cette preuve"},
 	"size":                   {"Size", "Taille"},

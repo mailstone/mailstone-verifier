@@ -12,7 +12,7 @@
 
 const I18N = {
     en: {
-        'topbar.version': 'v2.2',
+        'topbar.version': 'v2.3',
         'topbar.export': 'Export',
         'topbar.exportTitle': 'Export the report of this session',
         'topbar.exportTxt': 'Text report (.txt)',
@@ -217,7 +217,7 @@ const I18N = {
         'v.role.proof': 'proof dossier',
         'v.role.content-proof': 'content proof',
         'v.role.attachment': 'attachment',
-        'v.role.receipt': 'deposit receipt',
+        'v.role.receipt': 'receipt',
         'v.role.verification-data': 'verification data of the dossier',
         'v.role.unknown': 'not a document of this proof',
         'v.remove': 'Remove this file and verify again',
@@ -285,7 +285,7 @@ const I18N = {
         'copy.failed': 'Failed to copy to clipboard',
     },
     fr: {
-        'topbar.version': 'v2.2',
+        'topbar.version': 'v2.3',
         'topbar.export': 'Exporter',
         'topbar.exportTitle': 'Exporter le rapport de cette session',
         'topbar.exportTxt': 'Rapport texte (.txt)',
@@ -490,7 +490,7 @@ const I18N = {
         'v.role.proof': 'Dossier de preuve',
         'v.role.content-proof': 'Preuve de contenu',
         'v.role.attachment': 'pièce jointe',
-        'v.role.receipt': 'récépissé de dépôt',
+        'v.role.receipt': 'Récépissé',
         'v.role.verification-data': 'données de vérification du dossier',
         'v.role.unknown': 'étranger à cette preuve',
         'v.remove': 'Retirer ce fichier et vérifier de nouveau',

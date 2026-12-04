@@ -4,9 +4,11 @@
 
 # MailStone Verifier
 
-![MailStone Verifier](https://img.shields.io/badge/version-2.2.0-blue)
+![MailStone Verifier](https://img.shields.io/badge/version-2.3.0-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Go Version](https://img.shields.io/badge/go-1.26+-00ADD8?logo=go)
+
+**English** · [Français](README.fr.md)
 
 **MailStone Verifier** is an open-source desktop application for verifying the proofs MailStone issues: certified emails (*mail certifié*) and registered electronic deliveries (*Envoi Recommandé Électronique*, ERE).
 
@@ -19,7 +21,7 @@ Four tools remain for checking a single value by hand (the advanced mode):
 3. **Merkle Verifier** - Verify that a hash is included in a Merkle tree and reconstruct the root
 4. **ERE Verifier** - Check the recipient's Ed25519 decision signature and recompute the evidence hash of every event of a delivery
 
-**Current version: 2.2.0** — see [CHANGELOG.md](CHANGELOG.md). New in 2.2: verification by dropping the files, the electronic seal, the origin of a proof established against published [trust anchors](docs/trust-anchors.md), optional reading of the Stellar ledger, the verification record, and the `msnv` command line.
+**Current version: 2.3.0** — see [CHANGELOG.md](CHANGELOG.md). New in 2.3: verification by dropping the files, of the proof dossiers issued until now and of those in the [`mailstone-preuve/1`](docs/FORMAT-mailstone-preuve-1.md) format; the electronic seal; the origin of a proof established against published [trust anchors](docs/trust-anchors.md); optional reading of the Stellar ledger; the verification record; and the `msnv` command line.
 
 ---
 
@@ -170,7 +172,7 @@ Binaries will be in the `build/bin/` directory. Pushing a `v*` tag runs `.github
 ### Verify a proof
 
 1. Open the Verifier: the first screen is **Verify a proof**.
-2. Drop the proof dossier (for a registered delivery, the proof dossier) together with any of the files it covers: the content proof, the attachments, the deposit receipt. A folder works too, and you can add files afterwards.
+2. Drop the proof dossier together with any of the files it covers: the content proof, the attachments, the deposit receipt. A folder works too, and you can add files afterwards.
 3. Read the verdict.
 
 | Verdict | Meaning |
@@ -179,7 +181,7 @@ Binaries will be in the `build/bin/` directory. Pushing a `v*` tag runs `.github
 | **Conforming — test document, without probative value** | Same, on a MailStone test environment (Stellar test network) |
 | **Intact — origin not established** | The files match the proof, but this version cannot attribute the proof to MailStone: no seal or somebody else's seal, an anchoring account or a timestamping authority it does not know. Not the same as "forged": see [trust anchors](docs/trust-anchors.md) |
 | **Not conforming** | A file differs from the original, the proof was changed after it was sealed, or a recomputation failed. The failing check is named |
-| **Nothing to verify yet** | The bundle was downloaded before anything was anchored: download it again later |
+| **Nothing to verify yet** | The proof dossier was downloaded before anything was anchored: download it again later |
 
 Each file is listed with its result, its fingerprint and, for the documents MailStone seals, the state of the seal. The documents the proof covers that you did not hand over are listed too.
 
@@ -231,10 +233,10 @@ msnv --anchors                                     # the trust anchors of this v
 4. Click **Decode TimeStamp**
 
 **Output:**
-- **Provider:** TSA authority (e.g., MailStone TimeStamp, Unataca, FreeTSA)
+- **Provider:** TSA authority (e.g., a qualified authority, MailStone TimeStamp, FreeTSA)
 - **Date & Time:** Exact timestamp in UTC
 - **Serial Number:** Unique identifier for this timestamp
-- **Hash Algorithm:** Algorithm used (e.g., SHA-256, SHA-256)
+- **Hash Algorithm:** Algorithm used (e.g., SHA-256, SHA-512)
 - **Status:** GRANTED or FAILED
 
 ---
@@ -246,7 +248,7 @@ msnv --anchors                                     # the trust anchors of this v
 **Steps:**
 1. Open the **Merkle Verification** tab
 2. Paste the Merkle JSON from your proof dossier into the first textarea
-3. Paste the hash you want to verify into the second input field (you can use the hash from Tab 1)
+3. Paste the hash you want to verify into the second input field (you can use the hash from the Hash Calculation tool)
 4. Click **Verify Merkle Proof**
 
 **Output:**
