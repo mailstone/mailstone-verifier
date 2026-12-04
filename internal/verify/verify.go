@@ -572,12 +572,25 @@ func (v *legacyRun) stages() {
 	for _, st := range v.proof.Stages {
 		subject := m("s.event", m("stage."+st.Kind))
 		res, err := evidence.Compute(st.Kind, st.Fields)
+		// A presentation is dated by the sending service, sometimes to the
+		// nanosecond, while the platform records microseconds: the dossier
+		// then states the instant without its last three digits. They are
+		// searched for — a thousand candidates, all within the stated
+		// microsecond — and the leaf must be the hash of one of them.
+		refined := ""
+		if err == nil && strings.ToLower(res.LeafHash) != st.LeafHash {
+			if fields, hashed, full := subMicrosecond(st); full != nil {
+				st.Fields, res, refined = fields, full, hashed
+			}
+		}
 		v.stageStep(st, res, err)
 		switch {
 		case err != nil:
 			v.r.add("event.leaf", Fail, subject, m("event.hash.err", err.Error()))
 		case strings.ToLower(res.LeafHash) != st.LeafHash:
 			v.r.add("event.leaf", Fail, subject, m("event.hash.fail", short(res.LeafHash), short(st.LeafHash)))
+		case refined != "":
+			v.r.add("event.leaf", OK, subject, m("event.hash.refined", short(st.LeafHash), refined))
 		default:
 			v.r.add("event.leaf", OK, subject, m("event.hash.ok", short(st.LeafHash), len(st.Fields)))
 		}
@@ -772,4 +785,34 @@ func (v *legacyRun) isReceipt(doc *pdftext.Document) bool {
 	}
 	text := strings.ToLower(strings.Join(strings.Fields(strings.Join(doc.Text(), "")), ""))
 	return strings.Contains(text, v.proof.Reference) && strings.Contains(text, v.contentSum) && strings.Contains(text, v.depositLeaf)
+}
+
+// subMicrosecond looks, for a presentation whose stated instant has
+// microsecond precision, for the nanoseconds that were hashed: the instant
+// stated plus 1 to 999 nanoseconds. It returns the facts with the instant
+// that was hashed, that instant, and the recomputation that matches the
+// stated leaf; nil when none does. The instant found is within the stated
+// microsecond: nothing the dossier says is contradicted, and the leaf is
+// shown to be the hash of these very facts.
+func subMicrosecond(st legacy.Stage) (map[string]string, string, *evidence.Result) {
+	field := map[string]string{evidence.StageDelivery: evidence.FieldDeliveredAt, evidence.StagePresentation: evidence.FieldPresentedAt}[st.Kind]
+	if field == "" {
+		return nil, "", nil
+	}
+	at, err := time.Parse(time.RFC3339Nano, strings.TrimSpace(st.Fields[field]))
+	if err != nil || at.Nanosecond()%1000 != 0 {
+		return nil, "", nil // unreadable, or already stated to the nanosecond
+	}
+	fields := make(map[string]string, len(st.Fields))
+	for k, val := range st.Fields {
+		fields[k] = val
+	}
+	for n := 1; n < 1000; n++ {
+		candidate := at.Add(time.Duration(n)).UTC().Format(time.RFC3339Nano)
+		fields[field] = candidate
+		if res, err := evidence.Compute(st.Kind, fields); err == nil && strings.ToLower(res.LeafHash) == st.LeafHash {
+			return fields, candidate, res
+		}
+	}
+	return nil, "", nil
 }

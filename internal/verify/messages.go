@@ -98,6 +98,7 @@ var catalog = map[string][2]string{
 	// Events
 	"event.hash.err":      {"the facts cannot be hashed: %v", "les faits ne peuvent pas être hachés : %v"},
 	"event.hash.fail":     {"the printed facts hash to %s, the document states %s", "les faits imprimés donnent %s, le document annonce %s"},
+	"event.hash.refined":  {"leaf %s recomputed from its facts; the instant of the presentation was hashed to the nanosecond (%s) and is stated to the microsecond", "feuille %s recalculée à partir de ses faits ; l'instant de la présentation a été haché à la nanoseconde (%s) et il est énoncé à la microseconde"},
 	"event.hash.ok":       {"leaf %s recomputed from its %d printed fact(s)", "feuille %s recalculée à partir de ses %d fait(s) imprimés"},
 	"event.anchor.none":   {"no Merkle proof is printed for leaf %s", "aucune preuve de Merkle n'est imprimée pour la feuille %s"},
 	"event.anchor.broken": {"the Merkle proof of leaf %s does not hold", "la preuve de Merkle de la feuille %s ne tient pas"},

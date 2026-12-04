@@ -9,6 +9,8 @@ import (
 	"testing"
 
 	"mailstone-verifier/internal/bloc"
+	"mailstone-verifier/internal/evidence"
+	"mailstone-verifier/internal/legacy"
 	"mailstone-verifier/internal/pdftext"
 	"mailstone-verifier/internal/seal"
 	"mailstone-verifier/internal/trust"
@@ -278,5 +280,37 @@ func TestBlockNothingAnchored(t *testing.T) {
 	r := run(t, []Input{dossier(raw, raw)})
 	if r.Verdict != VerdictNothing {
 		t.Errorf("verdict=%s", r.Verdict)
+	}
+}
+
+// A presentation dated by the sending service to the nanosecond, and stated
+// by the dossier to the microsecond (real values of a delivery on the test
+// environment): the leaf is the hash of the stated facts completed by the
+// three digits that were not recorded, and no other instant passes.
+func TestPresentationHashedToTheNanosecond(t *testing.T) {
+	st := legacy.Stage{Kind: evidence.StageDelivery, LeafHash: "7140b90d3203340a006474b0268913d394270bdeed7dcc41f86b8f92eef88fab", Fields: map[string]string{
+		evidence.FieldEREID:       "391d0333-661d-4c83-bbc0-cfea38935f89",
+		evidence.FieldDeliveredAt: "2026-12-04T17:54:13.208398Z",
+		evidence.FieldMessageID:   "a8940c47-49a9-4069-9352-08647cb2fce9",
+	}}
+	_, hashed, res := subMicrosecond(st)
+	if res == nil || hashed != "2026-12-04T17:54:13.208398176Z" || res.LeafHash != st.LeafHash {
+		t.Fatalf("not found: %q %+v", hashed, res)
+	}
+	// Another microsecond, another message: nothing is found.
+	for field, value := range map[string]string{evidence.FieldDeliveredAt: "2026-12-04T17:54:13.208399Z", evidence.FieldMessageID: "another"} {
+		other := legacy.Stage{Kind: st.Kind, LeafHash: st.LeafHash, Fields: map[string]string{}}
+		for k, v := range st.Fields {
+			other.Fields[k] = v
+		}
+		other.Fields[field] = value
+		if _, _, res := subMicrosecond(other); res != nil {
+			t.Errorf("%s changed: a leaf was still found", field)
+		}
+	}
+	// Not a presentation: never searched.
+	st.Kind = evidence.StageEmission
+	if _, _, res := subMicrosecond(st); res != nil {
+		t.Error("an emission was searched")
 	}
 }
