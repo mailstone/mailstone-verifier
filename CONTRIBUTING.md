@@ -52,11 +52,11 @@ Thanks for taking the time to help. The Verifier exists so anyone can independen
 
 The Verifier is intentionally minimal:
 
-- It runs **offline**.
-- It depends only on Go's standard library plus `github.com/digitorus/timestamp`, `github.com/digitorus/pdf`, `github.com/smallstep/pkcs7`, and `github.com/wailsapp/wails/v2`.
-- It does not embed MailStone-specific secrets, branding theming, or telemetry.
+- It runs **offline**. The one exception is explicit and off by default: when the reader asks for it, the anchoring transactions are read from the Stellar ledger by their hash, which is public (`internal/stellar`). Nothing about the files being verified leaves the machine.
+- It depends only on Go's standard library plus `github.com/digitorus/timestamp`, `github.com/digitorus/pdf`, `github.com/smallstep/pkcs7`, `github.com/go-pdf/fpdf`, and `github.com/wailsapp/wails/v2`. Only permissive licences are accepted; `scripts/mentions-tiers.sh` fails on anything else.
+- It does not embed MailStone-specific secrets, branding theming, or telemetry. The trust anchors it embeds (`internal/trust`, listed in [docs/trust-anchors.md](docs/trust-anchors.md)) are public data.
 
-PRs that add network calls, telemetry, analytics, or proprietary dependencies will be declined. Changes to the verification logic must be backed by the relevant standard (RFC 3161, RFC 6234 for SHA-256, the proof-document spec linked from the README).
+PRs that add any other network call, telemetry, analytics, or proprietary dependencies will be declined. A change to the trust anchors must state where each value comes from. Changes to the verification logic must be backed by the relevant standard (RFC 3161, RFC 6234 for SHA-256, the proof-document spec linked from the README).
 
 ## License
 

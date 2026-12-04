@@ -40,6 +40,9 @@ func main() {
 		},
 		BackgroundColour: &options.RGBA{R: 255, G: 255, B: 255, A: 255},
 		OnStartup:        app.startup,
+		// Files dropped on the window are handed to the page with their
+		// paths; the web view itself must not open them.
+		DragAndDrop: &options.DragAndDrop{EnableFileDrop: true, DisableWebViewDrop: true},
 		Bind: []interface{}{
 			app,
 		},

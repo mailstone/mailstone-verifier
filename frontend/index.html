@@ -34,7 +34,7 @@
                 <button class="topbar-btn" id="clear-btn" data-i18n-title="topbar.clearTitle" title="Forget every verification of this session" disabled>
                     <span data-i18n="topbar.clear">Clear</span>
                 </button>
-                <span class="topbar-version">v2.1</span>
+                <span class="topbar-version" data-i18n="topbar.version">v2.2</span>
                 <button class="topbar-info-btn" id="info-btn" data-i18n-title="topbar.about" title="About">
                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <circle cx="12" cy="12" r="10"></circle>
@@ -47,7 +47,12 @@
 
         <div class="container">
             <div class="tabs">
-                <button class="tab-button active" data-tab="hash">
+                <button class="tab-button tab-main active" data-tab="verify">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+                    <span data-i18n="tab.verify">Verify a proof</span>
+                </button>
+                <span class="tabs-label" data-i18n="tab.advanced">Advanced:</span>
+                <button class="tab-button" data-tab="hash">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h6v6H4z"/><path d="M14 4h6v6h-6z"/><path d="M4 14h6v6H4z"/><path d="M14 14h6v6h-6z"/></svg>
                     <span data-i18n="tab.hash">Hash Calculation</span>
                 </button>
@@ -65,8 +70,67 @@
                 </button>
             </div>
 
+            <!-- Verify a proof: drop the files, read the verdict -->
+            <div class="tab-content active" id="verify-tab">
+                <div class="card">
+                    <h2 data-i18n="v.title">Verify a proof</h2>
+                    <p class="description" data-i18n="v.desc">Drop the proof document and the files it covers. The Verifier checks that each file is exactly the one that was timestamped and anchored, and tells you who issued the proof.</p>
+
+                    <div class="drop-zone" id="v-drop" style="--wails-drop-target: drop;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                        <p class="drop-title" data-i18n="v.drop">Drop your files here</p>
+                        <p class="drop-more" data-i18n="v.dropMore">To check other files against this proof, drop them here</p>
+                        <p class="drop-sub" data-i18n="v.dropSub">The proof document (PDF), then any of: the Email PDF, the attachments, the deposit receipt.</p>
+                        <button class="btn btn-primary" id="v-browse" data-i18n="v.browse">Choose files…</button>
+                    </div>
+
+                    <label class="v-option">
+                        <input type="checkbox" id="v-stellar">
+                        <span>
+                            <strong data-i18n="v.stellar">Also read the anchoring from the Stellar ledger (uses the Internet)</strong>
+                            <span class="v-option-sub" data-i18n="v.stellarSub">Only the transaction identifiers, which are public, are sent. Nothing about your files leaves this computer.</span>
+                        </span>
+                    </label>
+
+                    <div id="v-busy" class="v-busy" style="display: none;"><span class="spinner"></span><span data-i18n="v.busy">Verifying…</span></div>
+                    <div id="v-error" class="notice-box" style="display: none;"></div>
+                </div>
+
+                <div id="v-result" style="display: none;">
+                    <div class="verdict" id="v-verdict">
+                        <div class="verdict-head">
+                            <span class="verdict-icon" id="v-icon"></span>
+                            <h2 id="v-headline"></h2>
+                        </div>
+                        <ul id="v-explanation"></ul>
+                        <div class="verdict-actions">
+                            <button class="btn btn-primary" id="v-save-pdf" data-i18n="v.savePdf">Download the verification record (PDF)</button>
+                            <button class="btn btn-secondary" id="v-save-json" data-i18n="v.saveJson">Export the data (JSON)</button>
+                            <button class="btn btn-secondary" id="v-reset" data-i18n="v.reset">Start again</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h2 data-i18n="v.files">Files</h2>
+                        <p class="description" id="v-files-count"></p>
+                        <div id="v-files"></div>
+                    </div>
+
+                    <div class="card">
+                        <details class="v-details" id="v-anchorings-box">
+                            <summary><span data-i18n="v.anchorings">Timestamps and anchorings</span> <span class="v-count" id="v-anchorings-count"></span></summary>
+                            <div id="v-anchorings"></div>
+                        </details>
+                        <details class="v-details">
+                            <summary><span data-i18n="v.checks">Checks performed</span> <span class="v-count" id="v-checks-count"></span></summary>
+                            <div id="v-checks"></div>
+                        </details>
+                    </div>
+                </div>
+            </div>
+
             <!-- Tab 1: Hash Calculation -->
-            <div class="tab-content active" id="hash-tab">
+            <div class="tab-content" id="hash-tab">
                 <div class="card">
                     <h2 data-i18n="hash.title">Calculate SHA-256 Hash</h2>
                     <p class="description" data-i18n="hash.desc">Select a file (Email PDF, Attachment, or ACK JSON) to calculate its SHA-256 hash.</p>
@@ -323,6 +387,7 @@
 
                 <h3 data-i18n="about.features">Features</h3>
                 <ul>
+                    <li data-i18n-html="about.f0"></li>
                     <li data-i18n-html="about.f1"></li>
                     <li data-i18n-html="about.f2"></li>
                     <li data-i18n-html="about.f3"></li>
@@ -331,6 +396,10 @@
 
                 <h3 data-i18n="about.privacy">Privacy & Security</h3>
                 <p data-i18n-html="about.privacyText"></p>
+
+                <h3 data-i18n="about.anchors">Trust anchors of this version</h3>
+                <p data-i18n="about.anchorsText">A proof is attributed to MailStone against the anchors below, compiled into this version: never against what the document says of itself. They are public data.</p>
+                <div id="about-anchors" class="anchors-list"></div>
 
                 <h3 data-i18n="about.legal">Licence and third-party components</h3>
                 <p data-i18n="about.legalText">MailStone Verifier is distributed under the MIT licence. It includes open-source components, each under its own licence.</p>
@@ -347,5 +416,6 @@
     <script src="i18n.js"></script>
     <script src="report.js"></script>
     <script src="app.js"></script>
+    <script src="verify.js"></script>
 </body>
 </html>
