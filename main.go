@@ -41,8 +41,11 @@ func main() {
 		BackgroundColour: &options.RGBA{R: 255, G: 255, B: 255, A: 255},
 		OnStartup:        app.startup,
 		// Files dropped on the window are handed to the page with their
-		// paths; the web view itself must not open them.
-		DragAndDrop: &options.DragAndDrop{EnableFileDrop: true, DisableWebViewDrop: true},
+		// paths. DisableWebViewDrop must stay false: on Linux it removes the
+		// drop destination altogether, and on Windows it stops the drop
+		// event the paths are resolved from. The page cancels the web view's
+		// own handling of a drop (which would open the file).
+		DragAndDrop: &options.DragAndDrop{EnableFileDrop: true},
 		Bind: []interface{}{
 			app,
 		},
