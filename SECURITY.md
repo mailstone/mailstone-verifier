@@ -14,6 +14,8 @@ Instead, email **support@mailstone.fr** with:
 
 We will acknowledge your report within **5 business days**, keep you updated as we investigate, and credit you in the release notes once the fix ships unless you prefer otherwise.
 
+You may also use **GitHub private vulnerability reporting** (the repository's "Security" tab, "Report a vulnerability"): the report is visible to the maintainers only.
+
 ## Scope
 
 This policy covers the MailStone Verifier desktop application — the source in this repository. The MailStone platform itself (API, ingestion, anchoring services) is out of scope for this repo; please refer to the contact details on [mailstone.io](https://mailstone.io) for platform issues.
