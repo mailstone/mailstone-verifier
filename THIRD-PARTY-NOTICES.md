@@ -16,9 +16,11 @@ Only the modules actually compiled into the release binaries are listed
 | Module | Version | Licence(s) | Platforms |
 |---|---|---|---|
 | `github.com/bep/debounce` | v1.2.1 | MIT | windows/amd64 |
+| `github.com/digitorus/pdf` | v0.2.0 | BSD-3-Clause | darwin/amd64, darwin/arm64, linux/amd64, windows/amd64 |
 | `github.com/digitorus/pkcs7` | v0.0.0-20230713084857-e76b763bdc49 | MIT | darwin/amd64, darwin/arm64, linux/amd64, windows/amd64 |
 | `github.com/digitorus/timestamp` | v0.0.0-20231217203849-220c5c2851b7 | BSD-2-Clause | darwin/amd64, darwin/arm64, linux/amd64, windows/amd64 |
 | `github.com/go-ole/go-ole` | v1.3.0 | MIT | windows/amd64 |
+| `github.com/go-pdf/fpdf` | v0.9.0 | MIT | darwin/amd64, darwin/arm64, linux/amd64, windows/amd64 |
 | `github.com/godbus/dbus/v5` | v5.1.0 | BSD-2-Clause | linux/amd64 |
 | `github.com/google/uuid` | v1.6.0 | BSD-3-Clause | windows/amd64 |
 | `github.com/leaanthony/go-ansi-parser` | v1.6.1 | MIT | darwin/amd64, darwin/arm64, linux/amd64, windows/amd64 |
@@ -114,6 +116,42 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ````
 
+### `github.com/digitorus/pdf` v0.2.0
+
+Licence(s): BSD-3-Clause. Platforms: darwin/amd64, darwin/arm64, linux/amd64, windows/amd64. Source: <https://proxy.golang.org/github.com/digitorus/pdf/@v/v0.2.0.zip>
+
+`LICENSE`:
+
+````text
+Copyright (c) 2009 The Go Authors. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+   * Redistributions of source code must retain the above copyright
+notice, this list of conditions and the following disclaimer.
+   * Redistributions in binary form must reproduce the above
+copyright notice, this list of conditions and the following disclaimer
+in the documentation and/or other materials provided with the
+distribution.
+   * Neither the name of Google Inc. nor the names of its
+contributors may be used to endorse or promote products derived from
+this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+````
+
 ### `github.com/digitorus/pkcs7` v0.0.0-20230713084857-e76b763bdc49
 
 Licence(s): MIT. Platforms: darwin/amd64, darwin/arm64, linux/amd64, windows/amd64. Source: <https://proxy.golang.org/github.com/digitorus/pkcs7/@v/v0.0.0-20230713084857-e76b763bdc49.zip>
@@ -201,6 +239,38 @@ The above copyright notice and this permission notice shall be included in all
 copies or substantial portions of the Software.
 
 THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+````
+
+### `github.com/go-pdf/fpdf` v0.9.0
+
+Licence(s): MIT. Platforms: darwin/amd64, darwin/arm64, linux/amd64, windows/amd64. Source: <https://proxy.golang.org/github.com/go-pdf/fpdf/@v/v0.9.0.zip>
+
+`LICENSE`:
+
+````text
+MIT License
+
+Copyright (c) 2021 The Go-PDF authors
+Copyright (c) 2020 David Barnes
+Copyright (c) 2017 Kurt Jung and contributors acknowledged in the documentation
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
 FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
 AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER

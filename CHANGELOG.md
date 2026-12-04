@@ -4,7 +4,31 @@ All notable changes to MailStone Verifier are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [2.3.0] - Unreleased
+
+### Added
+
+- **Verify a proof by dropping its files.** A new first screen: drop the proof dossier and any of the files it covers — the content proof, attachments, the deposit receipt of a registered delivery — and read the verdict. Every check is a recomputation: facts to leaf, leaf to Merkle root, root to timestamp token, signed decision to signature. Each file gets its own result, so one attachment and the proof are enough; the documents of the proof that were not handed over are listed. The four existing tabs remain, as the advanced mode.
+- **Origin, separately from integrity.** A proof is attributed to MailStone against trust anchors compiled into the tool, never against what the document says of itself: the chain and organisation identifier of the electronic seal, the anchoring accounts on Stellar, the qualified timestamping authorities. The anchors are public data, shown in About, printed in every verification record and listed in `docs/trust-anchors.md`. Verdicts: "Conforming — issued by MailStone", "Conforming — test document, without probative value", "Intact — origin not established", "Not conforming".
+- **Electronic seal** of the proof dossier, the content proof and the receipt (`internal/seal`): a file changed after it was sealed is rejected, down to one byte appended.
+- **Stellar ledger, on request** (`internal/stellar`): the memo of each anchoring transaction must be the Merkle root, and its sender an account of MailStone. Off by default; only transaction hashes are sent. A transaction the source does not know (older than the history it keeps, or a reset test network) is reported "not verifiable on this source", not as a failure. Horizon servers are configurable from the command line.
+- **Verification record** (procès-verbal de vérification), a PDF to keep with the files: verdict, fingerprint of every file, each check with its outcome, timestamps and anchorings, the trust anchors, and the fingerprint of the executable that ran. Also exported as JSON.
+- **Detailed record, step by step**: every operation in the order of the reasoning — fingerprints, Merkle paths level by level, event leaves with the exact bytes hashed, timestamp tokens in full, the recipient's signature, seals, ledger answers — with complete values and the commands that redo each step with standard tools (`sha256sum`, `xxd`, `openssl`, `curl`). Shown on screen, saved as text, and included in the JSON export (`steps`). Meant for an expert who wants to check the verification without trusting the tool.
+- The four single-value tools are folded behind "Advanced tools"; each states that the markers it mentions are those of the proof dossiers issued until now.
+- `msnv`, a command-line front end to the same engine: `--json`, `--lang`, `--stellar`, `--horizon network=url`, `--pv record.pdf`, `--detail steps.txt`, `--anchors`, `--version`. Exit status 0 conforming, 1 otherwise, 2 on input error.
+- Reader for the proof dossiers issued so far (certified-email proof and registered-delivery proof dossier), which have no machine-readable annex: Merkle proofs, timestamp tokens, event facts and the signed decision are read back from the printed text, whatever the language of the document. A value misread from the page makes a check fail; it cannot make one pass.
+- A proof dossier whose verification data are in a later version of the format is answered "update MailStone Verifier", not "not a proof".
+- The report and the record are in English and French, like the interface.
+- `internal/pdftext`: text of Chromium-rendered PDFs through the fonts' ToUnicode tables, with ligatures expanded.
+
+- **`mailstone-preuve/1`**, the format of the verification data the new proof dossiers carry, printed in an annex and attached to the PDF (`docs/FORMAT-mailstone-preuve-1.md`), with two real examples. `internal/bloc` reads and writes it, `internal/pdfattach` reads the file attached to a PDF.
+- **Verification of the dossiers in that format.** The block is read from the attached file and from the printed annex, and the two are compared; a dossier that lost its attachment (printed, re-saved) is read from its annex. The checks are the same as for the dossiers issued until now — only the reading differs, values stated without ambiguity instead of read back from printed text. In addition: the deposit receipt is recognised by its fingerprint; what the dossier declares of its issuer (certificate of the seal, anchoring account, class of each token) is compared with what is observed, and a declaration that contradicts it makes the dossier not conforming.
+
+### Changed
+
+- The tool is no longer strictly offline: reading the Stellar ledger is an explicit option (see above). Everything else still runs on the reader's machine.
+- New dependencies: `github.com/digitorus/pdf` (BSD-3-Clause), to read the proof dossiers, and `github.com/go-pdf/fpdf` (MIT), to write the verification record.
+- Timestamp tokens signed with RSASSA-PSS are verified by the engine itself when the CMS library does not support them.
 
 ## [2.1.1] - 2026-11-14
 

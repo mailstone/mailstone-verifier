@@ -5,7 +5,7 @@
 // to the recipient, the decision — is folded into a Merkle batch as its own
 // leaf. The leaf is not an arbitrary value: it is the SHA-256 of a small
 // canonical text that commits to the facts of the event (which delivery,
-// who, when, which provider message…). The proof document prints those
+// who, when, which provider message…). The proof dossier prints those
 // facts; this package rebuilds the exact text and hashes it, so a reader
 // can confirm that the anchored leaf really is the one committing to the
 // facts shown — and then verify that leaf's inclusion in the Merkle tab.
@@ -31,10 +31,10 @@ import (
 // uuidRe is the textual UUID the platform prints (lowercase hex, four dashes).
 var uuidRe = regexp.MustCompile(`^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`)
 
-// Stage names, as the proof document labels its event cards.
+// Stage names, as the proof dossier labels its event cards.
 const (
 	StageDeposit      = "deposit"      // récépissé de dépôt
-	StageContent      = "content"      // the Email PDF itself (leaf = its SHA-256)
+	StageContent      = "content"      // the content proof itself (leaf = its SHA-256)
 	StageEmission     = "emission"     // hand-over to the sending service
 	StageDelivery     = "delivery"     // first presentation
 	StagePresentation = "presentation" // a later presentation (reminder)
@@ -51,7 +51,7 @@ const (
 	FieldSenderEmail    = "sender_email"
 	FieldRecipientEmail = "recipient_email"
 	FieldSubject        = "subject"
-	FieldContentHash    = "content_hash" // hex SHA-256 of the Email PDF
+	FieldContentHash    = "content_hash" // hex SHA-256 of the content proof
 	FieldMessageID      = "provider_message_id"
 	FieldSubmittedAt    = "submitted_at"
 	FieldDeliveredAt    = "delivered_at"
@@ -70,6 +70,7 @@ type Result struct {
 	Stage     string `json:"stage"`
 	LeafHash  string `json:"leafHash"`  // hex SHA-256
 	Canonical string `json:"canonical"` // the hashed text, printable (signature shown as base64)
+	Preimage  string `json:"preimage"`  // hex of the exact bytes that were hashed ("" for the content stage)
 	Error     string `json:"error,omitempty"`
 }
 
@@ -237,7 +238,7 @@ func Compute(stage string, fields map[string]string) (*Result, error) {
 		preimage = []byte(printable)
 
 	case StageContent:
-		// The leaf IS the SHA-256 of the Email PDF: no canonical text, the
+		// The leaf IS the SHA-256 of the content proof: no canonical text, the
 		// file's digest is what the batch committed to.
 		if err := need(FieldContentHash); err != nil {
 			return nil, err
@@ -246,14 +247,14 @@ func Compute(stage string, fields map[string]string) (*Result, error) {
 		if err != nil {
 			return nil, err
 		}
-		return &Result{Stage: stage, LeafHash: h, Canonical: "<the SHA-256 of the Email PDF bytes, no canonical text>"}, nil
+		return &Result{Stage: stage, LeafHash: h, Canonical: "<the SHA-256 of the content proof bytes, no canonical text>"}, nil
 
 	default:
 		return nil, fmt.Errorf("unknown stage %q", stage)
 	}
 
 	sum := sha256.Sum256(preimage)
-	return &Result{Stage: stage, LeafHash: hex.EncodeToString(sum[:]), Canonical: printable}, nil
+	return &Result{Stage: stage, LeafHash: hex.EncodeToString(sum[:]), Canonical: printable, Preimage: hex.EncodeToString(preimage)}, nil
 }
 
 // parseTime accepts RFC 3339 with or without fractional seconds, in any

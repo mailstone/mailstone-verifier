@@ -252,3 +252,21 @@ Cross-compiling Wails apps requires the target platform's CGO toolchain. If a ta
 
 - Build on the matching host, **or**
 - Use a CI runner / Docker image that ships the right toolchain (the GitHub-hosted `ubuntu-latest`, `macos-latest`, `windows-latest` runners cover the four targets we ship).
+
+## Command-line tool
+
+`msnv` runs the same engine without the interface. It is plain Go, needs neither Wails nor WebKit, and cross-compiles to every platform:
+
+```bash
+make cli                       # build/bin/msnv
+GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -o msnv.exe ./cmd/msnv
+```
+
+## If `wails build` fails with "package … without types was imported"
+
+The Wails CLI reads the packages it builds with a library that lags behind the newest Go releases. When the Go on your machine is newer than the toolchain named in `go.mod`, build with that toolchain:
+
+```bash
+GOTOOLCHAIN=go1.26.10 wails build -tags webkit2_41                                    # Linux
+GOTOOLCHAIN=go1.26.10 wails build -platform windows/amd64 -o mailstone-verifier-windows-amd64.exe
+```

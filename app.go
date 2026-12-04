@@ -4,16 +4,23 @@ import (
 	"context"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"mailstone-verifier/internal"
 	"mailstone-verifier/internal/evidence"
 	"mailstone-verifier/internal/hasher"
 	"mailstone-verifier/internal/merkle"
+	"mailstone-verifier/internal/pv"
 	"mailstone-verifier/internal/signature"
+	"mailstone-verifier/internal/stellar"
 	"mailstone-verifier/internal/timestamp"
+	"mailstone-verifier/internal/trust"
+	"mailstone-verifier/internal/verify"
 	"os"
 	"path/filepath"
 	goruntime "runtime"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/wailsapp/wails/v2/pkg/runtime"
@@ -22,6 +29,9 @@ import (
 // App struct
 type App struct {
 	ctx context.Context
+
+	mu   sync.Mutex
+	last *verify.Report // the last proof verified, for the record and the language switch
 }
 
 // NewApp creates a new App application struct
@@ -166,7 +176,7 @@ func (a *App) VerifyEreDecision(req EreDecisionRequest) (*signature.Result, erro
 }
 
 // EreEvidenceRequest is the input for an evidence-hash recomputation: the
-// stage and the facts the proof document prints for it.
+// stage and the facts the proof dossier prints for it.
 type EreEvidenceRequest struct {
 	Stage  string            `json:"stage"`
 	Fields map[string]string `json:"fields"`
@@ -184,7 +194,7 @@ func (a *App) ComputeEreEvidenceHash(req EreEvidenceRequest) (*evidence.Result, 
 }
 
 // appVersion is printed in the report header (keep in step with wails.json).
-const appVersion = "2.1.1"
+const appVersion = internal.Version
 
 // AppInfo heads an exported report.
 type AppInfo struct {
@@ -196,7 +206,7 @@ type AppInfo struct {
 
 // GetAppInfo returns the tool's name, version and platform.
 func (a *App) GetAppInfo() AppInfo {
-	return AppInfo{Name: "MailStone Verifier", Version: appVersion, OS: goruntime.GOOS, Arch: goruntime.GOARCH}
+	return AppInfo{Name: internal.Name, Version: appVersion, OS: goruntime.GOOS, Arch: goruntime.GOARCH}
 }
 
 // FileSize is the size of a file, for the report (0 when unknown).
@@ -261,4 +271,148 @@ func (a *App) ConfirmDialog(title, message string) (bool, error) {
 		return false, err
 	}
 	return res == "Yes" || res == "Ok", nil
+}
+
+// SelectFiles opens a file dialog for several files: the proof dossier and
+// the files to check against it.
+func (a *App) SelectFiles() ([]string, error) {
+	paths, err := runtime.OpenMultipleFilesDialog(a.ctx, runtime.OpenDialogOptions{
+		Title:   "Select the proof dossier and the files to check",
+		Filters: []runtime.FileFilter{{DisplayName: "All Files", Pattern: "*.*"}},
+	})
+	if err != nil {
+		return nil, fmt.Errorf("failed to open file dialog: %w", err)
+	}
+	return paths, nil
+}
+
+// VerifyRequest asks for the verification of a proof from files.
+type VerifyRequest struct {
+	Paths   []string `json:"paths"`
+	Stellar bool     `json:"stellar"` // read the anchoring transactions from the ledger (uses the network)
+	Lang    string   `json:"lang"`
+}
+
+// VerifyResponse is a report, or the reason there is none. ErrorCode is one
+// of "no-proof", "several-proofs", "newer-format" or "input"; the page words
+// the first three, Error carries the detail of the last.
+type VerifyResponse struct {
+	Report    *verify.Report `json:"report"`
+	ErrorCode string         `json:"errorCode"`
+	Error     string         `json:"error"`
+}
+
+// VerifyFiles verifies a proof dossier and the files handed over with it.
+func (a *App) VerifyFiles(req VerifyRequest) VerifyResponse {
+	var opt verify.Options
+	if req.Stellar {
+		opt.Ledger = &stellar.Client{}
+	}
+	rep, err := verify.Run(req.Paths, opt)
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	a.last = nil
+	switch {
+	case errors.Is(err, verify.ErrNoProof):
+		return VerifyResponse{ErrorCode: "no-proof"}
+	case errors.Is(err, verify.ErrSeveralProofs):
+		return VerifyResponse{ErrorCode: "several-proofs"}
+	case errors.Is(err, verify.ErrNewerFormat):
+		return VerifyResponse{ErrorCode: "newer-format"}
+	case err != nil:
+		return VerifyResponse{ErrorCode: "input", Error: err.Error()}
+	}
+	a.last = rep
+	return VerifyResponse{Report: rep.Localize(req.Lang)}
+}
+
+// LocalizeReport returns the last report in another language (nil when no
+// proof has been verified).
+func (a *App) LocalizeReport(lang string) *verify.Report {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if a.last == nil {
+		return nil
+	}
+	return a.last.Localize(lang)
+}
+
+// SaveRecord writes the verification record of the last proof verified:
+// format "pdf" for the procès-verbal, "txt" for the detailed record (every
+// step with its values and the commands to redo it), "json" for the data. It returns the
+// path written, or "" when the reader cancelled.
+func (a *App) SaveRecord(format, lang string) (string, error) {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if a.last == nil {
+		return "", errors.New("no proof has been verified")
+	}
+	rep := a.last.Localize(lang)
+	stem := "verification"
+	if rep.Language == verify.FR {
+		stem = "proces-verbal"
+	}
+	if len(rep.Reference) >= 8 {
+		stem += "-" + rep.Reference[:8]
+	}
+	filter := runtime.FileFilter{DisplayName: "PDF (*.pdf)", Pattern: "*.pdf"}
+	switch format {
+	case "json":
+		filter = runtime.FileFilter{DisplayName: "JSON data (*.json)", Pattern: "*.json"}
+	case "txt":
+		filter = runtime.FileFilter{DisplayName: "Text (*.txt)", Pattern: "*.txt"}
+		stem = "detailed-record"
+		if rep.Language == verify.FR {
+			stem = "releve-detaille"
+		}
+		if len(rep.Reference) >= 8 {
+			stem += "-" + rep.Reference[:8]
+		}
+	default:
+		format = "pdf"
+	}
+	path, err := runtime.SaveFileDialog(a.ctx, runtime.SaveDialogOptions{
+		Title:           "Save the verification record",
+		DefaultFilename: stem + "-" + rep.Finished.Format("20060102-150405") + "." + format,
+		Filters:         []runtime.FileFilter{filter},
+	})
+	if err != nil {
+		return "", fmt.Errorf("save dialog: %w", err)
+	}
+	if path == "" {
+		return "", nil
+	}
+	if filepath.Ext(path) == "" {
+		path += "." + format
+	}
+	f, err := os.Create(path)
+	if err != nil {
+		return "", fmt.Errorf("write record: %w", err)
+	}
+	meta := pv.Describe(internal.Name, internal.Version, nil)
+	if format == "txt" {
+		err = pv.WriteDetail(f, rep, meta)
+	} else if format == "json" {
+		enc := json.NewEncoder(f)
+		enc.SetIndent("", "  ")
+		err = enc.Encode(struct {
+			Tool    string         `json:"tool"`
+			Version string         `json:"version"`
+			Report  *verify.Report `json:"report"`
+		}{internal.Name, internal.Version, rep})
+	} else {
+		err = pv.Write(f, rep, meta)
+	}
+	if cerr := f.Close(); err == nil {
+		err = cerr
+	}
+	if err != nil {
+		return "", fmt.Errorf("write record: %w", err)
+	}
+	return path, nil
+}
+
+// TrustAnchors lists the anchors compiled into this version.
+func (a *App) TrustAnchors() []trust.Entry {
+	return trust.List()
 }

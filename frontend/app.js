@@ -455,7 +455,7 @@ function renderEvidenceFields() {
     ereEvidenceResult.style.display = 'none';
     ereEvidenceError.style.display = 'none';
     if (stage === 'content') {
-        // The leaf is the file's digest: the reader hashes the Email PDF
+        // The leaf is the file's digest: the reader hashes the content proof
         // here (step 1), compares it with the digest printed in the proof
         // (step 2), then checks it against the content proof block (step 3).
         const guide = document.createElement('div');
@@ -478,7 +478,7 @@ function renderEvidenceFields() {
                 const filePath = await window.go.main.App.SelectFile();
                 if (!filePath) return;
                 const name = filePath.split(/[\\/]/).pop();
-                // The proof document is named like the Email PDF plus
+                // The proof dossier is named like the content proof plus
                 // "-proof-N": hashing it is the classic wrong pick, and its
                 // digest can match nothing. Say so instead of hashing.
                 if (/-proof-\d+\.pdf$/i.test(name)) {
@@ -510,7 +510,7 @@ function renderEvidenceFields() {
         const lab = document.createElement('label');
         lab.setAttribute('for', `ere-field-${name}`);
         lab.textContent = t(label);
-        // The proof document numbers the hashed inputs of each card in this
+        // The proof dossier numbers the hashed inputs of each card in this
         // very order: the same number here, so the reader copies ❶ into ❶.
         // For the content stage the document prints one value, ❶, and the
         // tool compares it with the file: both fields point at it.
@@ -544,7 +544,7 @@ renderEvidenceFields();
 // checkAgainstBlock: with the event's proof block pasted, confirm the
 // recomputed leaf is the block's leaf and that the root reconstructs.
 // showPrintedVerdict: the file's digest against the one printed in the
-// proof document (content stage only). Same digest = same document, byte
+// proof dossier (content stage only). Same digest = same document, byte
 // for byte; a different one is almost always the wrong file.
 function showPrintedVerdict(fileHash, printed) {
     const box = document.getElementById('ere-evidence-printed');

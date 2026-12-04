@@ -4,23 +4,35 @@
 
 # MailStone Verifier
 
-![MailStone Verifier](https://img.shields.io/badge/version-2.1.1-blue)
+![MailStone Verifier](https://img.shields.io/badge/version-2.3.0-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Go Version](https://img.shields.io/badge/go-1.26+-00ADD8?logo=go)
 
-**MailStone Verifier** is an open-source desktop application for verifying the proofs MailStone issues: certified emails (*mail opposable*) and registered electronic deliveries (*Envoi Recommandé Électronique*, ERE). It provides four tools:
+**English** · [Français](README.fr.md)
 
-1. **Hash Calculator** - Calculate SHA-256 hashes of files (Email PDFs, attachments, ACK JSON)
+**MailStone Verifier** is an open-source desktop application for verifying the proofs MailStone issues: certified emails (*mail certifié*) and registered electronic deliveries (*Envoi Recommandé Électronique*, ERE).
+
+**Drop the proof dossier and the files it covers, read the verdict.** The Verifier recomputes everything — fingerprints, Merkle paths, timestamp tokens, the recipient's signature — checks the electronic seal, and tells you two things separately: whether each file is exactly the one that was timestamped and anchored, and whether the proof was issued by MailStone. It then hands you a verification record (PDF) to keep with the files.
+
+Four tools remain for checking a single value by hand (the advanced mode):
+
+1. **Hash Calculator** - Calculate SHA-256 hashes of files (content proofs, attachments, ACK JSON)
 2. **TimeStamp Decoder** - Decode and verify RFC 3161 TSA timestamp tokens, and check which hash they cover
 3. **Merkle Verifier** - Verify that a hash is included in a Merkle tree and reconstruct the root
 4. **ERE Verifier** - Check the recipient's Ed25519 decision signature and recompute the evidence hash of every event of a delivery
 
-**Current version: 2.1.0** — see [CHANGELOG.md](CHANGELOG.md). New since 2.0: the ERE tab, the markers shared with the proof document (❶ ❷ ❸ for values to copy, **M T R K S P** for blocks to paste), an English / French interface, a session report exportable as text or JSON, the light MailStone theme, and a repaired Windows build.
+**Current version: 2.3.0** — see [CHANGELOG.md](CHANGELOG.md). New in 2.3: verification by dropping the files, of the proof dossiers issued until now and of those in the [`mailstone-preuve/1`](docs/FORMAT-mailstone-preuve-1.md) format; the electronic seal; the origin of a proof established against published [trust anchors](docs/trust-anchors.md); optional reading of the Stellar ledger; the verification record; and the `msnv` command line.
 
 ---
 
 ## Features
 
+- ✅ **Verify a proof from its files** - Drop the proof dossier with the content proof, the attachments or the deposit receipt (or a folder holding them); each file gets its own result, and one attachment with the proof is enough
+- ✅ **Integrity and origin, separately** - "Conforming — issued by MailStone", "Conforming — test document", "Intact — origin not established" or "Not conforming"; the origin rests on [trust anchors](docs/trust-anchors.md) compiled into the tool, never on what the document says of itself
+- ✅ **Electronic seal** - A file changed after it was sealed is rejected, down to one byte appended
+- ✅ **Stellar ledger, on request** - The anchoring transaction must carry the Merkle root and come from a MailStone account; only transaction hashes are sent
+- ✅ **Verification record** - A PDF (and JSON) stating the verdict, the fingerprint of every file, each check, and the fingerprint of the executable that ran
+- ✅ **Command line** - `msnv`, the same engine for scripts and audits
 - ✅ **SHA-256 Hash Calculation** - Fast and secure hashing of any file
 - ✅ **RFC 3161 Timestamp Verification** - Signature checked against the embedded TSA certificate; provider, date, serial number, hash algorithm, signer identity; optional check that the token covers a given hash (a Merkle root, a file)
 - ✅ **Merkle Tree Verification** - Reconstruct Merkle root and verify leaf inclusion (single-leaf ERE blocks and multi-leaf V2 blocks)
@@ -35,8 +47,14 @@
 
 ## Screenshots
 
+### Verify a proof
+
+![Verify a proof — a test proof, its content proof and two attachments](docs/assets/screenshot-verify.png)
+
+The proof dossier is the reference; every other file is looked up in it by its fingerprint.
+
 ### Hash Calculation
-Pick a file (Email PDF, attachment, ACK JSON); its SHA-256 is computed locally and copied in one click.
+Pick a file (content proof, attachment, ACK JSON); its SHA-256 is computed locally and copied in one click.
 
 ![Hash Calculation tab](docs/assets/screenshot-hash.png)
 
@@ -51,12 +69,12 @@ The proof block of an event, pasted as printed: the root is rebuilt from the lea
 ![Merkle Verification tab](docs/assets/screenshot-merkle.png)
 
 ### ERE Verification — recipient decision
-Public key **K**, signature **S** and the signed message **P**, as marked in the proof document; the tool answers true or false.
+Public key **K**, signature **S** and the signed message **P**, as marked in the proof dossier; the tool answers true or false.
 
 ![ERE decision signature](docs/assets/screenshot-ere-signature.png)
 
 ### ERE Verification — event evidence
-The numbered facts of an event (here the deposit receipt) in the order the proof document prints them, then the proof block **M**:
+The numbered facts of an event (here the deposit receipt) in the order the proof dossier prints them, then the proof block **M**:
 
 ![ERE evidence inputs](docs/assets/screenshot-ere-evidence-inputs.png)
 
@@ -86,7 +104,9 @@ Download the latest release for your platform from the [Releases](https://github
 - **Linux**: `mailstone-verifier-linux-amd64` (needs `libwebkit2gtk-4.1`, present on Ubuntu 22.04 and later)
 - **Windows**: `mailstone-verifier-windows-amd64.exe`
 
-`SHA256SUMS.txt` next to the binaries lets you check what you downloaded.
+`SHA256SUMS.txt` next to the binaries lets you check what you downloaded. Do check: the trust anchors protect you against a forged proof, not against a forged Verifier. The verification record prints the fingerprint of the executable that produced it, to compare with the same list.
+
+The command-line tool is published for the same platforms as `msnv-<os>-<arch>`.
 
 On Linux, run `build/linux/install.sh` once (after `wails build`, or from a release archive): it installs the binary in `~/.local/bin`, the `.desktop` entry and the icon theme files. GNOME takes the dock and switcher icon from that entry, not from the window — without it the app shows a dark placeholder. `install.sh --remove` undoes it.
 
@@ -149,17 +169,56 @@ Binaries will be in the `build/bin/` directory. Pushing a `v*` tag runs `.github
 
 ## Usage
 
+### Verify a proof
+
+1. Open the Verifier: the first screen is **Verify a proof**.
+2. Drop the proof dossier together with any of the files it covers: the content proof, the attachments, the deposit receipt. A folder works too, and you can add files afterwards.
+3. Read the verdict.
+
+| Verdict | Meaning |
+|---|---|
+| **Conforming — issued by MailStone** | Every file handed over is the one that was timestamped and anchored, and the proof is attributed to MailStone (production) |
+| **Conforming — test document, without probative value** | Same, on a MailStone test environment (Stellar test network) |
+| **Intact — origin not established** | The files match the proof, but this version cannot attribute the proof to MailStone: no seal or somebody else's seal, an anchoring account or a timestamping authority it does not know. Not the same as "forged": see [trust anchors](docs/trust-anchors.md) |
+| **Not conforming** | A file differs from the original, the proof was changed after it was sealed, or a recomputation failed. The failing check is named |
+| **Nothing to verify yet** | The proof dossier was downloaded before anything was anchored: download it again later |
+
+Each file is listed with its result, its fingerprint and, for the documents MailStone seals, the state of the seal. The documents the proof covers that you did not hand over are listed too.
+
+4. Tick **Also read the anchoring from the Stellar ledger** to have each anchoring transaction read from the ledger: its memo must be the Merkle root, and its sender a MailStone account. This is the only network access of the tool, it is off by default, and it sends transaction hashes only. A transaction the public server no longer serves (it keeps one year of history) is reported "not verifiable on this source", not as a failure.
+5. **Download the verification record** to keep a PDF of the run with the files: verdict, fingerprints, every check, timestamps and anchorings, the trust anchors and the fingerprint of the executable.
+
+6. For an expert: **Detailed record, step by step** saves a text file listing every operation in order — each fingerprint, each level of each Merkle path, the exact bytes hashed for each event, each timestamp token in full, the seal, the ledger answer — with complete values and the commands that redo the step with `sha256sum`, `xxd`, `openssl` and `curl`, without the Verifier. The same steps are on screen ("Step by step, with every value") and in the JSON export.
+
+Two formats of proof dossier are read, and the same checks run on both:
+
+- **`mailstone-preuve/1`** ([specification](docs/FORMAT-mailstone-preuve-1.md)): the dossier carries its verification data as a block, attached to the PDF as `mailstone-preuve.txt` and printed in its annex "Données de vérification". The Verifier reads both copies and compares them; a dossier that lost its attachment (printed, re-saved) is read from its annex.
+- **The dossiers issued until now** carry no such block: the Verifier reads their values back from the printed text, in whatever language the document is. A value misread from the page makes a check fail; it cannot make one pass.
+
+#### From the command line
+
+```bash
+msnv proof.pdf email.pdf attachment.docx          # exit status 0 conforming, 1 otherwise, 2 input error
+msnv --stellar --lang fr --pv record.pdf folder/   # ledger, French, verification record
+msnv --detail steps.txt proof.pdf email.pdf        # every step, with values and the commands to redo it
+msnv --json proof.pdf email.pdf                    # machine-readable report (same steps, structured)
+msnv --horizon public=https://horizon.example.org --stellar proof.pdf   # another Horizon server
+msnv --anchors                                     # the trust anchors of this version
+```
+
+"Conforming" in the exit status is about integrity; the origin and the environment are in the report.
+
 ### 1. Hash Calculation
 
 **Purpose:** Calculate the SHA-256 hash of a file to verify its integrity.
 
 **Steps:**
 1. Open the **Hash Calculation** tab
-2. Click to browse or drag & drop a file (Email PDF, attachment, ACK JSON)
+2. Click to browse or drag & drop a file (content proof, attachment, ACK JSON)
 3. Click **Generate SHA-256 Hash**
 4. Copy the hash to clipboard using the copy button
 
-**Use Case:** Compare this hash with the hash listed in your MailStone proof document to verify the file hasn't been tampered with.
+**Use Case:** Compare this hash with the hash listed in your MailStone proof dossier to verify the file hasn't been tampered with.
 
 ---
 
@@ -169,15 +228,15 @@ Binaries will be in the `build/bin/` directory. Pushing a `v*` tag runs `.github
 
 **Steps:**
 1. Open the **TimeStamp Decoder** tab
-2. Copy the Base64-encoded timestamp token from your proof document (starts with `MII...`)
+2. Copy the Base64-encoded timestamp token from your proof dossier (starts with `MII...`)
 3. Paste it into the textarea
 4. Click **Decode TimeStamp**
 
 **Output:**
-- **Provider:** TSA authority (e.g., MailStone TimeStamp, Unataca, FreeTSA)
+- **Provider:** TSA authority (e.g., a qualified authority, MailStone TimeStamp, FreeTSA)
 - **Date & Time:** Exact timestamp in UTC
 - **Serial Number:** Unique identifier for this timestamp
-- **Hash Algorithm:** Algorithm used (e.g., SHA-256, SHA-256)
+- **Hash Algorithm:** Algorithm used (e.g., SHA-256, SHA-512)
 - **Status:** GRANTED or FAILED
 
 ---
@@ -188,8 +247,8 @@ Binaries will be in the `build/bin/` directory. Pushing a `v*` tag runs `.github
 
 **Steps:**
 1. Open the **Merkle Verification** tab
-2. Paste the Merkle JSON from your proof document into the first textarea
-3. Paste the hash you want to verify into the second input field (you can use the hash from Tab 1)
+2. Paste the Merkle JSON from your proof dossier into the first textarea
+3. Paste the hash you want to verify into the second input field (you can use the hash from the Hash Calculation tool)
 4. Click **Verify Merkle Proof**
 
 **Output:**
@@ -225,7 +284,7 @@ Every event of a delivery is anchored as its own Merkle leaf. The leaf is the SH
 | Event | Hashed text (lines joined by `\n`) |
 |---|---|
 | Deposit (receipt) | `ere-deposit:v1`, ere_id, sender email, recipient email, subject, content hash (hex) |
-| Content | the SHA-256 of the Email PDF itself (use the Hash tab) |
+| Content | the SHA-256 of the content proof itself (use the Hash tab) |
 | Dispatch | `ere-emission:v1`, ere_id, provider message id, hand-over time (RFC 3339, fractional seconds) |
 | First presentation | `ere-delivery:v1`, ere_id, delivery time (RFC 3339), provider message id |
 | Later presentation | `ere-presentation:v1`, ere_id, ordinal, delivery time, provider message id |
@@ -233,19 +292,19 @@ Every event of a delivery is anchored as its own Merkle leaf. The leaf is the SH
 | Cancellation | `ere/abort/v1\nere_id=…\nsender_user=…\naborted_at=…\n` |
 | Expiry | ere_id + `|expired|` + expiry time (RFC 3339) |
 
-1. Pick the event and enter the facts printed in the proof (values are kept when you switch events). For the content event, hash the Email PDF file directly from the card.
+1. Pick the event and enter the facts printed in the proof (values are kept when you switch events). For the content event, hash the content proof file directly from the card.
 2. Optionally paste the event's proof block (the "Preuve Merkle (JSON)" of the matching "Preuve d'étape" card) and click **Compute Leaf Hash**: the tool rebuilds the leaf, checks it is the block's leaf (`leaf_hash`) and reconstructs the anchored root. Without the block, **Use in Merkle tab** carries the hash over.
-3. In the **TimeStamp Decoder**, paste the event's TSA token with the block's `root_hash` as the hash to cover: the token's date is then the opposable date of that event
+3. In the **TimeStamp Decoder**, paste the event's TSA token with the block's `root_hash` as the hash to cover: the token's date is then the date that can be relied on for that event
 
 Times are hashed in UTC; a time pasted with a zone is converted.
 
 ---
 
-### 5. Markers shared with the proof document
+### 5. Markers shared with the proof dossier
 
-Since the proof documents of October 2026, every value the tool asks for carries the same marker in the document and in front of the tool's field:
+Since the proof dossiers of October 2026, every value the tool asks for carries the same marker in the document and in front of the tool's field:
 
-| Marker | In the proof document | In the tool |
+| Marker | In the proof dossier | In the tool |
 |---|---|---|
 | ❶ ❷ ❸ … (blue) | "Inputs committed in the hash" table of each "Event proof" card, highlighted | the fields of the same event, same order |
 | **M** (orange) | "Merkle proof (JSON)" of the card | the proof block field (ERE tab) or the Merkle tab |
@@ -275,7 +334,7 @@ The interface is available in English and French. It follows the system language
 
 ## Merkle JSON Format
 
-The Merkle JSON should follow this format (from MailStone proof documents):
+The Merkle JSON should follow this format (from MailStone proof dossiers):
 
 ```json
 {
@@ -314,15 +373,24 @@ The Merkle JSON should follow this format (from MailStone proof documents):
 ```
 mailstone-verifier/
 ├── main.go                 # Wails entry point
-├── app.go                  # Backend API (CalculateHash, DecodeTimestamp, VerifyMerkle, VerifyEreDecision, ComputeEreEvidenceHash)
+├── app.go                  # Backend API (VerifyFiles, SaveRecord, CalculateHash, DecodeTimestamp, VerifyMerkle, …)
+├── cmd/msnv/   # Command line on the same engine
 ├── internal/
+│   ├── verify/             # The engine: checks, verdict, origin, report (English / French)
+│   ├── legacy/             # Reader of the proof dossiers issued so far
+│   ├── pdftext/            # Text of a PDF through its fonts' ToUnicode tables
+│   ├── seal/               # Electronic seal (PAdES) of a PDF
+│   ├── trust/              # Trust anchors compiled into the tool
+│   ├── stellar/            # Anchoring transactions, read from Horizon on request
+│   ├── pv/                 # Verification record (PDF)
 │   ├── hasher/             # SHA-256 hash calculation
 │   ├── timestamp/          # RFC 3161 timestamp decoder + signature check
 │   ├── merkle/             # Merkle tree verification
 │   ├── signature/          # Ed25519 recipient-decision verification (ERE)
 │   └── evidence/           # ERE event evidence-hash recomputation
 ├── frontend/
-│   ├── index.html          # UI with 4 tabs
+│   ├── index.html          # UI: "Verify a proof" and the four advanced tabs
+│   ├── verify.js           # "Verify a proof" screen
 │   ├── style.css           # Light MailStone theme
 │   ├── i18n.js             # English / French dictionary and language switch
 │   ├── report.js           # Session journal and report export (text / JSON)
@@ -347,6 +415,9 @@ mailstone-verifier/
   - [Wails v2](https://wails.io/) - Desktop app framework
   - Go standard library `crypto/sha256` - SHA-256 hashing
   - [digitorus/timestamp](https://github.com/digitorus/timestamp) - RFC 3161 parsing
+  - [digitorus/pdf](https://github.com/digitorus/pdf) - reading the proof dossiers
+  - [smallstep/pkcs7](https://github.com/smallstep/pkcs7) - CMS signatures (seal, timestamp tokens)
+  - [go-pdf/fpdf](https://github.com/go-pdf/fpdf) - writing the verification record
 - **Frontend:** HTML/CSS/JavaScript (vanilla, no frameworks)
 
 ### Running Tests

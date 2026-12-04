@@ -1,0 +1,332 @@
+1	Dossier de Preuve
+1	Preuve cryptographique ancrée sur blockchain
+1	Email ID : 9e3c42ff-b644-4eb7-8e84-daa292b297a5
+1	Généré le 2026-12-04 06:42:19 UTC
+1	Introduction
+1	Ce dossier de preuve certifie l'authenticité, l'intégrité et l'horodatage de votre email. Il combine plusieurs technologies de
+1	pointe pour garantir une preuve incontestable :
+1	Intégrité : Le hash cryptographique SHA-256 garantit qu'aucune modification n'a été apportée
+1	Horodatage : Une autorité d'horodatage (RFC 3161) certifie l'instant d'existence ; le type de chaque horodatage
+1	est précisé plus bas
+1	Immuabilité : L'ancrage blockchain rend la preuve infalsifiable
+1	Vérifiabilité : Chaque élément peut être vérifié de manière indépendante
+1	Processus de Certification
+1	Envoi email
+1	Réception et conversion en PDF
+1	2026-12-04 06:40:55 UTC
+1	Hash Cryptographique
+1	Calcul du hash SHA-256
+1	2026-12-04 06:40:55 UTC
+1	Horodatage
+1	Token TSA (RFC 3161)
+1	2026-12-04 06:42:19 UTC
+1	Ancrage Blockchain
+1	Enregistrement Blockchain
+1	2026-12-04 06:42:17 UTC
+2	Résumé de l'email
+2	Message-ID179636645519.3482756.9149298995566921145@banc.test
+2	Deexpediteur@banc.test
+2	Àdestinataire@banc.test
+2	Cccopie@banc.test
+2	Ccigeneral-banc-verifier@mailstone.local
+2	ObjetBanc MO 4 — jeu de test du Verifier
+2	Reçu le2026-12-04 06:40:55 UTC
+2	Pièces jointes2
+2	Hash du PDF Email (SHA-
+2	256)
+2	014169fb63eda56010026063a8c08c2771a72c89878a432cbcb96498b007086b
+2	Ancrage Blockchain de l'Email
+2	Hash Racine Merkle9c932df81375b3f5ea9b858ec62f92ff049c0648a16fa08e941523764e4082ab
+2	Fournisseur BlockchainStellar
+2	Hash Transaction64acb19abcaebeb2ca473c971c53b063c8b80a6b0a10fdc038cc95bf3a22067c
+2	Numéro Ledger/Bloc6068578
+2	Ancré le2026-12-04 06:42:17 UTC
+2	URL de l'Explorateur
+2	Blockchain
+2	https://stellar.expert/explorer/testnet/tx/64acb19abcaebeb2ca473c971c53b063c8b8
+2	0a6b0a10fdc038cc95bf3a22067c
+2	Scannez ce QR code pour voir la transaction sur l'explorateur blockchain
+3	Horodatage de l'email
+3	Type d'Horodatage
+3	RFC 3161 — HORODATAGE NON QUALIFIÉ
+3	Date d'horodatage2026-12-04 06:42:19 UTC
+3	Hash Horodaté014169fb63eda56010026063a8c08c2771a72c89878a432cbcb96498b007086b
+3	Numéro de série du token14
+3	ASN.1 Token (Base64)
+3	MIIJQTADAgEAMIIJOAYJKoZIhvcNAQcCoIIJKTCCCSUCAQExCTAHBgUrDgMCGjBzBgsqhkiG9w0BCRABBKBkBGIwYAIBAQYEKgMEATAxMA0GCWCGSAFlAwQCAQUABCCcky34E3Wz9eqbhY7GL5L/BJ
+3	wGSKFvoI6UFSN2TkCCqwIBDhgPMjAyNjEyMDQwNjQyMTlaMAMCAQECCQD+sk3bWm/L4aCCBrYwggNXMIICP6ADAgECAhBHDjK7hrKrR7WrC3BxZTceMA0GCSqGSIb3DQEBCwUAMEwxCzAJBgNVBAYT
+3	AkZSMR4wHAYDVQQKExVNYWlsU3RvbmUgRGV2ZWxvcG1lbnQxHTAbBgNVBAMTFEludGVybmFsVFNBIFRlc3QgVFNBMB4XDTI2MTIwNDA1MjgxNloXDTM2MTIwMTA1MjgxNlowTDELMAkGA1UEBhMCRl
+3	IxHjAcBgNVBAoTFU1haWxTdG9uZSBEZXZlbG9wbWVudDEdMBsGA1UEAxMUSW50ZXJuYWxUU0EgVGVzdCBUU0EwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQDeVUJ5Y6jnbZmQnONJQVEc
+3	b3XDAitkPcRDYWws1qFLDy9RjldcbvRPEtZ5M7p5K4X0gtc8m1S+e7zyy/E9cD55LW20YO0HhOQ8O+YgNBPSbSrE0hNm1JEvgyawiKY8+Rjb6DEx93Qo+R5t7+hjmvXFm/IGmHKj/6t3VN6+pJnvdG
+3	M1B2kq2wOnO99gJxqtP5HvEEO2KKyHID5xV+aUbx/g5JXJlK4imnKVPYztq3w7ntHr1XqPC0aSp3EOgdRpG1LxQnp5IxoMg/9cQ1++fe6OUpvzDO+KYuXru0fJYidtRdbDOGelJV2phNkcKHCBucO4
+3	0so9AHLvlV97DPNuy3j/AgMBAAGjNTAzMA4GA1UdDwEB/wQEAwIHgDATBgNVHSUEDDAKBggrBgEFBQcDCDAMBgNVHRMBAf8EAjAAMA0GCSqGSIb3DQEBCwUAA4IBAQBQF5kJey9ADb6VdSDw9sWRf
+3	+/j15G/W+BAk1UoCOFCf4WMoxBS8nIdsM7k/XZ5TgqMSYwqv0YU5e095A1zEQswoARHpQ90HfRW97HNuFCDm2VGC8hUKClcFf+AD0tZuWyCyRiRvuPvIQs0j0GqpfzN2D4pCJk0BtyvPdglibuT6Vb
+3	TIVDfTXcPNU5qwwVH1h4qJDLmAzjbWdJONBfzWBV+x8JNSlaOWvcpZIOcTT0w9tsGcABCRWv2opvPXylsPjQ8GLWxMVQFNKFRaKgtAsPKLHA9GL9zHiLH74nGEUmkS5gFRHbgKfHAhdBk0PYUI51Mt
+3	grYGIhHvod5+qxzDWy6MIIDVzCCAj+gAwIBAgIQRw4yu4ayq0e1qwtwcWU3HjANBgkqhkiG9w0BAQsFADBMMQswCQYDVQQGEwJGUjEeMBwGA1UEChMVTWFpbFN0b25lIERldmVsb3BtZW50MR0wGwY
+3	DVQQDExRJbnRlcm5hbFRTQSBUZXN0IFRTQTAeFw0yNjEyMDQwNTI4MTZaFw0zNjEyMDEwNTI4MTZaMEwxCzAJBgNVBAYTAkZSMR4wHAYDVQQKExVNYWlsU3RvbmUgRGV2ZWxvcG1lbnQxHTAbBgNVB
+3	AMTFEludGVybmFsVFNBIFRlc3QgVFNBMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3lVCeWOo522ZkJzjSUFRHG91wwIrZD3EQ2FsLNahSw8vUY5XXG70TxLWeTO6eSuF9ILXPJtUvnu
+3	88svxPXA+eS1ttGDtB4TkPDvmIDQT0m0qxNITZtSRL4MmsIimPPkY2+gxMfd0KPkebe/oY5r1xZvyBphyo/+rd1TevqSZ73RjNQdpKtsDpzvfYCcarT+R7xBDtiishyA+cVfmlG8f4OSVyZSuIppyl
+3	T2M7at8O57R69V6jwtGkqdxDoHUaRtS8UJ6eSMaDIP/XENfvn3ujlKb8wzvimLl67tHyWInbUXWwzhnpSVdqYTZHChwgbnDuNLKPQBy75Vfewzzbst4/wIDAQABozUwMzAOBgNVHQ8BAf8EBAMCB4A
+3	wEwYDVR0lBAwwCgYIKwYBBQUHAwgwDAYDVR0TAQH/BAIwADANBgkqhkiG9w0BAQsFAAOCAQEAUBeZCXsvQA2+lXUg8PbFkX/v49eRv1vgQJNVKAjhQn+FjKMQUvJyHbDO5P12eU4KjEmMKr9GFOXtP
+3	eQNcxELMKAER6UPdB30VvexzbhQg5tlRgvIVCgpXBX/gA9LWblsgskYkb7j7yELNI9BqqX8zdg+KQiZNAbcrz3YJYm7k+lW0yFQ3013DzVOasMFR9YeKiQy5gM421nSTjQX81gVfsfCTUpWjlr3KWS
+3	DnE09MPbbBnAAQkVr9qKbz18pbD40PBi1sTFUBTShUWioLQLDyixwPRi/cx4ix++JxhFJpEuYBUR24CnxwIXQZND2FCOdTLYK2BiIR76Hefqscw1sujGCAeQwggHgAgEBMGAwTDELMAkGA1UEBhMCR
+3	lIxHjAcBgNVBAoTFU1haWxTdG9uZSBEZXZlbG9wbWVudDEdMBsGA1UEAxMUSW50ZXJuYWxUU0EgVGVzdCBUU0ECEEcOMruGsqtHtasLcHFlNx4wBwYFKw4DAhqgXzAaBgkqhkiG9w0BCQMxDQYLKoZ
+3	IhvcNAQkQAQQwHAYJKoZIhvcNAQkFMQ8XDTI2MTIwNDA2NDIxOVowIwYJKoZIhvcNAQkEMRYEFOoCheAvWefGH82P9/TDDC3UsMQdMAsGCSqGSIb3DQEBBQSCAQC/wcRESEKIHqUar/MqcHw9rQTuJ
+3	MEIwOHp+DpHset0lE2Afl3wowFwt2Kl2Kk+ML22ZgaYjBl+xD9n4ULeY4YEPrn0+T1Vj9uA9b6Ai94GmJ3VYxlCYBQ7iXoqPV8fOebGbcXiRUTu8Yfg1zQbjSKE99bXpiosNsNMGGpuI4bxCfMLKpm
+3	JP65JKbjeO0YoIqxzzN3VyySMX+SWk7uPf3Pw59L4dFnU3ZNUYDTxASo6mJFScX0q+XwlMcLXO0tdYWBlA15IXYC9ld9DCo7O3+BPJHLfOvLq8bJGKXLqJ6UHDjzn/KOFbhOVj86mdTMfcP97+VpcK
+3	sPrYxSp/qozcos0
+4	Pièces Jointes
+4	NOM DU FICHIERTAILLEHASH (SHA-256)
+4	conditions.txt119 Bf9dff33d1e37d71e5bfe38460fb134c1ee813335e1cf7457ec18f009999b4659
+4	releve.csv43 B7468687099a29b96bde4ad9d8e1ecd412a17a612ad82bc59bace74b483151eb2
+5	conditions.txt
+5	Ancrage Blockchain de la Pièce Jointe
+5	Hash Racine Merkle9c932df81375b3f5ea9b858ec62f92ff049c0648a16fa08e941523764e4
+5	082ab
+5	Fournisseur
+5	Blockchain
+5	Stellar (testnet)
+5	Hash Transaction64acb19abcaebeb2ca473c971c53b063c8b80a6b0a10fdc038cc95bf3a2
+5	2067c
+5	Numéro Ledger/Bloc6068578
+5	Ancré le2026-12-04 06:42:17 UTC
+5	URL de l'Explorateur
+5	Blockchain
+5	https://stellar.expert/explorer/testnet/tx/64acb19abcaebeb2ca473c971c53
+5	b063c8b80a6b0a10fdc038cc95bf3a22067c
+5	Scannez ce QR code pour voir la transaction sur l'explorateur blockchain
+5	Horodatage de la Pièce Jointe
+5	Type d'Horodatage
+5	RFC 3161 — HORODATAGE NON QUALIFIÉ
+5	Date d'horodatage2026-12-04 06:42:19 UTC
+5	Hash Horodatéf9dff33d1e37d71e5bfe38460fb134c1ee813335e1cf7457ec18f009999
+5	b4659
+5	Numéro de série du
+5	token
+5	14
+5	ASN.1 Token (Base64)
+6	MIIJQTADAgEAMIIJOAYJKoZIhvcNAQcCoIIJKTCCCSUCAQExCTAHBgUrDgMCGjBzBgsqhkiG9w0BCRABBKBkBGIwYAIBAQYEKgMEATAxMA0GCWCGSAFlAwQCAQUABCCcky34E
+6	3Wz9eqbhY7GL5L/BJwGSKFvoI6UFSN2TkCCqwIBDhgPMjAyNjEyMDQwNjQyMTlaMAMCAQECCQD+sk3bWm/L4aCCBrYwggNXMIICP6ADAgECAhBHDjK7hrKrR7WrC3BxZTceMA
+6	0GCSqGSIb3DQEBCwUAMEwxCzAJBgNVBAYTAkZSMR4wHAYDVQQKExVNYWlsU3RvbmUgRGV2ZWxvcG1lbnQxHTAbBgNVBAMTFEludGVybmFsVFNBIFRlc3QgVFNBMB4XDTI2MTI
+6	wNDA1MjgxNloXDTM2MTIwMTA1MjgxNlowTDELMAkGA1UEBhMCRlIxHjAcBgNVBAoTFU1haWxTdG9uZSBEZXZlbG9wbWVudDEdMBsGA1UEAxMUSW50ZXJuYWxUU0EgVGVzdCBU
+6	U0EwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQDeVUJ5Y6jnbZmQnONJQVEcb3XDAitkPcRDYWws1qFLDy9RjldcbvRPEtZ5M7p5K4X0gtc8m1S+e7zyy/E9cD55L
+6	W20YO0HhOQ8O+YgNBPSbSrE0hNm1JEvgyawiKY8+Rjb6DEx93Qo+R5t7+hjmvXFm/IGmHKj/6t3VN6+pJnvdGM1B2kq2wOnO99gJxqtP5HvEEO2KKyHID5xV+aUbx/g5JXJlK
+6	4imnKVPYztq3w7ntHr1XqPC0aSp3EOgdRpG1LxQnp5IxoMg/9cQ1++fe6OUpvzDO+KYuXru0fJYidtRdbDOGelJV2phNkcKHCBucO40so9AHLvlV97DPNuy3j/AgMBAAGjNTA
+6	zMA4GA1UdDwEB/wQEAwIHgDATBgNVHSUEDDAKBggrBgEFBQcDCDAMBgNVHRMBAf8EAjAAMA0GCSqGSIb3DQEBCwUAA4IBAQBQF5kJey9ADb6VdSDw9sWRf+/j15G/W+BAk1Uo
+6	COFCf4WMoxBS8nIdsM7k/XZ5TgqMSYwqv0YU5e095A1zEQswoARHpQ90HfRW97HNuFCDm2VGC8hUKClcFf+AD0tZuWyCyRiRvuPvIQs0j0GqpfzN2D4pCJk0BtyvPdglibuT6
+6	VbTIVDfTXcPNU5qwwVH1h4qJDLmAzjbWdJONBfzWBV+x8JNSlaOWvcpZIOcTT0w9tsGcABCRWv2opvPXylsPjQ8GLWxMVQFNKFRaKgtAsPKLHA9GL9zHiLH74nGEUmkS5gFRH
+6	bgKfHAhdBk0PYUI51MtgrYGIhHvod5+qxzDWy6MIIDVzCCAj+gAwIBAgIQRw4yu4ayq0e1qwtwcWU3HjANBgkqhkiG9w0BAQsFADBMMQswCQYDVQQGEwJGUjEeMBwGA1UEChM
+6	VTWFpbFN0b25lIERldmVsb3BtZW50MR0wGwYDVQQDExRJbnRlcm5hbFRTQSBUZXN0IFRTQTAeFw0yNjEyMDQwNTI4MTZaFw0zNjEyMDEwNTI4MTZaMEwxCzAJBgNVBAYTAkZS
+6	MR4wHAYDVQQKExVNYWlsU3RvbmUgRGV2ZWxvcG1lbnQxHTAbBgNVBAMTFEludGVybmFsVFNBIFRlc3QgVFNBMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3lVCe
+6	WOo522ZkJzjSUFRHG91wwIrZD3EQ2FsLNahSw8vUY5XXG70TxLWeTO6eSuF9ILXPJtUvnu88svxPXA+eS1ttGDtB4TkPDvmIDQT0m0qxNITZtSRL4MmsIimPPkY2+gxMfd0KP
+6	kebe/oY5r1xZvyBphyo/+rd1TevqSZ73RjNQdpKtsDpzvfYCcarT+R7xBDtiishyA+cVfmlG8f4OSVyZSuIppylT2M7at8O57R69V6jwtGkqdxDoHUaRtS8UJ6eSMaDIP/XEN
+6	fvn3ujlKb8wzvimLl67tHyWInbUXWwzhnpSVdqYTZHChwgbnDuNLKPQBy75Vfewzzbst4/wIDAQABozUwMzAOBgNVHQ8BAf8EBAMCB4AwEwYDVR0lBAwwCgYIKwYBBQUHAwgw
+6	DAYDVR0TAQH/BAIwADANBgkqhkiG9w0BAQsFAAOCAQEAUBeZCXsvQA2+lXUg8PbFkX/v49eRv1vgQJNVKAjhQn+FjKMQUvJyHbDO5P12eU4KjEmMKr9GFOXtPeQNcxELMKAER
+6	6UPdB30VvexzbhQg5tlRgvIVCgpXBX/gA9LWblsgskYkb7j7yELNI9BqqX8zdg+KQiZNAbcrz3YJYm7k+lW0yFQ3013DzVOasMFR9YeKiQy5gM421nSTjQX81gVfsfCTUpWjl
+6	r3KWSDnE09MPbbBnAAQkVr9qKbz18pbD40PBi1sTFUBTShUWioLQLDyixwPRi/cx4ix++JxhFJpEuYBUR24CnxwIXQZND2FCOdTLYK2BiIR76Hefqscw1sujGCAeQwggHgAgE
+6	BMGAwTDELMAkGA1UEBhMCRlIxHjAcBgNVBAoTFU1haWxTdG9uZSBEZXZlbG9wbWVudDEdMBsGA1UEAxMUSW50ZXJuYWxUU0EgVGVzdCBUU0ECEEcOMruGsqtHtasLcHFlNx4w
+6	BwYFKw4DAhqgXzAaBgkqhkiG9w0BCQMxDQYLKoZIhvcNAQkQAQQwHAYJKoZIhvcNAQkFMQ8XDTI2MTIwNDA2NDIxOVowIwYJKoZIhvcNAQkEMRYEFOoCheAvWefGH82P9/TDD
+6	C3UsMQdMAsGCSqGSIb3DQEBBQSCAQC/wcRESEKIHqUar/MqcHw9rQTuJMEIwOHp+DpHset0lE2Afl3wowFwt2Kl2Kk+ML22ZgaYjBl+xD9n4ULeY4YEPrn0+T1Vj9uA9b6Ai9
+6	4GmJ3VYxlCYBQ7iXoqPV8fOebGbcXiRUTu8Yfg1zQbjSKE99bXpiosNsNMGGpuI4bxCfMLKpmJP65JKbjeO0YoIqxzzN3VyySMX+SWk7uPf3Pw59L4dFnU3ZNUYDTxASo6mJF
+6	ScX0q+XwlMcLXO0tdYWBlA15IXYC9ld9DCo7O3+BPJHLfOvLq8bJGKXLqJ6UHDjzn/KOFbhOVj86mdTMfcP97+VpcKsPrYxSp/qozcos0
+7	releve.csv
+7	Ancrage Blockchain de la Pièce Jointe
+7	Hash Racine Merkle9c932df81375b3f5ea9b858ec62f92ff049c0648a16fa08e941523764e4
+7	082ab
+7	Fournisseur
+7	Blockchain
+7	Stellar (testnet)
+7	Hash Transaction64acb19abcaebeb2ca473c971c53b063c8b80a6b0a10fdc038cc95bf3a2
+7	2067c
+7	Numéro Ledger/Bloc6068578
+7	Ancré le2026-12-04 06:42:17 UTC
+7	URL de l'Explorateur
+7	Blockchain
+7	https://stellar.expert/explorer/testnet/tx/64acb19abcaebeb2ca473c971c53
+7	b063c8b80a6b0a10fdc038cc95bf3a22067c
+7	Scannez ce QR code pour voir la transaction sur l'explorateur blockchain
+7	Horodatage de la Pièce Jointe
+7	Type d'Horodatage
+7	RFC 3161 — HORODATAGE NON QUALIFIÉ
+7	Date d'horodatage2026-12-04 06:42:19 UTC
+7	Hash Horodaté7468687099a29b96bde4ad9d8e1ecd412a17a612ad82bc59bace74b4831
+7	51eb2
+7	Numéro de série du
+7	token
+7	14
+7	ASN.1 Token (Base64)
+8	MIIJQTADAgEAMIIJOAYJKoZIhvcNAQcCoIIJKTCCCSUCAQExCTAHBgUrDgMCGjBzBgsqhkiG9w0BCRABBKBkBGIwYAIBAQYEKgMEATAxMA0GCWCGSAFlAwQCAQUABCCcky34E
+8	3Wz9eqbhY7GL5L/BJwGSKFvoI6UFSN2TkCCqwIBDhgPMjAyNjEyMDQwNjQyMTlaMAMCAQECCQD+sk3bWm/L4aCCBrYwggNXMIICP6ADAgECAhBHDjK7hrKrR7WrC3BxZTceMA
+8	0GCSqGSIb3DQEBCwUAMEwxCzAJBgNVBAYTAkZSMR4wHAYDVQQKExVNYWlsU3RvbmUgRGV2ZWxvcG1lbnQxHTAbBgNVBAMTFEludGVybmFsVFNBIFRlc3QgVFNBMB4XDTI2MTI
+8	wNDA1MjgxNloXDTM2MTIwMTA1MjgxNlowTDELMAkGA1UEBhMCRlIxHjAcBgNVBAoTFU1haWxTdG9uZSBEZXZlbG9wbWVudDEdMBsGA1UEAxMUSW50ZXJuYWxUU0EgVGVzdCBU
+8	U0EwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQDeVUJ5Y6jnbZmQnONJQVEcb3XDAitkPcRDYWws1qFLDy9RjldcbvRPEtZ5M7p5K4X0gtc8m1S+e7zyy/E9cD55L
+8	W20YO0HhOQ8O+YgNBPSbSrE0hNm1JEvgyawiKY8+Rjb6DEx93Qo+R5t7+hjmvXFm/IGmHKj/6t3VN6+pJnvdGM1B2kq2wOnO99gJxqtP5HvEEO2KKyHID5xV+aUbx/g5JXJlK
+8	4imnKVPYztq3w7ntHr1XqPC0aSp3EOgdRpG1LxQnp5IxoMg/9cQ1++fe6OUpvzDO+KYuXru0fJYidtRdbDOGelJV2phNkcKHCBucO40so9AHLvlV97DPNuy3j/AgMBAAGjNTA
+8	zMA4GA1UdDwEB/wQEAwIHgDATBgNVHSUEDDAKBggrBgEFBQcDCDAMBgNVHRMBAf8EAjAAMA0GCSqGSIb3DQEBCwUAA4IBAQBQF5kJey9ADb6VdSDw9sWRf+/j15G/W+BAk1Uo
+8	COFCf4WMoxBS8nIdsM7k/XZ5TgqMSYwqv0YU5e095A1zEQswoARHpQ90HfRW97HNuFCDm2VGC8hUKClcFf+AD0tZuWyCyRiRvuPvIQs0j0GqpfzN2D4pCJk0BtyvPdglibuT6
+8	VbTIVDfTXcPNU5qwwVH1h4qJDLmAzjbWdJONBfzWBV+x8JNSlaOWvcpZIOcTT0w9tsGcABCRWv2opvPXylsPjQ8GLWxMVQFNKFRaKgtAsPKLHA9GL9zHiLH74nGEUmkS5gFRH
+8	bgKfHAhdBk0PYUI51MtgrYGIhHvod5+qxzDWy6MIIDVzCCAj+gAwIBAgIQRw4yu4ayq0e1qwtwcWU3HjANBgkqhkiG9w0BAQsFADBMMQswCQYDVQQGEwJGUjEeMBwGA1UEChM
+8	VTWFpbFN0b25lIERldmVsb3BtZW50MR0wGwYDVQQDExRJbnRlcm5hbFRTQSBUZXN0IFRTQTAeFw0yNjEyMDQwNTI4MTZaFw0zNjEyMDEwNTI4MTZaMEwxCzAJBgNVBAYTAkZS
+8	MR4wHAYDVQQKExVNYWlsU3RvbmUgRGV2ZWxvcG1lbnQxHTAbBgNVBAMTFEludGVybmFsVFNBIFRlc3QgVFNBMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3lVCe
+8	WOo522ZkJzjSUFRHG91wwIrZD3EQ2FsLNahSw8vUY5XXG70TxLWeTO6eSuF9ILXPJtUvnu88svxPXA+eS1ttGDtB4TkPDvmIDQT0m0qxNITZtSRL4MmsIimPPkY2+gxMfd0KP
+8	kebe/oY5r1xZvyBphyo/+rd1TevqSZ73RjNQdpKtsDpzvfYCcarT+R7xBDtiishyA+cVfmlG8f4OSVyZSuIppylT2M7at8O57R69V6jwtGkqdxDoHUaRtS8UJ6eSMaDIP/XEN
+8	fvn3ujlKb8wzvimLl67tHyWInbUXWwzhnpSVdqYTZHChwgbnDuNLKPQBy75Vfewzzbst4/wIDAQABozUwMzAOBgNVHQ8BAf8EBAMCB4AwEwYDVR0lBAwwCgYIKwYBBQUHAwgw
+8	DAYDVR0TAQH/BAIwADANBgkqhkiG9w0BAQsFAAOCAQEAUBeZCXsvQA2+lXUg8PbFkX/v49eRv1vgQJNVKAjhQn+FjKMQUvJyHbDO5P12eU4KjEmMKr9GFOXtPeQNcxELMKAER
+8	6UPdB30VvexzbhQg5tlRgvIVCgpXBX/gA9LWblsgskYkb7j7yELNI9BqqX8zdg+KQiZNAbcrz3YJYm7k+lW0yFQ3013DzVOasMFR9YeKiQy5gM421nSTjQX81gVfsfCTUpWjl
+8	r3KWSDnE09MPbbBnAAQkVr9qKbz18pbD40PBi1sTFUBTShUWioLQLDyixwPRi/cx4ix++JxhFJpEuYBUR24CnxwIXQZND2FCOdTLYK2BiIR76Hefqscw1sujGCAeQwggHgAgE
+8	BMGAwTDELMAkGA1UEBhMCRlIxHjAcBgNVBAoTFU1haWxTdG9uZSBEZXZlbG9wbWVudDEdMBsGA1UEAxMUSW50ZXJuYWxUU0EgVGVzdCBUU0ECEEcOMruGsqtHtasLcHFlNx4w
+8	BwYFKw4DAhqgXzAaBgkqhkiG9w0BCQMxDQYLKoZIhvcNAQkQAQQwHAYJKoZIhvcNAQkFMQ8XDTI2MTIwNDA2NDIxOVowIwYJKoZIhvcNAQkEMRYEFOoCheAvWefGH82P9/TDD
+8	C3UsMQdMAsGCSqGSIb3DQEBBQSCAQC/wcRESEKIHqUar/MqcHw9rQTuJMEIwOHp+DpHset0lE2Afl3wowFwt2Kl2Kk+ML22ZgaYjBl+xD9n4ULeY4YEPrn0+T1Vj9uA9b6Ai9
+8	4GmJ3VYxlCYBQ7iXoqPV8fOebGbcXiRUTu8Yfg1zQbjSKE99bXpiosNsNMGGpuI4bxCfMLKpmJP65JKbjeO0YoIqxzzN3VyySMX+SWk7uPf3Pw59L4dFnU3ZNUYDTxASo6mJF
+8	ScX0q+XwlMcLXO0tdYWBlA15IXYC9ld9DCo7O3+BPJHLfOvLq8bJGKXLqJ6UHDjzn/KOFbhOVj86mdTMfcP97+VpcKsPrYxSp/qozcos0
+9	Structure de l'Arbre de Merkle
+9	Cette section contient l'arbre de Merkle complet avec toutes les feuilles du lot ancré. Cela permet une vérification indépendante
+9	que votre email fait partie de l'ensemble ancré sur blockchain.
+9	email — 014169fb63eda56010026063a8c08c2771a72c89878a432cbcb96498b007086b
+9	{
+9	  "blockchain": {
+9	    "network": "testnet",
+9	    "provider": "Stellar",
+9	    "tx_hash": "64acb19abcaebeb2ca473c971c53b063c8b80a6b0a10fdc038cc95bf3a22067c"
+9	  },
+9	  "hash_algorithm": "SHA-256",
+9	  "leaf_count": 15,
+9	  "leaves": [
+9	    {
+9	      "entity_type": "email",
+9	      "leaf_hash": "014169fb63eda56010026063a8c08c2771a72c89878a432cbcb96498b007086b",
+9	      "leaf_index": 2,
+9	      "merkle_path": [
+9	        {
+9	          "level": 0,
+9	          "position": "RIGHT",
+9	          "sibling_hash": "0304eb485a5feca785fb1ff8b5ea16befe65cd7cfba0b7c43fdb50532b85f65b"
+9	        },
+9	        {
+9	          "level": 1,
+9	          "position": "LEFT",
+9	          "sibling_hash": "68483476286c3dfd5db871c3fa67bd758706df4a82430cc4cc9af12cea50b682"
+9	        },
+9	        {
+9	          "level": 2,
+9	          "position": "RIGHT",
+9	          "sibling_hash": "0c6b234c1a8b928927ff2b0e5019a2c55ff8f38244181ea99a596d9b136dd166"
+9	        },
+9	        {
+9	          "level": 3,
+9	          "position": "RIGHT",
+9	          "sibling_hash": "8e79c2ee127ef7e24621605d340868890c36918e2de1d8ae7b7cf8d5d8dd12f0"
+9	        }
+9	      ]
+9	    }
+9	  ],
+9	  "root_hash": "9c932df81375b3f5ea9b858ec62f92ff049c0648a16fa08e941523764e4082ab"
+9	}
+9	attachment — conditions.txt — f9dff33d1e37d71e5bfe38460fb134c1ee813335e1cf7457ec18f009999b4659
+9	{
+9	  "blockchain": {
+9	    "network": "testnet",
+9	    "provider": "Stellar",
+9	    "tx_hash": "64acb19abcaebeb2ca473c971c53b063c8b80a6b0a10fdc038cc95bf3a22067c"
+9	  },
+9	  "hash_algorithm": "SHA-256",
+9	  "leaf_count": 15,
+9	  "leaves": [
+9	    {
+9	      "entity_type": "attachment",
+9	      "leaf_hash": "f9dff33d1e37d71e5bfe38460fb134c1ee813335e1cf7457ec18f009999b4659",
+9	      "leaf_index": 1,
+9	      "merkle_path": [
+9	        {
+9	          "level": 0,
+9	          "position": "LEFT",
+9	          "sibling_hash": "7468687099a29b96bde4ad9d8e1ecd412a17a612ad82bc59bace74b483151eb2"
+9	        },
+9	        {
+9	          "level": 1,
+9	          "position": "RIGHT",
+9	          "sibling_hash": "970ffc14453315e51762fd072ce9b95125b2fbaf3b8a8a7d6a4046fae046c005"
+9	        },
+9	        {
+9	          "level": 2,
+9	          "position": "RIGHT",
+9	          "sibling_hash": "0c6b234c1a8b928927ff2b0e5019a2c55ff8f38244181ea99a596d9b136dd166"
+9	        },
+9	        {
+9	          "level": 3,
+9	          "position": "RIGHT",
+10	          "sibling_hash": "8e79c2ee127ef7e24621605d340868890c36918e2de1d8ae7b7cf8d5d8dd12f0"
+10	        }
+10	      ]
+10	    }
+10	  ],
+10	  "root_hash": "9c932df81375b3f5ea9b858ec62f92ff049c0648a16fa08e941523764e4082ab"
+10	}
+10	attachment — releve.csv — 7468687099a29b96bde4ad9d8e1ecd412a17a612ad82bc59bace74b483151eb2
+10	{
+10	  "blockchain": {
+10	    "network": "testnet",
+10	    "provider": "Stellar",
+10	    "tx_hash": "64acb19abcaebeb2ca473c971c53b063c8b80a6b0a10fdc038cc95bf3a22067c"
+10	  },
+10	  "hash_algorithm": "SHA-256",
+10	  "leaf_count": 15,
+10	  "leaves": [
+10	    {
+10	      "entity_type": "attachment",
+10	      "leaf_hash": "7468687099a29b96bde4ad9d8e1ecd412a17a612ad82bc59bace74b483151eb2",
+10	      "leaf_index": 0,
+10	      "merkle_path": [
+10	        {
+10	          "level": 0,
+10	          "position": "RIGHT",
+10	          "sibling_hash": "f9dff33d1e37d71e5bfe38460fb134c1ee813335e1cf7457ec18f009999b4659"
+10	        },
+10	        {
+10	          "level": 1,
+10	          "position": "RIGHT",
+10	          "sibling_hash": "970ffc14453315e51762fd072ce9b95125b2fbaf3b8a8a7d6a4046fae046c005"
+10	        },
+10	        {
+10	          "level": 2,
+10	          "position": "RIGHT",
+10	          "sibling_hash": "0c6b234c1a8b928927ff2b0e5019a2c55ff8f38244181ea99a596d9b136dd166"
+10	        },
+10	        {
+10	          "level": 3,
+10	          "position": "RIGHT",
+10	          "sibling_hash": "8e79c2ee127ef7e24621605d340868890c36918e2de1d8ae7b7cf8d5d8dd12f0"
+10	        }
+10	      ]
+10	    }
+10	  ],
+10	  "root_hash": "9c932df81375b3f5ea9b858ec62f92ff049c0648a16fa08e941523764e4082ab"
+10	}
+11	Procédure de Vérification
+11	Vous pouvez vérifier l'authenticité de chaque élément de ce document en utilisant l'outil Open Source MailStone Verifier
+11	disponible à l'adresse https://github.com/mailstone/mailstone-verifier/. Cet outil offre la possibilité de :
+11	1. Vérification du Hash
+11	Utilisez MailStone Verifier pour recalculer le hash SHA-256 du PDF de l'email et le comparer avec le hash
+11	enregistré dans ce dossier de preuve. Les hashs doivent correspondre exactement pour confirmer l'intégrité du
+11	document.
+11	2. Vérification de l'Horodatage TSA
+11	Copiez le Token ASN.1 (Base64) affiché dans les sections d'horodatage et vérifiez-le avec MailStone Verifier. Cela
+11	confirmera l'intégrité et l'authenticité de l'horodatage qualifié RFC 3161, prouvant que le document existait à la
+11	date et l'heure spécifiées.
+11	3. Vérification Blockchain
+11	Scannez le QR code ou utilisez l'URL de l'explorateur blockchain pour accéder à la transaction Blockchain et
+11	vérifier qu'elle existe sur le registre blockchain immuable. Utilisez MailStone Verifier pour valider la preuve de
+11	Merkle et confirmer que votre email fait partie du lot ancré.
+12	Certification Légale
+12	Dossier certifié ancré blockchain
+12	Ce document a été généré par MailStone et constitue une preuve cryptographique de l'existence et de l'intégrité de
+12	l'email à l'horodatage spécifié.
+12	Détails Techniques
+12	Mention Légale : Ce document constitue une preuve numérique recevable conformément aux réglementations
+12	applicables incluant eIDAS (UE) N° 910/2014 et les normes internationales équivalentes.
+12	140 Chemin de l'armée d'Afrique, 13010 Marseille France
+12	Copyright © 2026 Mailstone. All Rights Reserved
+12	Blockchain : : Stellar (registre distribué immuable)
+12	Arbre de Merkle : : Preuve cryptographique d'inclusion dans le lot ancré
+12	Algorithme de Hash : : SHA-256 (hash cryptographique haute performance)
+12	Autorité d'Horodatage : : Horodatage RFC 3161, qualification précisée pour chaque jeton

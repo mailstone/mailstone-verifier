@@ -1,0 +1,243 @@
+package verify
+
+import "fmt"
+
+// Languages of the report.
+const (
+	EN = "en"
+	FR = "fr"
+)
+
+// T is a text of the report, kept as a key and its arguments so that the
+// same report can be shown in either language. An argument that is itself a
+// T is rendered in the same language.
+type T struct {
+	Key  string
+	Args []any
+}
+
+func m(key string, args ...any) T { return T{Key: key, Args: args} }
+
+// mn is m for a text that counts something. n is the first argument of the
+// text; when n is one and the catalog has a singular form (key + ".1"), that
+// form is used, and it does not take n.
+func mn(key string, n int, args ...any) T {
+	if _, ok := catalog[key+".1"]; ok && n == 1 {
+		return T{Key: key + ".1", Args: args}
+	}
+	return T{Key: key, Args: append([]any{n}, args...)}
+}
+
+// In renders the text.
+func (t T) In(lang string) string {
+	if t.Key == "" {
+		return ""
+	}
+	pair, ok := catalog[t.Key]
+	if !ok {
+		return t.Key
+	}
+	format := pair[0]
+	if lang == FR {
+		format = pair[1]
+	}
+	if len(t.Args) == 0 {
+		return format
+	}
+	args := make([]any, len(t.Args))
+	for i, a := range t.Args {
+		if sub, ok := a.(T); ok {
+			args[i] = sub.In(lang)
+		} else {
+			args[i] = a
+		}
+	}
+	return fmt.Sprintf(format, args...)
+}
+
+// catalog holds every text of a report: English, then French.
+var catalog = map[string][2]string{
+	// Subjects
+	"s.proof":    {"proof dossier", "Dossier de preuve"},
+	"s.leaf":     {"leaf %s", "feuille %s"},
+	"s.event":    {"event: %s", "étape : %s"},
+	"s.token":    {"timestamp token %s", "jeton d'horodatage %s"},
+	"s.tokenAt":  {"timestamp token (page %d)", "jeton d'horodatage (page %d)"},
+	"s.root":     {"root %s", "racine %s"},
+	"s.decision": {"recipient's decision", "décision du destinataire"},
+	"s.seal":     {"seal of %s", "cachet de %s"},
+	"s.tx":       {"Stellar transaction %s", "transaction Stellar %s"},
+	"s.origin":   {"origin", "origine"},
+
+	// Events of a registered delivery
+	"stage.deposit":      {"deposit", "dépôt"},
+	"stage.content":      {"content", "contenu"},
+	"stage.emission":     {"emission", "émission"},
+	"stage.delivery":     {"first presentation", "première présentation"},
+	"stage.presentation": {"new presentation", "nouvelle présentation"},
+	"stage.decision":     {"decision", "décision"},
+	"stage.abort":        {"cancellation", "annulation"},
+	"stage.expiry":       {"expiry", "expiration"},
+
+	// Kinds of leaf
+	"leaf.email":          {"content proof", "Preuve de contenu"},
+	"leaf.attachment":     {"attachment", "pièce jointe"},
+	"leaf.ere":            {"event", "étape"},
+	"leaf.ere_attachment": {"attachment", "pièce jointe"},
+	"leaf.other":          {"%s", "%s"},
+
+	// Reading
+	"read.text.ok":   {"text read without loss (%d pages)", "texte lu sans perte (%d pages)"},
+	"read.text.fail": {"%d character(s) could not be decoded: the values that contain them are unreliable", "%d caractère(s) n'ont pas pu être décodés : les valeurs qui les contiennent ne sont pas fiables"},
+	"read.incident":  {"%s", "%s"},
+
+	// Merkle
+	"merkle.ok":   {"%s: the path leads to root %s (%d step(s))", "%s : le chemin mène à la racine %s (%d étape(s))"},
+	"merkle.fail": {"the printed path does not lead to root %s", "le chemin imprimé ne mène pas à la racine %s"},
+
+	// Events
+	"event.hash.err":      {"the facts cannot be hashed: %v", "les faits ne peuvent pas être hachés : %v"},
+	"event.hash.fail":     {"the printed facts hash to %s, the document states %s", "les faits imprimés donnent %s, le document annonce %s"},
+	"event.hash.refined":  {"leaf %s recomputed from its facts; the instant of the presentation was hashed to the nanosecond (%s) and is stated to the microsecond", "feuille %s recalculée à partir de ses faits ; l'instant de la présentation a été haché à la nanoseconde (%s) et il est énoncé à la microseconde"},
+	"event.hash.ok":       {"leaf %s recomputed from its %d printed fact(s)", "feuille %s recalculée à partir de ses %d fait(s) imprimés"},
+	"event.anchor.none":   {"no Merkle proof is printed for leaf %s", "aucune preuve de Merkle n'est imprimée pour la feuille %s"},
+	"event.anchor.broken": {"the Merkle proof of leaf %s does not hold", "la preuve de Merkle de la feuille %s ne tient pas"},
+
+	// Timestamp tokens
+	"token.decode":    {"cannot be decoded: %v", "illisible : %v"},
+	"token.signature": {"the signature does not verify (%s)", "la signature n'est pas valide (%s)"},
+	"token.foreign":   {"covers %s, which is neither a root nor a leaf of this proof", "porte sur %s, qui n'est ni une racine ni une feuille de cette preuve"},
+	"token.ok":        {"valid signature by %q, covers the %s %s, dated %s — %s", "signature valide de « %s », porte sur la %s %s, daté du %s — %s"},
+	"token.root":      {"root", "racine"},
+	"token.leaf":      {"leaf", "feuille"},
+	"token.none":      {"no timestamp token in the document covers this root", "aucun jeton d'horodatage du document ne porte sur cette racine"},
+	"tsa.qualified":   {"qualified timestamping authority (%s)", "autorité d'horodatage qualifiée (%s)"},
+	"tsa.internal":    {"internal authority of MailStone, self-signed: not a qualified timestamp", "autorité interne de MailStone, autosignée : horodatage non qualifié"},
+	"tsa.unknown":     {"authority unknown to this version of the Verifier", "autorité inconnue de cette version du Verifier"},
+
+	// Recipient's decision
+	"decision.unprinted": {"a decision event is anchored but the signed message is not printed", "une étape de décision est ancrée mais le message signé n'est pas imprimé"},
+	"decision.other":     {"the signed message names another delivery", "le message signé désigne un autre envoi"},
+	"decision.ok":        {"valid Ed25519 signature, for key %s, over %q, %q", "signature Ed25519 valide, pour la clé %s, sur « %s », « %s »"},
+	"decision.pending":   {"the decision is signed, but its anchoring is not in this document yet: download it again later for the complete proof", "la décision est signée, mais son ancrage n'est pas encore dans ce document : téléchargez-le de nouveau plus tard pour la preuve complète"},
+	"decision.fail":      {"the signature does not verify with any key printed in the document", "la signature n'est valide avec aucune des clés imprimées dans le document"},
+
+	// Seal
+	"seal.none":        {"this file carries no electronic seal", "ce fichier ne porte pas de cachet électronique"},
+	"seal.none.proof":  {"the proof dossier carries no electronic seal: it may have been saved again by another program. Its origin can only be established by the ledger", "le Dossier de preuve ne porte pas de cachet électronique : il a peut-être été réenregistré par un autre logiciel. Son origine ne peut être établie que par le registre"},
+	"seal.appended":    {"the file was changed after it was sealed: data was added after the seal", "le fichier a été modifié après avoir été cacheté : des données ont été ajoutées après le cachet"},
+	"seal.broken":      {"the file was changed after it was sealed: its content no longer matches the seal", "le fichier a été modifié après avoir été cacheté : son contenu ne correspond plus au cachet"},
+	"seal.intact":      {"the file is exactly what was sealed by %q on %s", "le fichier est exactement celui qui a été cacheté par « %s » le %s"},
+	"seal.intact.when": {"the file is exactly what was sealed by %q", "le fichier est exactement celui qui a été cacheté par « %s »"},
+	"seal.trusted":     {"seal of MailStone: certificate issued to organisation %s by %q, valid until %s", "cachet de MailStone : certificat délivré à l'organisation %s par « %s », valide jusqu'au %s"},
+	"seal.expired":     {"the seal certificate expired on %s. The seal was valid when it was applied; the anchoring dates the document before that", "le certificat du cachet a expiré le %s. Le cachet était valide lorsqu'il a été apposé ; l'ancrage date le document avant cette échéance"},
+	"seal.untrusted":   {"sealed by %q, which is not the seal of MailStone (%s)", "cacheté par « %s », qui n'est pas le cachet de MailStone (%s)"},
+	"seal.why.chain":   {"its certificate was not issued by the authority MailStone uses", "son certificat n'a pas été délivré par l'autorité qu'utilise MailStone"},
+	"seal.why.org":     {"its certificate does not name the organisation of MailStone", "son certificat ne désigne pas l'organisation de MailStone"},
+	"seal.unread":      {"the seal was not examined", "le cachet n'a pas été examiné"},
+
+	// Ledger
+	"ledger.skipped":  {"the Stellar ledger was not consulted (%d transaction(s)): the anchoring is the one the document states", "le registre Stellar n'a pas été consulté (%d transaction(s)) : l'ancrage est celui qu'annonce le document"},
+	"ledger.ok":       {"found in ledger %d, closed on %s: its memo is root %s, sent by the %s account of MailStone", "trouvée dans le bloc %d, clos le %s : son mémo est la racine %s, émise par le compte de %s de MailStone"},
+	"ledger.memo":     {"its memo is not root %s: this transaction does not anchor this proof", "son mémo n'est pas la racine %s : cette transaction n'ancre pas cette preuve"},
+	"ledger.failed":   {"the transaction exists but did not succeed", "la transaction existe mais n'a pas abouti"},
+	"ledger.account":  {"its memo is root %s (ledger %d, closed on %s), but it was sent by account %s, which is not an account of MailStone", "son mémo est la racine %s (bloc %d, clos le %s), mais elle a été émise par le compte %s, qui n'est pas un compte de MailStone"},
+	"ledger.notfound": {"not found on the source consulted. It may be older than the history that source keeps (one year for the public server), or the test network may have been reset: not verifiable on this source", "introuvable sur la source consultée. Elle peut être plus ancienne que l'historique que conserve cette source (un an pour le serveur public), ou le réseau de test a pu être réinitialisé : non vérifiable sur cette source"},
+	"ledger.error":    {"the ledger could not be consulted: %v", "le registre n'a pas pu être consulté : %v"},
+	"ledger.network":  {"the document names network %q, which this version does not know", "le document désigne le réseau « %s », que cette version ne connaît pas"},
+	"ledger.dates":    {"the ledger closed on %s and the timestamp token is dated %s: more than a day apart", "le bloc a été clos le %s et le jeton d'horodatage est daté du %s : plus d'un jour d'écart"},
+	"env.production":  {"production", "production"},
+	"env.test":        {"test", "test"},
+
+	// Origin
+	"origin.seal":          {"the proof dossier carries the seal of MailStone", "le Dossier de preuve porte le cachet de MailStone"},
+	"origin.ledger":        {"every anchoring transaction was sent by an account of MailStone", "chaque transaction d'ancrage a été émise par un compte de MailStone"},
+	"origin.no.seal":       {"the proof dossier carries no seal and the ledger was not consulted", "le Dossier de preuve ne porte pas de cachet et le registre n'a pas été consulté"},
+	"origin.no.sealLedger": {"the proof dossier carries no seal and the ledger did not confirm every anchoring", "le Dossier de preuve ne porte pas de cachet et le registre n'a pas confirmé tous les ancrages"},
+	"origin.no.untrusted":  {"the seal of the proof dossier is not the seal of MailStone", "le cachet du Dossier de preuve n'est pas celui de MailStone"},
+	"origin.no.account":    {"an anchoring transaction was sent by an account that is not one of MailStone", "une transaction d'ancrage a été émise par un compte qui n'est pas un compte de MailStone"},
+	"origin.no.tsa":        {"a timestamp token was signed by an authority this version does not know", "un jeton d'horodatage a été signé par une autorité que cette version ne connaît pas"},
+	"origin.no.network":    {"the anchoring network is not one this version knows", "le réseau d'ancrage n'est pas connu de cette version"},
+	"origin.update":        {"If the document is recent, a newer version of the Verifier may know this anchor.", "Si le document est récent, une version plus récente du Verifier connaît peut-être cette ancre."},
+
+	// Files
+	"file.proof":        {"proof dossier, in the format issued until now: its values are read back from the printed text", "Dossier de preuve, au format émis jusqu'à présent : ses valeurs sont relues dans le texte imprimé"},
+	"file.early":        {"cannot be checked yet: the proof dossier holds no anchored fingerprint", "ne peut pas encore être contrôlé : le Dossier de preuve ne contient aucune empreinte ancrée"},
+	"file.path":         {"its fingerprint is in the proof, but the Merkle path does not hold", "son empreinte figure dans la preuve, mais le chemin de Merkle ne tient pas"},
+	"file.untimed":      {"its fingerprint is anchored, but no valid timestamp token covers it", "son empreinte est ancrée, mais aucun jeton d'horodatage valide ne la couvre"},
+	"file.ok":           {"identical to the original: fingerprint found in the proof, anchored under root %s (transaction %s, Stellar %s), timestamped %s", "identique à l'original : empreinte retrouvée dans la preuve, ancrée sous la racine %s (transaction %s, Stellar %s), horodatée le %s"},
+	"file.unanchored":   {"its fingerprint is the content of this delivery, but no Merkle proof anchors it in the document", "son empreinte est celle du contenu de cet envoi, mais aucune preuve de Merkle ne l'ancre dans le document"},
+	"file.receipt":      {"deposit receipt of this delivery: it states the delivery identifier, the content fingerprint and the deposit leaf", "récépissé de dépôt de cet envoi : il porte l'identifiant de l'envoi, l'empreinte du contenu et la feuille de dépôt"},
+	"file.receipt.seal": {"it reads as the deposit receipt of this delivery, but it was changed after it was sealed", "il se lit comme le récépissé de dépôt de cet envoi, mais il a été modifié après avoir été cacheté"},
+	"file.unknown":      {"different from the original: its fingerprint matches no document of this proof", "différent de l'original : son empreinte ne correspond à aucun document de cette preuve"},
+
+	// Steps of the detailed record
+	"st.file":         {"Fingerprint of the file %s", "Empreinte du fichier %s"},
+	"st.file.how":     {"SHA-256 of the bytes of the file. The file is a document of the proof when this fingerprint is the leaf of a Merkle path printed in the proof dossier.", "SHA-256 des octets du fichier. Le fichier est un document de la preuve lorsque cette empreinte est la feuille d'un chemin de Merkle imprimé dans le Dossier de preuve."},
+	"st.block":        {"Verification data of the dossier (mailstone-preuve/1 block)", "Données de vérification du dossier (bloc mailstone-preuve/1)"},
+	"st.block.how":    {"The dossier carries its verification data as a block of ASCII lines, attached to the PDF as mailstone-preuve.txt and printed in its annex. Both copies are read and compared. The CONTROLE line is the SHA-256 of the lines before it: it shows that the block was read whole. The block is believed in nothing: each of its values is recomputed in the steps that follow, or compared with what is observed.", "Le dossier porte ses données de vérification sous la forme d'un bloc de lignes ASCII, joint au PDF (mailstone-preuve.txt) et imprimé dans son annexe. Les deux exemplaires sont lus et comparés. La ligne CONTROLE est l'empreinte SHA-256 des lignes qui la précèdent : elle montre que le bloc a été lu en entier. Rien n'est cru du bloc : chacune de ses valeurs est recalculée dans les étapes qui suivent, ou comparée à ce qui est observé."},
+	"st.merkle":       {"Merkle path of a leaf (%s) up to the root of its batch", "Chemin de Merkle d'une feuille (%s) jusqu'à la racine de son lot"},
+	"st.merkle.how":   {"At each level, the node is SHA-256(left || right), on the 32 raw bytes of each hash, not on their hexadecimal text. The sibling is placed on the side the proof states (LEFT or RIGHT). The last node must equal the root the proof states; that root is what the timestamp token covers and what the Stellar memo carries.", "À chaque niveau, le nœud est SHA-256(gauche || droite), sur les 32 octets bruts de chaque empreinte et non sur leur écriture hexadécimale. Le voisin se place du côté qu'indique la preuve (LEFT ou RIGHT). Le dernier nœud doit être égal à la racine annoncée par la preuve ; cette racine est ce que couvre le jeton d'horodatage et ce que porte le mémo Stellar."},
+	"st.event":        {"Leaf of the event: %s", "Feuille de l'étape : %s"},
+	"st.event.how":    {"The facts printed for the event are assembled into a canonical text, in a fixed order; the leaf is the SHA-256 of that text. The bytes hashed are given in hexadecimal so that no character can be mistaken. The leaf computed must equal the leaf the proof states, which must itself have a Merkle path.", "Les faits imprimés pour l'étape sont assemblés en un texte canonique, dans un ordre fixe ; la feuille est le SHA-256 de ce texte. Les octets hachés sont donnés en hexadécimal pour qu'aucun caractère ne prête à confusion. La feuille calculée doit être égale à la feuille annoncée par la preuve, qui doit elle-même avoir un chemin de Merkle."},
+	"st.token":        {"Timestamp token %s (RFC 3161)", "Jeton d'horodatage %s (RFC 3161)"},
+	"st.token.how":    {"The token is a signed statement by a timestamping authority: \"this hash existed at this time\". Three things are checked: the signature of the token against the certificate of its signer, that the hash it covers is a root (or a leaf) of this proof, and which authority the signer's certificate chains to.", "Le jeton est une déclaration signée d'une autorité d'horodatage : « cette empreinte existait à cette date ». Trois choses sont contrôlées : la signature du jeton par rapport au certificat de son signataire, que l'empreinte couverte est une racine (ou une feuille) de cette preuve, et à quelle autorité se rattache le certificat du signataire."},
+	"st.decision":     {"Recipient's decision: Ed25519 signature", "Décision du destinataire : signature Ed25519"},
+	"st.decision.how": {"The recipient signed the message below with a private key that never left their device. The signature is verified over the exact bytes of the message with the public key printed in the proof.", "Le destinataire a signé le message ci-dessous avec une clé privée qui n'a jamais quitté son appareil. La signature est vérifiée sur les octets exacts du message, avec la clé publique imprimée dans la preuve."},
+	"st.seal":         {"Electronic seal of %s", "Cachet électronique de %s"},
+	"st.seal.how":     {"A PDF signature covers two ranges of the file: everything before the signature value and everything after it. Checked: the ranges cover the whole file, the signature verifies over them, the certificate chains to the authority MailStone uses and names MailStone's organisation identifier. Revocation is not checked.", "La signature d'un PDF couvre deux plages du fichier : tout ce qui précède la valeur de signature et tout ce qui la suit. Sont contrôlés : les plages couvrent tout le fichier, la signature est valide sur ces plages, le certificat se rattache à l'autorité qu'utilise MailStone et porte l'identifiant d'organisation de MailStone. La révocation n'est pas contrôlée."},
+	"st.ledger":       {"Stellar transaction %s", "Transaction Stellar %s"},
+	"st.ledger.how":   {"The transaction is read from a Horizon server. Its memo (type hash, given in base64 by the server) must be the Merkle root, it must have succeeded, and its source account must be an anchoring account of MailStone on that network.", "La transaction est lue sur un serveur Horizon. Son mémo (de type hash, donné en base64 par le serveur) doit être la racine de Merkle, elle doit avoir abouti, et son compte source doit être un compte d'ancrage de MailStone sur ce réseau."},
+
+	"proof.empty": {"nothing is anchored yet in this document: download it again once the delivery has been timestamped and anchored", "rien n'est encore ancré dans ce document : téléchargez-le de nouveau lorsque l'envoi aura été horodaté et ancré"},
+
+	// Headlines and explanations
+	"head.production": {"Conforming — issued by MailStone", "Conforme — émis par MailStone"},
+	"head.test":       {"Conforming — test document, without probative value", "Conforme — document de test, sans valeur probante"},
+	"head.intact":     {"Intact — origin not established", "Intègre — origine non établie"},
+	"head.fail":       {"Not conforming", "Non conforme"},
+	"head.nothing":    {"Nothing to verify yet", "Rien de vérifiable pour l'instant"},
+	"why.files.all":   {"The %d files handed over match the proof: %d of the %d document(s) it covers were found by their fingerprint, exactly as they were timestamped and anchored.", "Les %d fichiers déposés correspondent à la preuve : %d des %d document(s) qu'elle couvre ont été retrouvés par leur empreinte, tels qu'ils ont été horodatés et ancrés."},
+	"why.files.all.1": {"The file handed over matches the proof: %d of the %d document(s) it covers was found by its fingerprint, exactly as it was timestamped and anchored.", "Le fichier déposé correspond à la preuve : %d des %d document(s) qu'elle couvre a été retrouvé par son empreinte, tel qu'il a été horodaté et ancré."},
+	"why.files.none":  {"The proof dossier is consistent: every fingerprint, path, token and signature it prints was recomputed. No other file was handed over: add the content proof or the attachments to check them (%d document(s) in the proof).", "Le Dossier de preuve est cohérent : chaque empreinte, chemin, jeton et signature qu'il imprime a été recalculé. Aucun autre fichier n'a été déposé : ajoutez la Preuve de contenu ou les pièces jointes pour les contrôler (%d document(s) dans la preuve)."},
+	"why.nothing":     {"Nothing is anchored yet in this document. Download it again once the delivery has been timestamped and anchored, then verify again.", "Rien n'est encore ancré dans ce document. Téléchargez-le de nouveau lorsque l'envoi aura été horodaté et ancré, puis vérifiez de nouveau."},
+	"why.test":        {"It was produced on a test environment of MailStone (Stellar test network).", "Il a été produit par un environnement de test de MailStone (réseau de test Stellar)."},
+	"why.unqualified": {"At least one timestamp comes from MailStone's internal authority: it is not a qualified timestamp.", "Au moins un horodatage provient de l'autorité interne de MailStone : ce n'est pas un horodatage qualifié."},
+	"why.origin.no":   {"The files match the proof, but this version of the Verifier cannot establish that MailStone issued it: %s.", "Les fichiers correspondent à la preuve, mais cette version du Verifier ne peut pas établir que MailStone l'a émise : %s."},
+	"why.origin.yes":  {"Origin: %s.", "Origine : %s."},
+	"why.fail":        {"%d failures. The first: %s — %s", "%d échecs. Le premier : %s — %s"},
+	"why.fail.1":      {"One failure (%s): %s", "Un échec (%s) : %s"},
+	"s.block":         {"verification data", "données de vérification"},
+	"s.issuer":        {"issuer declaration", "déclaration de l'émetteur"},
+
+	"block.both":           {"read from the file attached to the dossier and from its printed annex: the two are identical (%d lines)", "lues dans le fichier joint au dossier et dans son annexe imprimée : les deux sont identiques (%d lignes)"},
+	"block.differ":         {"the file attached to the dossier and its printed annex do not say the same thing", "le fichier joint au dossier et son annexe imprimée ne disent pas la même chose"},
+	"block.attached":       {"read from the file attached to the dossier (%d lines)", "lues dans le fichier joint au dossier (%d lignes)"},
+	"block.attached.only":  {"read from the file attached to the dossier; the printed annex could not be compared (%s)", "lues dans le fichier joint au dossier ; l'annexe imprimée n'a pas pu être comparée (%s)"},
+	"block.annex.only":     {"read from the printed annex: the dossier carries no attached file (it may have been printed or re-saved)", "lues dans l'annexe imprimée : le dossier ne porte pas de fichier joint (il a pu être imprimé ou réenregistré)"},
+	"block.annex.only.err": {"read from the printed annex: the attached file does not read (%s)", "lues dans l'annexe imprimée : le fichier joint ne se lit pas (%s)"},
+	"block.unknown":        {"%d lines that this version does not know were kept and not checked", "%d lignes que cette version ne connaît pas ont été conservées sans être contrôlées"},
+	"block.unknown.1":      {"one line that this version does not know was kept and not checked", "une ligne que cette version ne connaît pas a été conservée sans être contrôlée"},
+	"block.unknown.event":  {"an event of a kind this version does not know (%s) cannot be recomputed", "un événement d'un type que cette version ne connaît pas (%s) ne peut pas être recalculé"},
+
+	"declared.token.fail":      {"the dossier declares this token qualified, and its authority is not a qualified one this version knows", "le dossier déclare ce jeton qualifié, or son autorité n'est pas une autorité qualifiée connue de cette version"},
+	"declared.token.serial":    {"the dossier declares another serial number for this token (%s)", "le dossier déclare un autre numéro de série pour ce jeton (%s)"},
+	"declared.seal.ok":         {"the certificate the dossier says it is sealed with (%s) is the one that seals it", "le certificat avec lequel le dossier dit être cacheté (%s) est bien celui qui le cachette"},
+	"declared.seal.fail":       {"the dossier says it is sealed with certificate %s, and it is sealed with another one (%s)", "le dossier dit être cacheté avec le certificat %s, or il l'est avec un autre (%s)"},
+	"declared.seal.absent":     {"the dossier declares the certificate of its seal, and it carries no seal to compare it with", "le dossier déclare le certificat de son cachet, et il ne porte pas de cachet auquel le comparer"},
+	"declared.account.known":   {"declared anchoring account %s: an account of MailStone (%s)", "compte d'ancrage déclaré %s : un compte de MailStone (%s)"},
+	"declared.account.unknown": {"declared anchoring account %s: not an account of MailStone this version knows", "compte d'ancrage déclaré %s : ce n'est pas un compte de MailStone connu de cette version"},
+	"declared.account.fail":    {"the ledger says the transaction was sent by %s, and the dossier declares %s", "le registre indique que la transaction a été envoyée par %s, or le dossier déclare %s"},
+
+	"file.proof.block":   {"proof dossier, format mailstone-preuve/1: its verification data are stated without ambiguity", "Dossier de preuve, format mailstone-preuve/1 : ses données de vérification sont énoncées sans ambiguïté"},
+	"file.data":          {"the verification data of this dossier, as its attached file holds them: nothing to verify in it", "les données de vérification de ce dossier, telles que son fichier joint les porte : rien à y vérifier"},
+	"file.receipt.hash":  {"deposit receipt of this delivery: its fingerprint is the one the dossier states", "récépissé de dépôt de cet envoi : son empreinte est celle que le dossier énonce"},
+	"file.receipt.other": {"it reads as the deposit receipt of this delivery, but its fingerprint is not the one the dossier states", "il se lit comme le récépissé de dépôt de cet envoi, mais son empreinte n'est pas celle que le dossier énonce"},
+	"why.block":          {"Proof in the format mailstone-preuve/1: the values were read from the verification data of the dossier.", "Preuve au format mailstone-preuve/1 : les valeurs ont été lues dans les données de vérification du dossier."},
+	"why.legacy":         {"Proof in the format issued until now: the values were read back from the printed text.", "Preuve au format émis jusqu'à présent : les valeurs ont été relues dans le texte imprimé."},
+	"why.ledger.no":      {"The Stellar ledger was not consulted.", "Le registre Stellar n'a pas été consulté."},
+	"why.ledger.part":    {"The Stellar ledger confirmed %d of the %d anchoring(s).", "Le registre Stellar a confirmé %d des %d ancrage(s)."},
+	"why.ledger.yes":     {"The Stellar ledger confirmed the %d anchorings.", "Le registre Stellar a confirmé les %d ancrages."},
+	"why.ledger.yes.1":   {"The Stellar ledger confirmed the anchoring.", "Le registre Stellar a confirmé l'ancrage."},
+	"join.and":           {"%s; %s", "%s ; %s"},
+}

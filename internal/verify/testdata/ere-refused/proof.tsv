@@ -1,0 +1,752 @@
+1	Dossier de preuve
+1	Preuve cryptographique opposable, ancrée blockchain et horodatée RFC 3161
+1	Identifiant ERE: 85b7804b-d6e3-4c1e-928b-3be4d2604386  ·  Généré le: 2026-12-04 06:43:18 UTC ·
+1	07:43:18 CET
+1	Courrier refusé par le destinataire
+1	Le destinataire a refusé la délivrance. Le refus est signé Ed25519 et opposable au même titre qu'une
+1	remise refusée par un courrier recommandé papier.
+1	Envoi
+1	Expéditeurexpediteur@banc.test
+1	Destinatairelouis@banc.test
+1	ObjetBanc ERE 11 — refus
+1	Soumis le2026-12-04 06:40:58 UTC · 07:40:58 CET
+1	Mode de soumissionplugin
+1	Statut finalrefused
+1	Empreinte du contenu
+1	(SHA- 256)
+1	f5393560240e0553b91dcf59d719cb1f136431e5eb3f151f82ab5be8951832e1
+1	Vérifier ce dossier soi-même — MailStone Verifier
+1	Chaque événement de cet envoi (dépôt, contenu, émission, présentations, décision) a sa page « Preuve d'étape » plus loin. Les
+1	valeurs à reporter dans l'outil open source MailStone Verifier (github.com/mailstone/mailstone-verifier) y sont surlignées et
+1	numérotées ; l'outil affiche les mêmes repères devant ses champs.
+1	123
+1	 valeurs à recopier dans les champs de même numéro (onglet « Vérification ERE », événement indiqué en tête de
+1	page)  ·  
+1	M
+1	 Preuve Merkle (JSON) à coller telle quelle  ·  
+1	T
+1	 jeton d'horodatage à coller (onglet « Décodage d'horodatage »)
+1	avec 
+1	R
+1	 la racine Merkle qu'il doit couvrir  ·  
+1	K
+1	 
+1	S
+1	 
+1	P
+1	 clé, signature et message de la décision.
+1	MailStone — Dossier de preuve ERE
+1	Généré le 2026-12-04 06:43:18 UTC  ·  85b7804b-d6e3-4c1e-928b-3be4d2604386  ·  Page 1 / 15
+2	Chronologie de l'ERE
+2	1
+2	Dépôt
+2	L'expéditeur
+2	soumet l'envoi ;
+2	MailStone délivre le
+2	récépissé de dépôt.
+2	2
+2	Contenu
+2	MailStone calcule
+2	l'empreinte du
+2	contenu, l'horodate
+2	et l'ancre.
+2	3
+2	Émission
+2	La notification est
+2	confiée au service
+2	d'envoi.
+2	4
+2	Présentations
+2	L'envoi est
+2	présenté au
+2	destinataire, puis
+2	rappelé jusqu'à sa
+2	décision.
+2	5
+2	Décision
+2	Le destinataire
+2	accepte ou refuse,
+2	ou l'envoi expire.
+2	Chaque ligne porte l'horodatage et l'ancrage Stellar du lot dans lequel cet événement a été scellé ; un horodatage non qualifié
+2	est signalé comme tel. Ce sont les mêmes références que les preuves d'étape détaillées plus loin.
+2	ÉvénementDate de l'événementHorodatage (RFC 3161)
+2	Ancrage Stellar (date ·
+2	transaction)
+2	1Dépôt (récépissé)2026-12-04
+2	06:40:58 UTC ·
+2	07:40:58 CET
+2	2026-12-04
+2	06:42:19 UTC ·
+2	07:42:19 CET
+2	(non qualifié)
+2	2026-12-04
+2	06:42:17 UTC ·
+2	07:42:17 CET
+2	64acb1…22067c
+2	2Contenu (PDF Email) —
+2	réception MailStone
+2	2026-12-04
+2	06:40:58 UTC ·
+2	07:40:58 CET
+2	2026-12-04
+2	06:42:19 UTC ·
+2	07:42:19 CET
+2	(non qualifié)
+2	2026-12-04
+2	06:42:17 UTC ·
+2	07:42:17 CET
+2	64acb1…22067c
+2	3Émission de la
+2	notification
+2	2026-12-04
+2	06:40:59 UTC ·
+2	07:40:59 CET
+2	2026-12-04
+2	06:42:19 UTC ·
+2	07:42:19 CET
+2	(non qualifié)
+2	2026-12-04
+2	06:42:17 UTC ·
+2	07:42:17 CET
+2	64acb1…22067c
+2	5Décision du
+2	destinataire
+2	2026-12-04
+2	06:41:03 UTC ·
+2	07:41:03 CET
+2	2026-12-04
+2	06:42:19 UTC ·
+2	07:42:19 CET
+2	(non qualifié)
+2	2026-12-04
+2	06:42:17 UTC ·
+2	07:42:17 CET
+2	64acb1…22067c
+2	Notification au destinataire
+2	La notification de cet envoi a été effectuée le 2026-12-04 06:40:59 UTC · 07:40:59 CET, voici les éléments de
+2	confirmation transmis par le service de remise email :
+2	Service de remiseSMTP
+2	Identifiant de suivi du message<1796366459543868997.louis@banc.test@mailstone-smtp>
+2	Statut de remise
+2	En attente de la confirmation du service d'envoi
+2	Conformément au règlement eIDAS art. 43.1.b, la date de remise au destinataire constitue un élément opposable d'identification du destinataire.
+2	MailStone — Dossier de preuve ERE
+2	Généré le 2026-12-04 06:43:18 UTC  ·  85b7804b-d6e3-4c1e-928b-3be4d2604386  ·  Page 2 / 15
+3	Décision du destinataire
+3	Dans MailStone Verifier : onglet « Vérification ERE », carte « Signature de la décision du destinataire ».
+3	La décision a été signée localement par le destinataire avec sa clé privée Ed25519. La signature et la clé publique sont ci-
+3	dessous : un tiers peut vérifier de manière autonome que c'est bien ce destinataire qui a accepté ou refusé l'envoi.
+3	K
+3	Clé publique du destinataire
+3	(Ed25519, base64)
+3	SgQCG71VsjrGlsGCpQJCbpK+d4blNCF4bVntKG7KOR4=
+3	S
+3	Signature Ed25519 (base64)Cv4pM6vzykthutC3sM2vC5pbaF9wWDaJ5uLYTKuJLZgUU7S3tUtG7kKi72bSB2K22B+S
+3	S/FCGtUF2qkICH7ODw==
+3	P
+3	Message exact signé par le destinataire
+3	Pour vérifier la signature ci-dessus, il faut recalculer la signature Ed25519 du destinataire sur exactement ces octets — quatre
+3	lignes, chacune terminée par un saut de ligne (LF), la dernière comprise :
+3	ere/decision/v1
+3	ere_id=85b7804b-d6e3-4c1e-928b-3be4d2604386
+3	decision=refused
+3	decided_at=2026-12-04T06:41:03Z
+3	Vérification : collez 
+3	K
+3	, 
+3	S
+3	 et 
+3	P
+3	 dans MailStone Verifier (carte « Signature de la décision du destinataire »), qui répond vrai ou faux — ou dans tout
+3	outil Ed25519 (par ex. libsodium crypto_sign_verify_detached). Vrai signifie que cette décision est cryptographiquement liée à ce destinataire et à cet
+3	envoi : elle ne peut être ni répudiée, ni rejouée sur un autre courrier.
+3	MailStone — Dossier de preuve ERE
+3	Généré le 2026-12-04 06:43:18 UTC  ·  85b7804b-d6e3-4c1e-928b-3be4d2604386  ·  Page 3 / 15
+4	Horodatage (RFC 3161)
+4	Les références ci-dessous portent sur l'empreinte du contenu (étape « Contenu (PDF Email) » de la chronologie). Chaque autre
+4	événement a les siennes, dans sa preuve d'étape.
+4	Type d'horodatageHorodatage non qualifié
+4	Numéro de série du jeton14
+4	Horodaté le2026-12-04 06:42:19 UTC · 07:42:19 CET
+4	Jeton ASN.1 horodaté (base64)
+4	MIIJQTADAgEAMIIJOAYJKoZIhvcNAQcCoIIJKTCCCSUCAQExCTAHBgUrDgMCGjBzBgsqhkiG9w0BCRABBKBkBGIwYAIBAQYEKgMEATAxMA0GCWCGSAFlAwQCAQUABCCcky34E3Wz9eqbhY7GL5L/BJwGSKFvoI6UFSN2TkCCqwIBDhg
+4	PMjAyNjEyMDQwNjQyMTlaMAMCAQECCQD+sk3bWm/L4aCCBrYwggNXMIICP6ADAgECAhBHDjK7hrKrR7WrC3BxZTceMA0GCSqGSIb3DQEBCwUAMEwxCzAJBgNVBAYTAkZSMR4wHAYDVQQKExVNYWlsU3RvbmUgRGV2ZWxvcG1lbnQxHT
+4	AbBgNVBAMTFEludGVybmFsVFNBIFRlc3QgVFNBMB4XDTI2MTIwNDA1MjgxNloXDTM2MTIwMTA1MjgxNlowTDELMAkGA1UEBhMCRlIxHjAcBgNVBAoTFU1haWxTdG9uZSBEZXZlbG9wbWVudDEdMBsGA1UEAxMUSW50ZXJuYWxUU0EgV
+4	GVzdCBUU0EwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQDeVUJ5Y6jnbZmQnONJQVEcb3XDAitkPcRDYWws1qFLDy9RjldcbvRPEtZ5M7p5K4X0gtc8m1S+e7zyy/E9cD55LW20YO0HhOQ8O+YgNBPSbSrE0hNm1JEvgyaw
+4	iKY8+Rjb6DEx93Qo+R5t7+hjmvXFm/IGmHKj/6t3VN6+pJnvdGM1B2kq2wOnO99gJxqtP5HvEEO2KKyHID5xV+aUbx/g5JXJlK4imnKVPYztq3w7ntHr1XqPC0aSp3EOgdRpG1LxQnp5IxoMg/9cQ1++fe6OUpvzDO+KYuXru0fJYid
+4	tRdbDOGelJV2phNkcKHCBucO40so9AHLvlV97DPNuy3j/AgMBAAGjNTAzMA4GA1UdDwEB/wQEAwIHgDATBgNVHSUEDDAKBggrBgEFBQcDCDAMBgNVHRMBAf8EAjAAMA0GCSqGSIb3DQEBCwUAA4IBAQBQF5kJey9ADb6VdSDw9sWRf
+4	+/j15G/W+BAk1UoCOFCf4WMoxBS8nIdsM7k/XZ5TgqMSYwqv0YU5e095A1zEQswoARHpQ90HfRW97HNuFCDm2VGC8hUKClcFf+AD0tZuWyCyRiRvuPvIQs0j0GqpfzN2D4pCJk0BtyvPdglibuT6VbTIVDfTXcPNU5qwwVH1h4qJDLm
+4	AzjbWdJONBfzWBV+x8JNSlaOWvcpZIOcTT0w9tsGcABCRWv2opvPXylsPjQ8GLWxMVQFNKFRaKgtAsPKLHA9GL9zHiLH74nGEUmkS5gFRHbgKfHAhdBk0PYUI51MtgrYGIhHvod5+qxzDWy6MIIDVzCCAj+gAwIBAgIQRw4yu4ayq0e
+4	1qwtwcWU3HjANBgkqhkiG9w0BAQsFADBMMQswCQYDVQQGEwJGUjEeMBwGA1UEChMVTWFpbFN0b25lIERldmVsb3BtZW50MR0wGwYDVQQDExRJbnRlcm5hbFRTQSBUZXN0IFRTQTAeFw0yNjEyMDQwNTI4MTZaFw0zNjEyMDEwNTI4MT
+4	ZaMEwxCzAJBgNVBAYTAkZSMR4wHAYDVQQKExVNYWlsU3RvbmUgRGV2ZWxvcG1lbnQxHTAbBgNVBAMTFEludGVybmFsVFNBIFRlc3QgVFNBMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3lVCeWOo522ZkJzjSUFRHG91w
+4	wIrZD3EQ2FsLNahSw8vUY5XXG70TxLWeTO6eSuF9ILXPJtUvnu88svxPXA+eS1ttGDtB4TkPDvmIDQT0m0qxNITZtSRL4MmsIimPPkY2+gxMfd0KPkebe/oY5r1xZvyBphyo/+rd1TevqSZ73RjNQdpKtsDpzvfYCcarT+R7xBDtiis
+4	hyA+cVfmlG8f4OSVyZSuIppylT2M7at8O57R69V6jwtGkqdxDoHUaRtS8UJ6eSMaDIP/XENfvn3ujlKb8wzvimLl67tHyWInbUXWwzhnpSVdqYTZHChwgbnDuNLKPQBy75Vfewzzbst4/wIDAQABozUwMzAOBgNVHQ8BAf8EBAMCB4A
+4	wEwYDVR0lBAwwCgYIKwYBBQUHAwgwDAYDVR0TAQH/BAIwADANBgkqhkiG9w0BAQsFAAOCAQEAUBeZCXsvQA2+lXUg8PbFkX/v49eRv1vgQJNVKAjhQn+FjKMQUvJyHbDO5P12eU4KjEmMKr9GFOXtPeQNcxELMKAER6UPdB30Vvexzb
+4	hQg5tlRgvIVCgpXBX/gA9LWblsgskYkb7j7yELNI9BqqX8zdg+KQiZNAbcrz3YJYm7k+lW0yFQ3013DzVOasMFR9YeKiQy5gM421nSTjQX81gVfsfCTUpWjlr3KWSDnE09MPbbBnAAQkVr9qKbz18pbD40PBi1sTFUBTShUWioLQLDy
+4	ixwPRi/cx4ix++JxhFJpEuYBUR24CnxwIXQZND2FCOdTLYK2BiIR76Hefqscw1sujGCAeQwggHgAgEBMGAwTDELMAkGA1UEBhMCRlIxHjAcBgNVBAoTFU1haWxTdG9uZSBEZXZlbG9wbWVudDEdMBsGA1UEAxMUSW50ZXJuYWxUU0Eg
+4	VGVzdCBUU0ECEEcOMruGsqtHtasLcHFlNx4wBwYFKw4DAhqgXzAaBgkqhkiG9w0BCQMxDQYLKoZIhvcNAQkQAQQwHAYJKoZIhvcNAQkFMQ8XDTI2MTIwNDA2NDIxOVowIwYJKoZIhvcNAQkEMRYEFOoCheAvWefGH82P9/TDDC3UsMQ
+4	dMAsGCSqGSIb3DQEBBQSCAQC/wcRESEKIHqUar/MqcHw9rQTuJMEIwOHp+DpHset0lE2Afl3wowFwt2Kl2Kk+ML22ZgaYjBl+xD9n4ULeY4YEPrn0+T1Vj9uA9b6Ai94GmJ3VYxlCYBQ7iXoqPV8fOebGbcXiRUTu8Yfg1zQbjSKE99
+4	bXpiosNsNMGGpuI4bxCfMLKpmJP65JKbjeO0YoIqxzzN3VyySMX+SWk7uPf3Pw59L4dFnU3ZNUYDTxASo6mJFScX0q+XwlMcLXO0tdYWBlA15IXYC9ld9DCo7O3+BPJHLfOvLq8bJGKXLqJ6UHDjzn/KOFbhOVj86mdTMfcP97+VpcK
+4	sPrYxSp/qozcos0
+4	Ancrage blockchain
+4	RéseauStellar (testnet)
+4	Racine Merkle9c932df81375b3f5ea9b858ec62f92ff049c0648a16fa08e941523764e4082ab
+4	Hash de transaction64acb19abcaebeb2ca473c971c53b063c8b80a6b0a10fdc038cc95bf3a22067c
+4	Ledger6068578
+4	Ancré le2026-12-04 06:42:17 UTC · 07:42:17 CET
+4	Explorateurhttps://stellar.expert/explorer/testnet/tx/64acb19abcaebeb2ca473c971c53b063c8b80a6b0a10f
+4	dc038cc95bf3a22067c
+4	MailStone — Dossier de preuve ERE
+4	Généré le 2026-12-04 06:43:18 UTC  ·  85b7804b-d6e3-4c1e-928b-3be4d2604386  ·  Page 4 / 15
+5	Preuve cryptographique (arbre de Merkle)
+5	Cette preuve d'inclusion démontre que l'empreinte de cet ERE fait partie du lot ancré sur la blockchain. Le bloc JSON ci-
+5	dessous contient le leaf_hash, les frères (siblings) du chemin feuille → racine, et la racine Merkle elle-même.
+5	{
+5	  "blockchain": {
+5	    "network": "testnet",
+5	    "provider": "Stellar",
+5	    "tx_hash": "64acb19abcaebeb2ca473c971c53b063c8b80a6b0a10fdc038cc95bf3a22067c"
+5	  },
+5	  "hash_algorithm": "SHA-256",
+5	  "leaf_count": 15,
+5	  "leaves": [
+5	    {
+5	      "entity_type": "ere",
+5	      "leaf_hash": "f5393560240e0553b91dcf59d719cb1f136431e5eb3f151f82ab5be8951832e1",
+5	      "leaf_index": 10,
+5	      "merkle_path": [
+5	        {
+5	          "level": 0,
+5	          "position": "RIGHT",
+5	          "sibling_hash": "e6f9a9f78114f337cf81d2ce2db7537640d8bfb4163357e4f4714a1ebeee265e"
+5	        },
+5	        {
+5	          "level": 1,
+5	          "position": "LEFT",
+5	          "sibling_hash": "14fe95a472cfa8252d5a0cfb61805567adff34cebba3fcfae836abb15bbbbd3f"
+5	        },
+5	        {
+5	          "level": 2,
+5	          "position": "RIGHT",
+5	          "sibling_hash": "926253fe274732a8ee50d442a66ea0f49d4263ba8e3233a2a25ce4eae520c16a"
+5	        },
+5	        {
+5	          "level": 3,
+5	          "position": "LEFT",
+5	          "sibling_hash": "1130f5be98cb5f47b0fb3caac29d916a430642c975692f9f172c1617435f3dc2"
+5	        }
+5	      ]
+5	    }
+5	  ],
+5	  "root_hash": "9c932df81375b3f5ea9b858ec62f92ff049c0648a16fa08e941523764e4082ab"
+5	}
+5	Vérification automatique : copiez/collez ce JSON dans l'outil open source MailStone Verifier ; il recalcule la racine Merkle à
+5	partir du leaf_hash et des siblings, puis la compare à la transaction Stellar référencée. Vérification manuelle : 1) partir du
+5	leaf_hash ; 2) pour chaque sibling, si position=LEFT calculer SHA-256(sibling || courant), sinon SHA-256(courant || sibling) ; 3) la
+5	valeur finale doit égaler la racine Merkle ancrée sur Stellar.
+5	MailStone — Dossier de preuve ERE
+5	Généré le 2026-12-04 06:43:18 UTC  ·  85b7804b-d6e3-4c1e-928b-3be4d2604386  ·  Page 5 / 15
+6	Preuve d'étape — Dépôt (récépissé)
+6	Dans MailStone Verifier : onglet « Vérification ERE », événement « Dépôt (récépissé) ».
+6	R
+6	Racine Merkle9c932df81375b3f5ea9b858ec62f92ff049c0648a16fa08e941523764e4082ab
+6	Type d'horodatageHorodatage non qualifié
+6	Numéro de série du jeton14
+6	Horodaté le2026-12-04 06:42:19 UTC · 07:42:19 CET
+6	Hash de transaction64acb19abcaebeb2ca473c971c53b063c8b80a6b0a10fdc038cc95bf3a22067c
+6	Ledger6068578
+6	Ancré le2026-12-04 06:42:17 UTC · 07:42:17 CET
+6	Explorateurhttps://stellar.expert/explorer/testnet/tx/64acb19abcaebeb2ca473c971c53b063c8b80a6b
+6	0a10fdc038cc95bf3a22067c
+6	Éléments engagés dans l'empreinte
+6	La feuille ancrée est l'empreinte SHA-256 d'un texte canonique construit à partir de ces valeurs, écrites exactement comme elles ont été
+6	hachées. Recopiez chaque valeur 
+6	123
+6	… dans le champ de même numéro de MailStone Verifier (onglet « Vérification ERE »,
+6	événement indiqué en tête de page) : l'outil recalcule leaf_hash, puis, avec 
+6	M
+6	, vérifie que cette feuille mène à la racine 
+6	R
+6	.
+6	1
+6	ere_id85b7804b-d6e3-4c1e-928b-3be4d2604386
+6	2
+6	sender_emailexpediteur@banc.test
+6	3
+6	recipient_emaillouis@banc.test
+6	4
+6	subjectBanc ERE 11 — refus
+6	5
+6	content_hashf5393560240e0553b91dcf59d719cb1f136431e5eb3f151f82ab5be8951832e1
+6	leaf_hash278a38b40f4e9da2c4d32bd32589ae75978d3c3fb11aee357218f4a0196d97e5
+6	 ← résultat attendu dans l'outil
+6	T
+6	Jeton ASN.1 horodaté (base64)
+6	MIIJQTADAgEAMIIJOAYJKoZIhvcNAQcCoIIJKTCCCSUCAQExCTAHBgUrDgMCGjBzBgsqhkiG9w0BCRABBKBkBGIwYAIBAQYEKgMEATAxMA0GCWCGSAFlAwQCAQUABCCcky34E3Wz9eqbhY7GL5L/BJwGSKFvoI6UFSN2TkC
+6	CqwIBDhgPMjAyNjEyMDQwNjQyMTlaMAMCAQECCQD+sk3bWm/L4aCCBrYwggNXMIICP6ADAgECAhBHDjK7hrKrR7WrC3BxZTceMA0GCSqGSIb3DQEBCwUAMEwxCzAJBgNVBAYTAkZSMR4wHAYDVQQKExVNYWlsU3RvbmUgRG
+6	V2ZWxvcG1lbnQxHTAbBgNVBAMTFEludGVybmFsVFNBIFRlc3QgVFNBMB4XDTI2MTIwNDA1MjgxNloXDTM2MTIwMTA1MjgxNlowTDELMAkGA1UEBhMCRlIxHjAcBgNVBAoTFU1haWxTdG9uZSBEZXZlbG9wbWVudDEdMBsGA
+6	1UEAxMUSW50ZXJuYWxUU0EgVGVzdCBUU0EwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQDeVUJ5Y6jnbZmQnONJQVEcb3XDAitkPcRDYWws1qFLDy9RjldcbvRPEtZ5M7p5K4X0gtc8m1S+e7zyy/E9cD55LW20
+6	YO0HhOQ8O+YgNBPSbSrE0hNm1JEvgyawiKY8+Rjb6DEx93Qo+R5t7+hjmvXFm/IGmHKj/6t3VN6+pJnvdGM1B2kq2wOnO99gJxqtP5HvEEO2KKyHID5xV+aUbx/g5JXJlK4imnKVPYztq3w7ntHr1XqPC0aSp3EOgdRpG1L
+6	xQnp5IxoMg/9cQ1++fe6OUpvzDO+KYuXru0fJYidtRdbDOGelJV2phNkcKHCBucO40so9AHLvlV97DPNuy3j/AgMBAAGjNTAzMA4GA1UdDwEB/wQEAwIHgDATBgNVHSUEDDAKBggrBgEFBQcDCDAMBgNVHRMBAf8EAjAAMA
+6	0GCSqGSIb3DQEBCwUAA4IBAQBQF5kJey9ADb6VdSDw9sWRf+/j15G/W+BAk1UoCOFCf4WMoxBS8nIdsM7k/XZ5TgqMSYwqv0YU5e095A1zEQswoARHpQ90HfRW97HNuFCDm2VGC8hUKClcFf+AD0tZuWyCyRiRvuPvIQs0j
+6	0GqpfzN2D4pCJk0BtyvPdglibuT6VbTIVDfTXcPNU5qwwVH1h4qJDLmAzjbWdJONBfzWBV+x8JNSlaOWvcpZIOcTT0w9tsGcABCRWv2opvPXylsPjQ8GLWxMVQFNKFRaKgtAsPKLHA9GL9zHiLH74nGEUmkS5gFRHbgKfHA
+6	hdBk0PYUI51MtgrYGIhHvod5+qxzDWy6MIIDVzCCAj+gAwIBAgIQRw4yu4ayq0e1qwtwcWU3HjANBgkqhkiG9w0BAQsFADBMMQswCQYDVQQGEwJGUjEeMBwGA1UEChMVTWFpbFN0b25lIERldmVsb3BtZW50MR0wGwYDVQQ
+6	DExRJbnRlcm5hbFRTQSBUZXN0IFRTQTAeFw0yNjEyMDQwNTI4MTZaFw0zNjEyMDEwNTI4MTZaMEwxCzAJBgNVBAYTAkZSMR4wHAYDVQQKExVNYWlsU3RvbmUgRGV2ZWxvcG1lbnQxHTAbBgNVBAMTFEludGVybmFsVFNBIF
+6	Rlc3QgVFNBMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3lVCeWOo522ZkJzjSUFRHG91wwIrZD3EQ2FsLNahSw8vUY5XXG70TxLWeTO6eSuF9ILXPJtUvnu88svxPXA+eS1ttGDtB4TkPDvmIDQT0m0qxNITZ
+6	tSRL4MmsIimPPkY2+gxMfd0KPkebe/oY5r1xZvyBphyo/+rd1TevqSZ73RjNQdpKtsDpzvfYCcarT+R7xBDtiishyA+cVfmlG8f4OSVyZSuIppylT2M7at8O57R69V6jwtGkqdxDoHUaRtS8UJ6eSMaDIP/XENfvn3ujlKb
+6	8wzvimLl67tHyWInbUXWwzhnpSVdqYTZHChwgbnDuNLKPQBy75Vfewzzbst4/wIDAQABozUwMzAOBgNVHQ8BAf8EBAMCB4AwEwYDVR0lBAwwCgYIKwYBBQUHAwgwDAYDVR0TAQH/BAIwADANBgkqhkiG9w0BAQsFAAOCAQE
+6	AUBeZCXsvQA2+lXUg8PbFkX/v49eRv1vgQJNVKAjhQn+FjKMQUvJyHbDO5P12eU4KjEmMKr9GFOXtPeQNcxELMKAER6UPdB30VvexzbhQg5tlRgvIVCgpXBX/gA9LWblsgskYkb7j7yELNI9BqqX8zdg+KQiZNAbcrz3YJY
+6	m7k+lW0yFQ3013DzVOasMFR9YeKiQy5gM421nSTjQX81gVfsfCTUpWjlr3KWSDnE09MPbbBnAAQkVr9qKbz18pbD40PBi1sTFUBTShUWioLQLDyixwPRi/cx4ix++JxhFJpEuYBUR24CnxwIXQZND2FCOdTLYK2BiIR76He
+6	fqscw1sujGCAeQwggHgAgEBMGAwTDELMAkGA1UEBhMCRlIxHjAcBgNVBAoTFU1haWxTdG9uZSBEZXZlbG9wbWVudDEdMBsGA1UEAxMUSW50ZXJuYWxUU0EgVGVzdCBUU0ECEEcOMruGsqtHtasLcHFlNx4wBwYFKw4DAhqg
+6	XzAaBgkqhkiG9w0BCQMxDQYLKoZIhvcNAQkQAQQwHAYJKoZIhvcNAQkFMQ8XDTI2MTIwNDA2NDIxOVowIwYJKoZIhvcNAQkEMRYEFOoCheAvWefGH82P9/TDDC3UsMQdMAsGCSqGSIb3DQEBBQSCAQC/wcRESEKIHqUar/M
+6	qcHw9rQTuJMEIwOHp+DpHset0lE2Afl3wowFwt2Kl2Kk+ML22ZgaYjBl+xD9n4ULeY4YEPrn0+T1Vj9uA9b6Ai94GmJ3VYxlCYBQ7iXoqPV8fOebGbcXiRUTu8Yfg1zQbjSKE99bXpiosNsNMGGpuI4bxCfMLKpmJP65JKb
+6	jeO0YoIqxzzN3VyySMX+SWk7uPf3Pw59L4dFnU3ZNUYDTxASo6mJFScX0q+XwlMcLXO0tdYWBlA15IXYC9ld9DCo7O3+BPJHLfOvLq8bJGKXLqJ6UHDjzn/KOFbhOVj86mdTMfcP97+VpcKsPrYxSp/qozcos0
+6	MailStone — Dossier de preuve ERE
+6	Généré le 2026-12-04 06:43:18 UTC  ·  85b7804b-d6e3-4c1e-928b-3be4d2604386  ·  Page 6 / 15
+7	M
+7	Preuve Merkle (JSON)
+7	{
+7	  "blockchain": {
+7	    "network": "testnet",
+7	    "provider": "Stellar",
+7	    "tx_hash": "64acb19abcaebeb2ca473c971c53b063c8b80a6b0a10fdc038cc95bf3a22067c"
+7	  },
+7	  "hash_algorithm": "SHA-256",
+7	  "leaf_count": 15,
+7	  "leaves": [
+7	    {
+7	      "entity_type": "ere",
+7	      "leaf_hash": "278a38b40f4e9da2c4d32bd32589ae75978d3c3fb11aee357218f4a0196d97e5",
+7	      "leaf_index": 8,
+7	      "merkle_path": [
+7	        {
+7	          "level": 0,
+7	          "position": "RIGHT",
+7	          "sibling_hash": "04112a3181f9f73803a76b07bb874887d72f84947da591ae59f520e5f863c887"
+7	        },
+7	        {
+7	          "level": 1,
+7	          "position": "RIGHT",
+7	          "sibling_hash": "5b26c364a2ad3f3d6681f3f984a0c3991404a8961be7df6b18e006eb697c43a7"
+7	        },
+7	        {
+7	          "level": 2,
+7	          "position": "RIGHT",
+7	          "sibling_hash": "926253fe274732a8ee50d442a66ea0f49d4263ba8e3233a2a25ce4eae520c16a"
+7	        },
+7	        {
+7	          "level": 3,
+7	          "position": "LEFT",
+7	          "sibling_hash": "1130f5be98cb5f47b0fb3caac29d916a430642c975692f9f172c1617435f3dc2"
+7	        }
+7	      ]
+7	    }
+7	  ],
+7	  "root_hash": "9c932df81375b3f5ea9b858ec62f92ff049c0648a16fa08e941523764e4082ab"
+7	}
+7	MailStone — Dossier de preuve ERE
+7	Généré le 2026-12-04 06:43:18 UTC  ·  85b7804b-d6e3-4c1e-928b-3be4d2604386  ·  Page 7 / 15
+8	Preuve d'étape — Contenu (PDF Email)
+8	Dans MailStone Verifier : onglet « Vérification ERE », événement « Contenu (PDF Email) ».
+8	R
+8	Racine Merkle9c932df81375b3f5ea9b858ec62f92ff049c0648a16fa08e941523764e4082ab
+8	Type d'horodatageHorodatage non qualifié
+8	Numéro de série du jeton14
+8	Horodaté le2026-12-04 06:42:19 UTC · 07:42:19 CET
+8	Hash de transaction64acb19abcaebeb2ca473c971c53b063c8b80a6b0a10fdc038cc95bf3a22067c
+8	Ledger6068578
+8	Ancré le2026-12-04 06:42:17 UTC · 07:42:17 CET
+8	Explorateurhttps://stellar.expert/explorer/testnet/tx/64acb19abcaebeb2ca473c971c53b063c8b80a6b
+8	0a10fdc038cc95bf3a22067c
+8	Éléments engagés dans l'empreinte
+8	La feuille ancrée est l'empreinte SHA-256 d'un texte canonique construit à partir de ces valeurs, écrites exactement comme elles ont été
+8	hachées. Recopiez chaque valeur 
+8	123
+8	… dans le champ de même numéro de MailStone Verifier (onglet « Vérification ERE »,
+8	événement indiqué en tête de page) : l'outil recalcule leaf_hash, puis, avec 
+8	M
+8	, vérifie que cette feuille mène à la racine 
+8	R
+8	.
+8	1
+8	 est l'empreinte SHA-256 du fichier PDF Email mailstone-<ere_id>.pdf téléchargé depuis la page du destinataire (section «
+8	PDF Email », bouton Télécharger) — pas du présent dossier. L'outil la recalcule depuis le fichier et la compare à cette valeur.
+8	1
+8	content_hashf5393560240e0553b91dcf59d719cb1f136431e5eb3f151f82ab5be8951832e1
+8	leaf_hashf5393560240e0553b91dcf59d719cb1f136431e5eb3f151f82ab5be8951832e1
+8	 ← résultat attendu dans l'outil
+8	T
+8	Jeton ASN.1 horodaté (base64)
+8	MIIJQTADAgEAMIIJOAYJKoZIhvcNAQcCoIIJKTCCCSUCAQExCTAHBgUrDgMCGjBzBgsqhkiG9w0BCRABBKBkBGIwYAIBAQYEKgMEATAxMA0GCWCGSAFlAwQCAQUABCCcky34E3Wz9eqbhY7GL5L/BJwGSKFvoI6UFSN2TkC
+8	CqwIBDhgPMjAyNjEyMDQwNjQyMTlaMAMCAQECCQD+sk3bWm/L4aCCBrYwggNXMIICP6ADAgECAhBHDjK7hrKrR7WrC3BxZTceMA0GCSqGSIb3DQEBCwUAMEwxCzAJBgNVBAYTAkZSMR4wHAYDVQQKExVNYWlsU3RvbmUgRG
+8	V2ZWxvcG1lbnQxHTAbBgNVBAMTFEludGVybmFsVFNBIFRlc3QgVFNBMB4XDTI2MTIwNDA1MjgxNloXDTM2MTIwMTA1MjgxNlowTDELMAkGA1UEBhMCRlIxHjAcBgNVBAoTFU1haWxTdG9uZSBEZXZlbG9wbWVudDEdMBsGA
+8	1UEAxMUSW50ZXJuYWxUU0EgVGVzdCBUU0EwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQDeVUJ5Y6jnbZmQnONJQVEcb3XDAitkPcRDYWws1qFLDy9RjldcbvRPEtZ5M7p5K4X0gtc8m1S+e7zyy/E9cD55LW20
+8	YO0HhOQ8O+YgNBPSbSrE0hNm1JEvgyawiKY8+Rjb6DEx93Qo+R5t7+hjmvXFm/IGmHKj/6t3VN6+pJnvdGM1B2kq2wOnO99gJxqtP5HvEEO2KKyHID5xV+aUbx/g5JXJlK4imnKVPYztq3w7ntHr1XqPC0aSp3EOgdRpG1L
+8	xQnp5IxoMg/9cQ1++fe6OUpvzDO+KYuXru0fJYidtRdbDOGelJV2phNkcKHCBucO40so9AHLvlV97DPNuy3j/AgMBAAGjNTAzMA4GA1UdDwEB/wQEAwIHgDATBgNVHSUEDDAKBggrBgEFBQcDCDAMBgNVHRMBAf8EAjAAMA
+8	0GCSqGSIb3DQEBCwUAA4IBAQBQF5kJey9ADb6VdSDw9sWRf+/j15G/W+BAk1UoCOFCf4WMoxBS8nIdsM7k/XZ5TgqMSYwqv0YU5e095A1zEQswoARHpQ90HfRW97HNuFCDm2VGC8hUKClcFf+AD0tZuWyCyRiRvuPvIQs0j
+8	0GqpfzN2D4pCJk0BtyvPdglibuT6VbTIVDfTXcPNU5qwwVH1h4qJDLmAzjbWdJONBfzWBV+x8JNSlaOWvcpZIOcTT0w9tsGcABCRWv2opvPXylsPjQ8GLWxMVQFNKFRaKgtAsPKLHA9GL9zHiLH74nGEUmkS5gFRHbgKfHA
+8	hdBk0PYUI51MtgrYGIhHvod5+qxzDWy6MIIDVzCCAj+gAwIBAgIQRw4yu4ayq0e1qwtwcWU3HjANBgkqhkiG9w0BAQsFADBMMQswCQYDVQQGEwJGUjEeMBwGA1UEChMVTWFpbFN0b25lIERldmVsb3BtZW50MR0wGwYDVQQ
+8	DExRJbnRlcm5hbFRTQSBUZXN0IFRTQTAeFw0yNjEyMDQwNTI4MTZaFw0zNjEyMDEwNTI4MTZaMEwxCzAJBgNVBAYTAkZSMR4wHAYDVQQKExVNYWlsU3RvbmUgRGV2ZWxvcG1lbnQxHTAbBgNVBAMTFEludGVybmFsVFNBIF
+8	Rlc3QgVFNBMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3lVCeWOo522ZkJzjSUFRHG91wwIrZD3EQ2FsLNahSw8vUY5XXG70TxLWeTO6eSuF9ILXPJtUvnu88svxPXA+eS1ttGDtB4TkPDvmIDQT0m0qxNITZ
+8	tSRL4MmsIimPPkY2+gxMfd0KPkebe/oY5r1xZvyBphyo/+rd1TevqSZ73RjNQdpKtsDpzvfYCcarT+R7xBDtiishyA+cVfmlG8f4OSVyZSuIppylT2M7at8O57R69V6jwtGkqdxDoHUaRtS8UJ6eSMaDIP/XENfvn3ujlKb
+8	8wzvimLl67tHyWInbUXWwzhnpSVdqYTZHChwgbnDuNLKPQBy75Vfewzzbst4/wIDAQABozUwMzAOBgNVHQ8BAf8EBAMCB4AwEwYDVR0lBAwwCgYIKwYBBQUHAwgwDAYDVR0TAQH/BAIwADANBgkqhkiG9w0BAQsFAAOCAQE
+8	AUBeZCXsvQA2+lXUg8PbFkX/v49eRv1vgQJNVKAjhQn+FjKMQUvJyHbDO5P12eU4KjEmMKr9GFOXtPeQNcxELMKAER6UPdB30VvexzbhQg5tlRgvIVCgpXBX/gA9LWblsgskYkb7j7yELNI9BqqX8zdg+KQiZNAbcrz3YJY
+8	m7k+lW0yFQ3013DzVOasMFR9YeKiQy5gM421nSTjQX81gVfsfCTUpWjlr3KWSDnE09MPbbBnAAQkVr9qKbz18pbD40PBi1sTFUBTShUWioLQLDyixwPRi/cx4ix++JxhFJpEuYBUR24CnxwIXQZND2FCOdTLYK2BiIR76He
+8	fqscw1sujGCAeQwggHgAgEBMGAwTDELMAkGA1UEBhMCRlIxHjAcBgNVBAoTFU1haWxTdG9uZSBEZXZlbG9wbWVudDEdMBsGA1UEAxMUSW50ZXJuYWxUU0EgVGVzdCBUU0ECEEcOMruGsqtHtasLcHFlNx4wBwYFKw4DAhqg
+8	XzAaBgkqhkiG9w0BCQMxDQYLKoZIhvcNAQkQAQQwHAYJKoZIhvcNAQkFMQ8XDTI2MTIwNDA2NDIxOVowIwYJKoZIhvcNAQkEMRYEFOoCheAvWefGH82P9/TDDC3UsMQdMAsGCSqGSIb3DQEBBQSCAQC/wcRESEKIHqUar/M
+8	qcHw9rQTuJMEIwOHp+DpHset0lE2Afl3wowFwt2Kl2Kk+ML22ZgaYjBl+xD9n4ULeY4YEPrn0+T1Vj9uA9b6Ai94GmJ3VYxlCYBQ7iXoqPV8fOebGbcXiRUTu8Yfg1zQbjSKE99bXpiosNsNMGGpuI4bxCfMLKpmJP65JKb
+8	jeO0YoIqxzzN3VyySMX+SWk7uPf3Pw59L4dFnU3ZNUYDTxASo6mJFScX0q+XwlMcLXO0tdYWBlA15IXYC9ld9DCo7O3+BPJHLfOvLq8bJGKXLqJ6UHDjzn/KOFbhOVj86mdTMfcP97+VpcKsPrYxSp/qozcos0
+8	MailStone — Dossier de preuve ERE
+8	Généré le 2026-12-04 06:43:18 UTC  ·  85b7804b-d6e3-4c1e-928b-3be4d2604386  ·  Page 8 / 15
+9	M
+9	Preuve Merkle (JSON)
+9	{
+9	  "blockchain": {
+9	    "network": "testnet",
+9	    "provider": "Stellar",
+9	    "tx_hash": "64acb19abcaebeb2ca473c971c53b063c8b80a6b0a10fdc038cc95bf3a22067c"
+9	  },
+9	  "hash_algorithm": "SHA-256",
+9	  "leaf_count": 15,
+9	  "leaves": [
+9	    {
+9	      "entity_type": "ere",
+9	      "leaf_hash": "f5393560240e0553b91dcf59d719cb1f136431e5eb3f151f82ab5be8951832e1",
+9	      "leaf_index": 10,
+9	      "merkle_path": [
+9	        {
+9	          "level": 0,
+9	          "position": "RIGHT",
+9	          "sibling_hash": "e6f9a9f78114f337cf81d2ce2db7537640d8bfb4163357e4f4714a1ebeee265e"
+9	        },
+9	        {
+9	          "level": 1,
+9	          "position": "LEFT",
+9	          "sibling_hash": "14fe95a472cfa8252d5a0cfb61805567adff34cebba3fcfae836abb15bbbbd3f"
+9	        },
+9	        {
+9	          "level": 2,
+9	          "position": "RIGHT",
+9	          "sibling_hash": "926253fe274732a8ee50d442a66ea0f49d4263ba8e3233a2a25ce4eae520c16a"
+9	        },
+9	        {
+9	          "level": 3,
+9	          "position": "LEFT",
+9	          "sibling_hash": "1130f5be98cb5f47b0fb3caac29d916a430642c975692f9f172c1617435f3dc2"
+9	        }
+9	      ]
+9	    }
+9	  ],
+9	  "root_hash": "9c932df81375b3f5ea9b858ec62f92ff049c0648a16fa08e941523764e4082ab"
+9	}
+9	MailStone — Dossier de preuve ERE
+9	Généré le 2026-12-04 06:43:18 UTC  ·  85b7804b-d6e3-4c1e-928b-3be4d2604386  ·  Page 9 / 15
+10	Preuve d'étape — Émission
+10	Dans MailStone Verifier : onglet « Vérification ERE », événement « Émission vers le service d'envoi ».
+10	R
+10	Racine Merkle9c932df81375b3f5ea9b858ec62f92ff049c0648a16fa08e941523764e4082ab
+10	Type d'horodatageHorodatage non qualifié
+10	Numéro de série du jeton14
+10	Horodaté le2026-12-04 06:42:19 UTC · 07:42:19 CET
+10	Hash de transaction64acb19abcaebeb2ca473c971c53b063c8b80a6b0a10fdc038cc95bf3a22067c
+10	Ledger6068578
+10	Ancré le2026-12-04 06:42:17 UTC · 07:42:17 CET
+10	Explorateurhttps://stellar.expert/explorer/testnet/tx/64acb19abcaebeb2ca473c971c53b063c8b80a6b
+10	0a10fdc038cc95bf3a22067c
+10	Éléments engagés dans l'empreinte
+10	La feuille ancrée est l'empreinte SHA-256 d'un texte canonique construit à partir de ces valeurs, écrites exactement comme elles ont été
+10	hachées. Recopiez chaque valeur 
+10	123
+10	… dans le champ de même numéro de MailStone Verifier (onglet « Vérification ERE »,
+10	événement indiqué en tête de page) : l'outil recalcule leaf_hash, puis, avec 
+10	M
+10	, vérifie que cette feuille mène à la racine 
+10	R
+10	.
+10	1
+10	ere_id85b7804b-d6e3-4c1e-928b-3be4d2604386
+10	2
+10	provider_message_id<1796366459543868997.louis@banc.test@mailstone-smtp>
+10	3
+10	submitted_at2026-12-04T06:40:59.543868Z
+10	leaf_hasha98d5cd5c57ff9c7a189d55f535d38345fc1ae8984cfb8d29fa037e82ce16f7b
+10	 ← résultat attendu dans l'outil
+10	T
+10	Jeton ASN.1 horodaté (base64)
+10	MIIJQTADAgEAMIIJOAYJKoZIhvcNAQcCoIIJKTCCCSUCAQExCTAHBgUrDgMCGjBzBgsqhkiG9w0BCRABBKBkBGIwYAIBAQYEKgMEATAxMA0GCWCGSAFlAwQCAQUABCCcky34E3Wz9eqbhY7GL5L/BJwGSKFvoI6UFSN2TkC
+10	CqwIBDhgPMjAyNjEyMDQwNjQyMTlaMAMCAQECCQD+sk3bWm/L4aCCBrYwggNXMIICP6ADAgECAhBHDjK7hrKrR7WrC3BxZTceMA0GCSqGSIb3DQEBCwUAMEwxCzAJBgNVBAYTAkZSMR4wHAYDVQQKExVNYWlsU3RvbmUgRG
+10	V2ZWxvcG1lbnQxHTAbBgNVBAMTFEludGVybmFsVFNBIFRlc3QgVFNBMB4XDTI2MTIwNDA1MjgxNloXDTM2MTIwMTA1MjgxNlowTDELMAkGA1UEBhMCRlIxHjAcBgNVBAoTFU1haWxTdG9uZSBEZXZlbG9wbWVudDEdMBsGA
+10	1UEAxMUSW50ZXJuYWxUU0EgVGVzdCBUU0EwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQDeVUJ5Y6jnbZmQnONJQVEcb3XDAitkPcRDYWws1qFLDy9RjldcbvRPEtZ5M7p5K4X0gtc8m1S+e7zyy/E9cD55LW20
+10	YO0HhOQ8O+YgNBPSbSrE0hNm1JEvgyawiKY8+Rjb6DEx93Qo+R5t7+hjmvXFm/IGmHKj/6t3VN6+pJnvdGM1B2kq2wOnO99gJxqtP5HvEEO2KKyHID5xV+aUbx/g5JXJlK4imnKVPYztq3w7ntHr1XqPC0aSp3EOgdRpG1L
+10	xQnp5IxoMg/9cQ1++fe6OUpvzDO+KYuXru0fJYidtRdbDOGelJV2phNkcKHCBucO40so9AHLvlV97DPNuy3j/AgMBAAGjNTAzMA4GA1UdDwEB/wQEAwIHgDATBgNVHSUEDDAKBggrBgEFBQcDCDAMBgNVHRMBAf8EAjAAMA
+10	0GCSqGSIb3DQEBCwUAA4IBAQBQF5kJey9ADb6VdSDw9sWRf+/j15G/W+BAk1UoCOFCf4WMoxBS8nIdsM7k/XZ5TgqMSYwqv0YU5e095A1zEQswoARHpQ90HfRW97HNuFCDm2VGC8hUKClcFf+AD0tZuWyCyRiRvuPvIQs0j
+10	0GqpfzN2D4pCJk0BtyvPdglibuT6VbTIVDfTXcPNU5qwwVH1h4qJDLmAzjbWdJONBfzWBV+x8JNSlaOWvcpZIOcTT0w9tsGcABCRWv2opvPXylsPjQ8GLWxMVQFNKFRaKgtAsPKLHA9GL9zHiLH74nGEUmkS5gFRHbgKfHA
+10	hdBk0PYUI51MtgrYGIhHvod5+qxzDWy6MIIDVzCCAj+gAwIBAgIQRw4yu4ayq0e1qwtwcWU3HjANBgkqhkiG9w0BAQsFADBMMQswCQYDVQQGEwJGUjEeMBwGA1UEChMVTWFpbFN0b25lIERldmVsb3BtZW50MR0wGwYDVQQ
+10	DExRJbnRlcm5hbFRTQSBUZXN0IFRTQTAeFw0yNjEyMDQwNTI4MTZaFw0zNjEyMDEwNTI4MTZaMEwxCzAJBgNVBAYTAkZSMR4wHAYDVQQKExVNYWlsU3RvbmUgRGV2ZWxvcG1lbnQxHTAbBgNVBAMTFEludGVybmFsVFNBIF
+10	Rlc3QgVFNBMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3lVCeWOo522ZkJzjSUFRHG91wwIrZD3EQ2FsLNahSw8vUY5XXG70TxLWeTO6eSuF9ILXPJtUvnu88svxPXA+eS1ttGDtB4TkPDvmIDQT0m0qxNITZ
+10	tSRL4MmsIimPPkY2+gxMfd0KPkebe/oY5r1xZvyBphyo/+rd1TevqSZ73RjNQdpKtsDpzvfYCcarT+R7xBDtiishyA+cVfmlG8f4OSVyZSuIppylT2M7at8O57R69V6jwtGkqdxDoHUaRtS8UJ6eSMaDIP/XENfvn3ujlKb
+10	8wzvimLl67tHyWInbUXWwzhnpSVdqYTZHChwgbnDuNLKPQBy75Vfewzzbst4/wIDAQABozUwMzAOBgNVHQ8BAf8EBAMCB4AwEwYDVR0lBAwwCgYIKwYBBQUHAwgwDAYDVR0TAQH/BAIwADANBgkqhkiG9w0BAQsFAAOCAQE
+10	AUBeZCXsvQA2+lXUg8PbFkX/v49eRv1vgQJNVKAjhQn+FjKMQUvJyHbDO5P12eU4KjEmMKr9GFOXtPeQNcxELMKAER6UPdB30VvexzbhQg5tlRgvIVCgpXBX/gA9LWblsgskYkb7j7yELNI9BqqX8zdg+KQiZNAbcrz3YJY
+10	m7k+lW0yFQ3013DzVOasMFR9YeKiQy5gM421nSTjQX81gVfsfCTUpWjlr3KWSDnE09MPbbBnAAQkVr9qKbz18pbD40PBi1sTFUBTShUWioLQLDyixwPRi/cx4ix++JxhFJpEuYBUR24CnxwIXQZND2FCOdTLYK2BiIR76He
+10	fqscw1sujGCAeQwggHgAgEBMGAwTDELMAkGA1UEBhMCRlIxHjAcBgNVBAoTFU1haWxTdG9uZSBEZXZlbG9wbWVudDEdMBsGA1UEAxMUSW50ZXJuYWxUU0EgVGVzdCBUU0ECEEcOMruGsqtHtasLcHFlNx4wBwYFKw4DAhqg
+10	XzAaBgkqhkiG9w0BCQMxDQYLKoZIhvcNAQkQAQQwHAYJKoZIhvcNAQkFMQ8XDTI2MTIwNDA2NDIxOVowIwYJKoZIhvcNAQkEMRYEFOoCheAvWefGH82P9/TDDC3UsMQdMAsGCSqGSIb3DQEBBQSCAQC/wcRESEKIHqUar/M
+10	qcHw9rQTuJMEIwOHp+DpHset0lE2Afl3wowFwt2Kl2Kk+ML22ZgaYjBl+xD9n4ULeY4YEPrn0+T1Vj9uA9b6Ai94GmJ3VYxlCYBQ7iXoqPV8fOebGbcXiRUTu8Yfg1zQbjSKE99bXpiosNsNMGGpuI4bxCfMLKpmJP65JKb
+10	jeO0YoIqxzzN3VyySMX+SWk7uPf3Pw59L4dFnU3ZNUYDTxASo6mJFScX0q+XwlMcLXO0tdYWBlA15IXYC9ld9DCo7O3+BPJHLfOvLq8bJGKXLqJ6UHDjzn/KOFbhOVj86mdTMfcP97+VpcKsPrYxSp/qozcos0
+10	MailStone — Dossier de preuve ERE
+10	Généré le 2026-12-04 06:43:18 UTC  ·  85b7804b-d6e3-4c1e-928b-3be4d2604386  ·  Page 10 / 15
+11	M
+11	Preuve Merkle (JSON)
+11	{
+11	  "blockchain": {
+11	    "network": "testnet",
+11	    "provider": "Stellar",
+11	    "tx_hash": "64acb19abcaebeb2ca473c971c53b063c8b80a6b0a10fdc038cc95bf3a22067c"
+11	  },
+11	  "hash_algorithm": "SHA-256",
+11	  "leaf_count": 15,
+11	  "leaves": [
+11	    {
+11	      "entity_type": "ere",
+11	      "leaf_hash": "a98d5cd5c57ff9c7a189d55f535d38345fc1ae8984cfb8d29fa037e82ce16f7b",
+11	      "leaf_index": 12,
+11	      "merkle_path": [
+11	        {
+11	          "level": 0,
+11	          "position": "RIGHT",
+11	          "sibling_hash": "354b303ec6e5606ec4fbab75ab42aa1f6ffc12d569a3ebfbc95d1db41c0b79ec"
+11	        },
+11	        {
+11	          "level": 1,
+11	          "position": "RIGHT",
+11	          "sibling_hash": "c482fe553b154d72fe356c5b4789d000aff25fb4e7d8e326e033c243a1748b79"
+11	        },
+11	        {
+11	          "level": 2,
+11	          "position": "LEFT",
+11	          "sibling_hash": "a3eff667a3242e2a3f81f194a1d7bad84757ed6eb56699cf43589187afcce10f"
+11	        },
+11	        {
+11	          "level": 3,
+11	          "position": "LEFT",
+11	          "sibling_hash": "1130f5be98cb5f47b0fb3caac29d916a430642c975692f9f172c1617435f3dc2"
+11	        }
+11	      ]
+11	    }
+11	  ],
+11	  "root_hash": "9c932df81375b3f5ea9b858ec62f92ff049c0648a16fa08e941523764e4082ab"
+11	}
+11	MailStone — Dossier de preuve ERE
+11	Généré le 2026-12-04 06:43:18 UTC  ·  85b7804b-d6e3-4c1e-928b-3be4d2604386  ·  Page 11 / 15
+12	Preuve d'étape — Décision
+12	Dans MailStone Verifier : onglet « Vérification ERE », événement « Décision » (et la carte « Signature de la décision » pour la signature).
+12	R
+12	Racine Merkle9c932df81375b3f5ea9b858ec62f92ff049c0648a16fa08e941523764e4082ab
+12	Type d'horodatageHorodatage non qualifié
+12	Numéro de série du jeton14
+12	Horodaté le2026-12-04 06:42:19 UTC · 07:42:19 CET
+12	Hash de transaction64acb19abcaebeb2ca473c971c53b063c8b80a6b0a10fdc038cc95bf3a22067c
+12	Ledger6068578
+12	Ancré le2026-12-04 06:42:17 UTC · 07:42:17 CET
+12	Explorateurhttps://stellar.expert/explorer/testnet/tx/64acb19abcaebeb2ca473c971c53b063c8b80a6b
+12	0a10fdc038cc95bf3a22067c
+12	Éléments engagés dans l'empreinte
+12	La feuille ancrée est l'empreinte SHA-256 d'un texte canonique construit à partir de ces valeurs, écrites exactement comme elles ont été
+12	hachées. Recopiez chaque valeur 
+12	123
+12	… dans le champ de même numéro de MailStone Verifier (onglet « Vérification ERE »,
+12	événement indiqué en tête de page) : l'outil recalcule leaf_hash, puis, avec 
+12	M
+12	, vérifie que cette feuille mène à la racine 
+12	R
+12	.
+12	1
+12	signatureCv4pM6vzykthutC3sM2vC5pbaF9wWDaJ5uLYTKuJLZgUU7S3tUtG7kKi72bSB2K2
+12	2B+SS/FCGtUF2qkICH7ODw==
+12	2
+12	received_at2026-12-04T06:41:03Z
+12	leaf_hash4ea68d266da0a60947c5c1cf7234a55c7420e07fea6b95ca9a2df5627addb338
+12	 ← résultat attendu dans l'outil
+12	T
+12	Jeton ASN.1 horodaté (base64)
+12	MIIJQTADAgEAMIIJOAYJKoZIhvcNAQcCoIIJKTCCCSUCAQExCTAHBgUrDgMCGjBzBgsqhkiG9w0BCRABBKBkBGIwYAIBAQYEKgMEATAxMA0GCWCGSAFlAwQCAQUABCCcky34E3Wz9eqbhY7GL5L/BJwGSKFvoI6UFSN2TkC
+12	CqwIBDhgPMjAyNjEyMDQwNjQyMTlaMAMCAQECCQD+sk3bWm/L4aCCBrYwggNXMIICP6ADAgECAhBHDjK7hrKrR7WrC3BxZTceMA0GCSqGSIb3DQEBCwUAMEwxCzAJBgNVBAYTAkZSMR4wHAYDVQQKExVNYWlsU3RvbmUgRG
+12	V2ZWxvcG1lbnQxHTAbBgNVBAMTFEludGVybmFsVFNBIFRlc3QgVFNBMB4XDTI2MTIwNDA1MjgxNloXDTM2MTIwMTA1MjgxNlowTDELMAkGA1UEBhMCRlIxHjAcBgNVBAoTFU1haWxTdG9uZSBEZXZlbG9wbWVudDEdMBsGA
+12	1UEAxMUSW50ZXJuYWxUU0EgVGVzdCBUU0EwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQDeVUJ5Y6jnbZmQnONJQVEcb3XDAitkPcRDYWws1qFLDy9RjldcbvRPEtZ5M7p5K4X0gtc8m1S+e7zyy/E9cD55LW20
+12	YO0HhOQ8O+YgNBPSbSrE0hNm1JEvgyawiKY8+Rjb6DEx93Qo+R5t7+hjmvXFm/IGmHKj/6t3VN6+pJnvdGM1B2kq2wOnO99gJxqtP5HvEEO2KKyHID5xV+aUbx/g5JXJlK4imnKVPYztq3w7ntHr1XqPC0aSp3EOgdRpG1L
+12	xQnp5IxoMg/9cQ1++fe6OUpvzDO+KYuXru0fJYidtRdbDOGelJV2phNkcKHCBucO40so9AHLvlV97DPNuy3j/AgMBAAGjNTAzMA4GA1UdDwEB/wQEAwIHgDATBgNVHSUEDDAKBggrBgEFBQcDCDAMBgNVHRMBAf8EAjAAMA
+12	0GCSqGSIb3DQEBCwUAA4IBAQBQF5kJey9ADb6VdSDw9sWRf+/j15G/W+BAk1UoCOFCf4WMoxBS8nIdsM7k/XZ5TgqMSYwqv0YU5e095A1zEQswoARHpQ90HfRW97HNuFCDm2VGC8hUKClcFf+AD0tZuWyCyRiRvuPvIQs0j
+12	0GqpfzN2D4pCJk0BtyvPdglibuT6VbTIVDfTXcPNU5qwwVH1h4qJDLmAzjbWdJONBfzWBV+x8JNSlaOWvcpZIOcTT0w9tsGcABCRWv2opvPXylsPjQ8GLWxMVQFNKFRaKgtAsPKLHA9GL9zHiLH74nGEUmkS5gFRHbgKfHA
+12	hdBk0PYUI51MtgrYGIhHvod5+qxzDWy6MIIDVzCCAj+gAwIBAgIQRw4yu4ayq0e1qwtwcWU3HjANBgkqhkiG9w0BAQsFADBMMQswCQYDVQQGEwJGUjEeMBwGA1UEChMVTWFpbFN0b25lIERldmVsb3BtZW50MR0wGwYDVQQ
+12	DExRJbnRlcm5hbFRTQSBUZXN0IFRTQTAeFw0yNjEyMDQwNTI4MTZaFw0zNjEyMDEwNTI4MTZaMEwxCzAJBgNVBAYTAkZSMR4wHAYDVQQKExVNYWlsU3RvbmUgRGV2ZWxvcG1lbnQxHTAbBgNVBAMTFEludGVybmFsVFNBIF
+12	Rlc3QgVFNBMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3lVCeWOo522ZkJzjSUFRHG91wwIrZD3EQ2FsLNahSw8vUY5XXG70TxLWeTO6eSuF9ILXPJtUvnu88svxPXA+eS1ttGDtB4TkPDvmIDQT0m0qxNITZ
+12	tSRL4MmsIimPPkY2+gxMfd0KPkebe/oY5r1xZvyBphyo/+rd1TevqSZ73RjNQdpKtsDpzvfYCcarT+R7xBDtiishyA+cVfmlG8f4OSVyZSuIppylT2M7at8O57R69V6jwtGkqdxDoHUaRtS8UJ6eSMaDIP/XENfvn3ujlKb
+12	8wzvimLl67tHyWInbUXWwzhnpSVdqYTZHChwgbnDuNLKPQBy75Vfewzzbst4/wIDAQABozUwMzAOBgNVHQ8BAf8EBAMCB4AwEwYDVR0lBAwwCgYIKwYBBQUHAwgwDAYDVR0TAQH/BAIwADANBgkqhkiG9w0BAQsFAAOCAQE
+12	AUBeZCXsvQA2+lXUg8PbFkX/v49eRv1vgQJNVKAjhQn+FjKMQUvJyHbDO5P12eU4KjEmMKr9GFOXtPeQNcxELMKAER6UPdB30VvexzbhQg5tlRgvIVCgpXBX/gA9LWblsgskYkb7j7yELNI9BqqX8zdg+KQiZNAbcrz3YJY
+12	m7k+lW0yFQ3013DzVOasMFR9YeKiQy5gM421nSTjQX81gVfsfCTUpWjlr3KWSDnE09MPbbBnAAQkVr9qKbz18pbD40PBi1sTFUBTShUWioLQLDyixwPRi/cx4ix++JxhFJpEuYBUR24CnxwIXQZND2FCOdTLYK2BiIR76He
+12	fqscw1sujGCAeQwggHgAgEBMGAwTDELMAkGA1UEBhMCRlIxHjAcBgNVBAoTFU1haWxTdG9uZSBEZXZlbG9wbWVudDEdMBsGA1UEAxMUSW50ZXJuYWxUU0EgVGVzdCBUU0ECEEcOMruGsqtHtasLcHFlNx4wBwYFKw4DAhqg
+12	XzAaBgkqhkiG9w0BCQMxDQYLKoZIhvcNAQkQAQQwHAYJKoZIhvcNAQkFMQ8XDTI2MTIwNDA2NDIxOVowIwYJKoZIhvcNAQkEMRYEFOoCheAvWefGH82P9/TDDC3UsMQdMAsGCSqGSIb3DQEBBQSCAQC/wcRESEKIHqUar/M
+12	qcHw9rQTuJMEIwOHp+DpHset0lE2Afl3wowFwt2Kl2Kk+ML22ZgaYjBl+xD9n4ULeY4YEPrn0+T1Vj9uA9b6Ai94GmJ3VYxlCYBQ7iXoqPV8fOebGbcXiRUTu8Yfg1zQbjSKE99bXpiosNsNMGGpuI4bxCfMLKpmJP65JKb
+12	jeO0YoIqxzzN3VyySMX+SWk7uPf3Pw59L4dFnU3ZNUYDTxASo6mJFScX0q+XwlMcLXO0tdYWBlA15IXYC9ld9DCo7O3+BPJHLfOvLq8bJGKXLqJ6UHDjzn/KOFbhOVj86mdTMfcP97+VpcKsPrYxSp/qozcos0
+12	MailStone — Dossier de preuve ERE
+12	Généré le 2026-12-04 06:43:18 UTC  ·  85b7804b-d6e3-4c1e-928b-3be4d2604386  ·  Page 12 / 15
+13	M
+13	Preuve Merkle (JSON)
+13	{
+13	  "blockchain": {
+13	    "network": "testnet",
+13	    "provider": "Stellar",
+13	    "tx_hash": "64acb19abcaebeb2ca473c971c53b063c8b80a6b0a10fdc038cc95bf3a22067c"
+13	  },
+13	  "hash_algorithm": "SHA-256",
+13	  "leaf_count": 15,
+13	  "leaves": [
+13	    {
+13	      "entity_type": "ere",
+13	      "leaf_hash": "4ea68d266da0a60947c5c1cf7234a55c7420e07fea6b95ca9a2df5627addb338",
+13	      "leaf_index": 14,
+13	      "merkle_path": [
+13	        {
+13	          "level": 0,
+13	          "position": "RIGHT",
+13	          "sibling_hash": "4ea68d266da0a60947c5c1cf7234a55c7420e07fea6b95ca9a2df5627addb338"
+13	        },
+13	        {
+13	          "level": 1,
+13	          "position": "LEFT",
+13	          "sibling_hash": "dafca923d2b30ce41f30dc36cebb9fb6789a85e047355536fa8ea87099eb181a"
+13	        },
+13	        {
+13	          "level": 2,
+13	          "position": "LEFT",
+13	          "sibling_hash": "a3eff667a3242e2a3f81f194a1d7bad84757ed6eb56699cf43589187afcce10f"
+13	        },
+13	        {
+13	          "level": 3,
+13	          "position": "LEFT",
+13	          "sibling_hash": "1130f5be98cb5f47b0fb3caac29d916a430642c975692f9f172c1617435f3dc2"
+13	        }
+13	      ]
+13	    }
+13	  ],
+13	  "root_hash": "9c932df81375b3f5ea9b858ec62f92ff049c0648a16fa08e941523764e4082ab"
+13	}
+13	Pièces jointes Aucune pièce jointe
+13	MailStone — Dossier de preuve ERE
+13	Généré le 2026-12-04 06:43:18 UTC  ·  85b7804b-d6e3-4c1e-928b-3be4d2604386  ·  Page 13 / 15
+14	Annexe technique — Journal JSON
+14	Ce bloc JSON contient l'intégralité du journal d'événements de cet ERE, tel qu'il a été persisté en base de données, plus
+14	les empreintes (SHA-256, signature Ed25519, jeton TSA) et les références d'ancrage Stellar. Il est inclus verbatim dans le
+14	PDF pour que ce document soit auto-suffisant — aucune connexion à MailStone n'est requise pour rejouer la chronologie
+14	ou ré-ancrer les hashs indépendamment.
+14	{
+14	  "ere_id": "85b7804b-d6e3-4c1e-928b-3be4d2604386",
+14	  "status": "refused",
+14	  "content_hash_hex": "f5393560240e0553b91dcf59d719cb1f136431e5eb3f151f82ab5be8951832e1",
+14	  "sender_email": "expediteur@banc.test",
+14	  "recipient_email": "louis@banc.test",
+14	  "subject": "Banc ERE 11 — refus",
+14	  "sent_at": "2026-12-04T06:40:59Z",
+14	  "ingested_at": "2026-12-04T06:40:59Z",
+14	  "deposited_at": "2026-12-04T06:40:58Z",
+14	  "notified_at": "2026-12-04T06:40:59Z",
+14	  "decided_at": "2026-12-04T06:41:03Z",
+14	  "expires_at": "2026-12-19T22:59:59Z",
+14	  "recipient_pk_ed25519_b64": "SgQCG71VsjrGlsGCpQJCbpK+d4blNCF4bVntKG7KOR4=",
+14	  "decision_signature_b64": "Cv4pM6vzykthutC3sM2vC5pbaF9wWDaJ5uLYTKuJLZgUU7S3tUtG7kKi72bSB2K22B+SS/FCGtUF2qkICH7ODw==",
+14	  "tsa": {
+14	    "qualified_eidas": false,
+14	    "received_at": "2026-12-04T06:42:19Z",
+14	    "serial_number": "14",
+14	    "token_full_via_api": "GET /v2/ere/85b7804b-d6e3-4c1e-928b-3be4d2604386/proof?format=json",
+14	    "token_sha256_hex": "2ef79d037873435be8380378163d2390f4f0f8895c4cce3ec5f3239f4316e9a8"
+14	  },
+14	  "blockchain": {
+14	    "anchored_at": "2026-12-04T06:42:17Z",
+14	    "ledger": 6068578,
+14	    "merkle_root": "9c932df81375b3f5ea9b858ec62f92ff049c0648a16fa08e941523764e4082ab",
+14	    "network": "testnet",
+14	    "provider": "Stellar",
+14	    "tx_hash": "64acb19abcaebeb2ca473c971c53b063c8b80a6b0a10fdc038cc95bf3a22067c"
+14	  },
+14	  "evidence": [
+14	    {
+14	      "stage": "deposit",
+14	      "leaf_hash": "278a38b40f4e9da2c4d32bd32589ae75978d3c3fb11aee357218f4a0196d97e5",
+14	      "inputs": {
+14	        "content_hash": "f5393560240e0553b91dcf59d719cb1f136431e5eb3f151f82ab5be8951832e1",
+14	        "ere_id": "85b7804b-d6e3-4c1e-928b-3be4d2604386",
+14	        "recipient_email": "louis@banc.test",
+14	        "sender_email": "expediteur@banc.test",
+14	        "subject": "Banc ERE 11 — refus"
+14	      }
+14	    },
+14	    {
+14	      "stage": "ingest",
+14	      "leaf_hash": "f5393560240e0553b91dcf59d719cb1f136431e5eb3f151f82ab5be8951832e1",
+14	      "inputs": {
+14	        "content_hash": "f5393560240e0553b91dcf59d719cb1f136431e5eb3f151f82ab5be8951832e1"
+14	      }
+14	    },
+14	    {
+14	      "stage": "emission",
+14	      "leaf_hash": "a98d5cd5c57ff9c7a189d55f535d38345fc1ae8984cfb8d29fa037e82ce16f7b",
+14	      "inputs": {
+14	        "ere_id": "85b7804b-d6e3-4c1e-928b-3be4d2604386",
+14	        "provider_message_id": "\u003c1796366459543868997.louis@banc.test@mailstone-smtp\u003e",
+14	        "submitted_at": "2026-12-04T06:40:59.543868Z"
+14	      }
+14	    },
+14	    {
+14	      "stage": "decision",
+14	      "leaf_hash": "4ea68d266da0a60947c5c1cf7234a55c7420e07fea6b95ca9a2df5627addb338",
+14	      "inputs": {
+14	        "received_at": "2026-12-04T06:41:03Z",
+14	        "signature": "Cv4pM6vzykthutC3sM2vC5pbaF9wWDaJ5uLYTKuJLZgUU7S3tUtG7kKi72bSB2K22B+SS/FCGtUF2qkICH7ODw=="
+14	      }
+14	    }
+14	  ],
+14	  "rem_event_log": [
+14	    {
+14	      "at": "2026-12-04T06:40:59Z",
+14	      "event": "ingested",
+14	      "sender_email": "expediteur@banc.test",
+14	      "ingestion_mode": "plugin",
+14	      "recipient_email": "louis@banc.test",
+14	      "content_hash_hex": "f5393560240e0553b91dcf59d719cb1f136431e5eb3f151f82ab5be8951832e1",
+14	      "attachments_count": 0
+14	MailStone — Dossier de preuve ERE
+14	Généré le 2026-12-04 06:43:18 UTC  ·  85b7804b-d6e3-4c1e-928b-3be4d2604386  ·  Page 14 / 15
+15	    },
+15	    {
+15	      "at": "2026-12-04T06:40:59Z",
+15	      "event": "recipient_notified",
+15	      "is_pending": false,
+15	      "recipient_email": "louis@banc.test"
+15	    },
+15	    {
+15	      "at": "2026-12-04T06:40:59Z",
+15	      "event": "recipient_notification_emitted",
+15	      "source": "smtp_sync_accept",
+15	      "mail_service": "SMTP",
+15	      "submitted_at": "2026-12-04T06:40:59.543868Z",
+15	      "evidence_hash": "a98d5cd5c57ff9c7a189d55f535d38345fc1ae8984cfb8d29fa037e82ce16f7b",
+15	      "provider_message_id": "\u003c1796366459543868997.louis@banc.test@mailstone-smtp\u003e"
+15	    },
+15	    {
+15	      "at": "2026-12-04T06:41:03Z",
+15	      "event": "decision_refused",
+15	      "decided_at": "2026-12-04T06:41:03Z",
+15	      "received_at": "2026-12-04T06:41:03Z",
+15	      "signature_b64": "Cv4pM6vzykthutC3sM2vC5pbaF9wWDaJ5uLYTKuJLZgUU7S3tUtG7kKi72bSB2K22B+SS/FCGtUF2qkICH7ODw==",
+15	      "decision_hash_hex": "4ea68d266da0a60947c5c1cf7234a55c7420e07fea6b95ca9a2df5627addb338"
+15	    }
+15	  ]
+15	}
+15	Un tiers peut décoder ce JSON, retrouver chaque transaction Stellar sur stellar.expert, et vérifier chaque jeton TSA ASN.1 avec
+15	n'importe quel outil RFC 3161 compatible.
+15	Ce document constitue une preuve numérique recevable au sens du règlement eIDAS (UE) N° 910/2014 et des
+15	normes équivalentes. Les horodatages qualifiés sont délivrés par un prestataire de services de confiance qualifié
+15	eIDAS. L'arbre de Merkle ancré sur la blockchain Stellar garantit l'immuabilité de l'empreinte SHA-256 de cet
+15	envoi.
+15	MailStone — Dossier de preuve ERE
+15	Généré le 2026-12-04 06:43:18 UTC  ·  85b7804b-d6e3-4c1e-928b-3be4d2604386  ·  Page 15 / 15
