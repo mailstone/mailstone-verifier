@@ -264,10 +264,16 @@
     $('v-new').addEventListener('click', (e) => { e.stopPropagation(); reset(); });
     $('v-save-txt').addEventListener('click', () => save('txt'));
 
-    // Files dropped anywhere on the window go to this tab.
+    // Files dropped anywhere on the window go to this tab, unless the hash
+    // tool is open: it takes the file itself.
     if (window.runtime && window.runtime.OnFileDrop) {
         window.runtime.OnFileDrop((x, y, dropped) => {
             drop.classList.remove('over');
+            const hashTab = document.querySelector('.tab-button[data-tab="hash"]');
+            if (hashTab && hashTab.classList.contains('active') && dropped && dropped.length) {
+                window.takeHashFile(dropped[0]);
+                return;
+            }
             const tab = document.querySelector('.tab-button[data-tab="verify"]');
             if (tab && !tab.classList.contains('active')) tab.click();
             addPaths(dropped);

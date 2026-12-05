@@ -57,14 +57,13 @@ const I18N = {
 
         'hash.title': 'Calculate SHA-256 Hash',
         'hash.desc': 'Select a file (content proof, attachment, ACK JSON) to calculate its SHA-256 hash.',
-        'hash.drop': 'Click to browse and select a file',
+        'hash.drop': 'Click to choose a file, or drop it here',
         'hash.selected': 'Selected file:',
         'hash.button': 'Generate SHA-256 Hash',
         'hash.busy': 'Calculating...',
         'hash.result': 'Hash Calculated',
         'hash.copied': 'Hash copied to clipboard!',
         'hash.copy': 'Copy to clipboard',
-        'hash.nodrop': 'Drag & drop is not supported. Please click to browse files.',
         'hash.selectError': 'Error selecting file: ',
 
         'ts.title': 'Decode RFC 3161 TimeStamp',
@@ -330,14 +329,13 @@ const I18N = {
 
         'hash.title': 'Calculer une empreinte SHA-256',
         'hash.desc': 'Choisissez un fichier (Preuve de contenu, pièce jointe, JSON d\'accusé) pour calculer son empreinte SHA-256.',
-        'hash.drop': 'Cliquez pour choisir un fichier',
+        'hash.drop': 'Cliquez pour choisir un fichier, ou déposez-le ici',
         'hash.selected': 'Fichier choisi :',
         'hash.button': 'Calculer l\'empreinte SHA-256',
         'hash.busy': 'Calcul…',
         'hash.result': 'Empreinte calculée',
         'hash.copied': 'Empreinte copiée !',
         'hash.copy': 'Copier',
-        'hash.nodrop': 'Le glisser-déposer n\'est pas pris en charge : cliquez pour choisir un fichier.',
         'hash.selectError': 'Erreur à la sélection du fichier : ',
 
         'ts.title': 'Décoder un horodatage RFC 3161',

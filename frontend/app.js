@@ -88,12 +88,7 @@ hashDropZone.addEventListener('click', async () => {
         // Call Go method to open file dialog
         const filePath = await window.go.main.App.SelectFile();
 
-        if (filePath) {
-            selectedFilePath = filePath;
-            // Extract filename from path
-            const filename = filePath.split(/[/\\]/).pop();
-            displayHashFile(filename);
-        }
+        takeHashFile(filePath);
     } catch (error) {
         hashError.textContent = t('hash.selectError') + (error.message || error);
         hashError.style.display = 'block';
@@ -116,14 +111,17 @@ hashDropZone.addEventListener('drop', (e) => {
     e.preventDefault();
     hashDropZone.style.borderColor = '#cbd5e0';
     hashDropZone.style.background = '#f7fafc';
-
-    // Show error message for drag & drop
-    hashError.textContent = t('hash.nodrop');
-    hashError.style.display = 'block';
-    setTimeout(() => {
-        hashError.style.display = 'none';
-    }, 3000);
 });
+
+// The file to hash, chosen in the dialog or dropped on the window while this
+// tool is open (the drop itself is received in verify.js, which owns the
+// window-wide handler).
+function takeHashFile(filePath) {
+    if (!filePath) return;
+    selectedFilePath = filePath;
+    displayHashFile(filePath.split(/[/\\]/).pop());
+}
+window.takeHashFile = takeHashFile;
 
 function displayHashFile(filename) {
     hashFilename.textContent = filename;
