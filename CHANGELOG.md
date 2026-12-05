@@ -27,6 +27,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 ### Changed
 
 - The tool is no longer strictly offline: reading the Stellar ledger is an explicit option (see above). Everything else still runs on the reader's machine.
+- The hash tool takes a dropped file: with "Hash calculation" open, a file dropped on the window is the one to hash, instead of being sent to "Verify a proof".
 - New dependencies: `github.com/digitorus/pdf` (BSD-3-Clause), to read the proof dossiers, and `github.com/go-pdf/fpdf` (MIT), to write the verification record.
 - Timestamp tokens signed with RSASSA-PSS are verified by the engine itself when the CMS library does not support them.
 
