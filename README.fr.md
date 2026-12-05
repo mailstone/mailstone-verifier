@@ -49,7 +49,7 @@ Quatre outils restent disponibles pour contrôler une seule valeur à la main (l
 
 ### Vérifier une preuve
 
-![Vérifier une preuve — une preuve de test, sa Preuve de contenu et deux pièces jointes](docs/assets/screenshot-verify.png)
+![Vérifier une preuve — une preuve de test, sa Preuve de contenu et une pièce jointe](docs/assets/screenshot-verify.png)
 
 Le Dossier de preuve est la référence ; chaque autre fichier y est recherché par son empreinte.
 
