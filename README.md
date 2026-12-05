@@ -49,7 +49,7 @@ Four tools remain for checking a single value by hand (the advanced mode):
 
 ### Verify a proof
 
-![Verify a proof — a test proof, its content proof and two attachments](docs/assets/screenshot-verify.png)
+![Verify a proof — a test proof, its content proof and an attachment](docs/assets/screenshot-verify.png)
 
 The proof dossier is the reference; every other file is looked up in it by its fingerprint.
 
