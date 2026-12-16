@@ -216,8 +216,15 @@ func Write(w io.Writer, r *verify.Report, meta Meta) error {
 		d.kv(d.l("environment"), d.l("env."+r.Environment), false)
 	}
 
-	// 1. What this record states.
-	d.section(1, d.l("s.scope"))
+	// The sections are numbered as they come: an export has one more.
+	n := 0
+	section := func(key string) {
+		n++
+		d.section(n, d.l(key))
+	}
+
+	// What this record states.
+	section("s.scope")
 	d.font("", 8.5, ink)
 	if r.Format == verify.FormatExport {
 		d.para(d.l("scope.1.export"), 4.4)
@@ -227,8 +234,8 @@ func Write(w io.Writer, r *verify.Report, meta Meta) error {
 	p.Ln(1)
 	d.para(d.l("scope.2"), 4.4)
 
-	// 2. Files.
-	d.section(2, d.l("s.files"))
+	// Files.
+	section("s.files")
 	for _, f := range r.Files {
 		d.file(f)
 	}
@@ -243,8 +250,19 @@ func Write(w io.Writer, r *verify.Report, meta Meta) error {
 		p.Ln(1.5)
 	}
 
-	// 3. Anchorings.
-	d.section(3, d.l("s.anchorings"))
+	// What the export holds.
+	if r.Export != nil {
+		section("s.content")
+		d.font("", 8.5, ink)
+		d.para(fmt.Sprintf(d.l("content.intro"), r.Export.Emails, r.Export.Attachments, r.Export.Acknowledgements), 4.4)
+		p.Ln(1.5)
+		for _, e := range r.Export.Entries {
+			d.entry(e)
+		}
+	}
+
+	// Anchorings.
+	section("s.anchorings")
 	if len(r.Anchorings) == 0 {
 		d.font("", 8.5, ink)
 		d.para(d.l("anchorings.none"), 4.4)
@@ -292,14 +310,14 @@ func Write(w io.Writer, r *verify.Report, meta Meta) error {
 		p.Ln(2)
 	}
 
-	// 4. Checks.
-	d.section(4, d.l("s.checks"))
+	// Checks.
+	section("s.checks")
 	for _, c := range r.Checks {
 		d.check(c)
 	}
 
-	// 5. Execution.
-	d.section(5, d.l("s.exec"))
+	// Execution.
+	section("s.exec")
 	d.kv(d.l("tool"), meta.Tool+" "+meta.Version+" ("+meta.OS+"/"+meta.Arch+")", false)
 	d.kv(d.l("exe"), meta.Executable, true)
 	d.kv(d.l("host"), strings.TrimSpace(meta.Host+" - "+meta.User), false)
@@ -322,8 +340,8 @@ func Write(w io.Writer, r *verify.Report, meta Meta) error {
 	d.font("", 8, muted)
 	d.para(d.l("exe.note"), 4)
 
-	// 6. Trust anchors.
-	d.section(6, d.l("s.anchors"))
+	// Trust anchors.
+	section("s.anchors")
 	d.font("", 8.5, ink)
 	d.para(d.l("anchors.note"), 4.4)
 	p.Ln(1.5)
@@ -437,6 +455,71 @@ func (d *doc) file(f verify.File) {
 		d.kv(d.l("seal"), text, false)
 	}
 	d.Ln(2)
+}
+
+// entry writes one row of an export: a certified email, or under it one of
+// its attachments or its acknowledgement.
+func (d *doc) entry(e verify.ExportEntry) {
+	// An email is not left alone at the foot of a page, away from its rows.
+	limit := 262.0
+	if e.Kind == "email" {
+		limit = 244
+	}
+	if d.GetY() > limit {
+		d.AddPage()
+	}
+	indent := 0.0
+	if e.Kind != "email" {
+		indent = 6
+	} else {
+		d.Ln(1.2)
+	}
+	col, word := d.statusColours(e.Status)
+	d.SetX(left + indent)
+	d.font("B", 7.5, col)
+	d.CellFormat(20, 4.2, d.tr(word), "", 0, "L", false, 0, "")
+	d.font("B", 8, ink)
+	title := e.Label
+	switch e.Kind {
+	case "attachment":
+		title = d.l("content.attachment") + " - " + e.Label
+	case "ack":
+		title = d.l("content.ack")
+	}
+	if title == "" {
+		title = e.ID
+	}
+	d.MultiCell(width-20-indent, 4.2, d.tr(title), "", "L", false)
+	line := func(text string, mono bool) {
+		if text == "" {
+			return
+		}
+		d.SetX(left + indent + 20)
+		if mono {
+			d.mono(7.5, ink)
+		} else {
+			d.font("", 8, ink)
+		}
+		d.MultiCell(width-20-indent, 4, d.tr(text), "", "L", false)
+	}
+	if e.Kind == "email" {
+		var who []string
+		if e.Date != "" {
+			who = append(who, e.Date)
+		}
+		if e.From != "" {
+			who = append(who, fmt.Sprintf(d.l("content.from"), e.From))
+		}
+		if e.To != "" {
+			who = append(who, fmt.Sprintf(d.l("content.to"), e.To))
+		}
+		line(strings.Join(who, " - "), false)
+		line(d.l("content.id")+" "+e.ID, false)
+	} else if e.Size != "" {
+		line(fmt.Sprintf(d.l("content.size"), e.Size), false)
+	}
+	line("SHA-256 "+e.Fingerprint, true)
+	d.Ln(0.8)
 }
 
 func (d *doc) check(c verify.Check) {

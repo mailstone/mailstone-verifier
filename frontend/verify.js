@@ -139,6 +139,45 @@
         $('v-files-count').textContent = t('v.filesCount', { n: r.verified, m: r.documents });
     }
 
+    // The rows of an export: each certified email, with its attachments
+    // and its acknowledgement under it.
+    function renderContent(r) {
+        const card = $('v-content-card');
+        const box = $('v-content');
+        box.textContent = '';
+        const s = r.export;
+        if (!s) { card.style.display = 'none'; return; }
+        card.style.display = '';
+        $('v-content-count').textContent = t('v.contentCount', { e: s.emails, a: s.attachments, k: s.acknowledgements });
+        let block = null;
+        (s.entries || []).forEach((e) => {
+            const line = el('div', 'v-entry v-entry-' + e.kind);
+            line.appendChild(el('span', 'chip chip-' + e.status, t('v.ck.' + e.status)));
+            const body = el('div', 'v-check-body');
+            let title = e.label || e.id;
+            if (e.kind === 'attachment') title = t('v.entry.attachment') + ' — ' + e.label;
+            if (e.kind === 'ack') title = t('v.entry.ack');
+            body.appendChild(el('div', 'v-check-subject', title));
+            if (e.kind === 'email') {
+                const who = [];
+                if (e.date) who.push(e.date);
+                if (e.from) who.push(t('v.entry.from', { v: e.from }));
+                if (e.to) who.push(t('v.entry.to', { v: e.to }));
+                if (who.length) body.appendChild(el('div', 'v-check-detail', who.join(' — ')));
+                body.appendChild(el('div', 'v-check-detail', t('v.entry.id', { v: e.id })));
+            } else if (e.size) {
+                body.appendChild(el('div', 'v-check-detail', t('v.entry.size', { v: e.size })));
+            }
+            body.appendChild(el('div', 'v-entry-hash', 'SHA-256 ' + e.fingerprint));
+            line.appendChild(body);
+            if (e.kind === 'email' || !block) {
+                block = el('div', 'v-entry-block');
+                box.appendChild(block);
+            }
+            block.appendChild(line);
+        });
+    }
+
     function ledgerText(a) {
         if (a.ledger === 'not-consulted' && a.evidence === 'verified') return t('v.ledger.not-consulted.proven');
         const key = 'v.ledger.' + a.ledger;
@@ -249,6 +288,7 @@
         ul.textContent = '';
         (report.explanation || []).forEach((e) => ul.appendChild(el('li', null, e)));
         renderFiles(report);
+        renderContent(report);
         renderAnchorings(report);
         renderChecks(report);
         renderSteps(report);

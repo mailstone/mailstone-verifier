@@ -94,6 +94,34 @@ func WriteDetail(w io.Writer, r *verify.Report, meta Meta) error {
 		p("")
 	}
 
+	if r.Export != nil {
+		p("%s", strings.Repeat("-", 78))
+		p("%s", l("WHAT THE EXPORT HOLDS", "CONTENU DE L'EXPORT"))
+		for _, e := range r.Export.Entries {
+			switch e.Kind {
+			case "email":
+				p("")
+				p("  [%s] %s", statusWord(e.Status, fr), e.Label)
+				p("      %s  %s %s  %s %s", e.Date, l("from", "de"), e.From, l("to", "à"), e.To)
+				p("      %s %s", l("identifier", "identifiant"), e.ID)
+			case "attachment":
+				p("    [%s] %s %s (%s %s)", statusWord(e.Status, fr), l("attachment", "pièce jointe"), e.Label, e.Size, l("bytes", "octets"))
+			default:
+				p("    [%s] %s", statusWord(e.Status, fr), l("acknowledgement", "accusé de réception"))
+			}
+			indent := "      "
+			if e.Kind != "email" {
+				indent = "        "
+			}
+			p("%sSHA-256 %s", indent, e.Fingerprint)
+			if e.Transaction != "" {
+				p("%s%s %s", indent, l("root", "racine"), e.Root)
+				p("%s%s %s", indent, l("transaction", "transaction"), e.Transaction)
+			}
+		}
+		p("")
+	}
+
 	p("%s", strings.Repeat("-", 78))
 	p("%s", l("CHECKS (summary)", "CONTRÔLES (synthèse)"))
 	for _, c := range r.Checks {

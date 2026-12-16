@@ -49,6 +49,27 @@ type ExportSummary struct {
 	NoPath           int `json:"noPath"`     // anchored rows whose Merkle path the archive does not give
 	NoEvidence       int `json:"noEvidence"` // anchored rows whose anchor evidence the archive does not hold
 	Unanchored       int `json:"unanchored"` // rows not anchored yet when the export was made
+
+	// Entries lists the rows: each certified email, then its
+	// acknowledgement and its attachments.
+	Entries []ExportEntry `json:"entries"`
+}
+
+// ExportEntry is one row of an export, as the archive states it, with the
+// outcome of its verification.
+type ExportEntry struct {
+	Kind        string `json:"kind"` // "email", "attachment" or "ack"
+	ID          string `json:"id"`
+	EmailID     string `json:"emailId,omitempty"` // certified email an attachment or an acknowledgement belongs to
+	Label       string `json:"label"`             // subject of the email, name of the attachment
+	From        string `json:"from,omitempty"`
+	To          string `json:"to,omitempty"`
+	Date        string `json:"date,omitempty"`
+	Size        string `json:"size,omitempty"` // bytes, attachments only
+	Fingerprint string `json:"fingerprint"`
+	Root        string `json:"root,omitempty"`
+	Transaction string `json:"transaction,omitempty"`
+	Status      string `json:"status"`
 }
 
 // Bounds of what is read from an archive: a file dropped by mistake must
@@ -97,6 +118,10 @@ type exportItem struct {
 	path  string // Merkle path, JSON; "" when the archive gives none
 	token string // path of the timestamp token in the archive
 	evid  string // path of the anchor evidence in the archive
+
+	email          string // certified email the row belongs to
+	from, to, date string
+	size           string
 
 	status string
 }
@@ -216,21 +241,26 @@ func runExport(archive string, rest []string, opt Options, started time.Time) (*
 		if label == "" {
 			label = row["message_id"]
 		}
+		date := row["date"]
+		if date == "" {
+			date = row["received_at"]
+		}
 		items = append(items, &exportItem{kind: "email", id: row["email_id"], label: label, hash: lower(row["pdf_hash"]),
 			root: lower(row["merkle_root_hash"]), tx: lower(row["blockchain_tx_hash"]), path: row["merkle_proof"],
-			token: row["tsa_token_file"], evid: row["blockchain_evidence_file"]})
+			token: row["tsa_token_file"], evid: row["blockchain_evidence_file"],
+			email: row["email_id"], from: row["from"], to: row["to"], date: date})
 		r.Export.Emails++
 		if row["ack_confirmation_hash"] != "" {
 			items = append(items, &exportItem{kind: "ack", id: row["email_id"], label: label, hash: lower(row["ack_confirmation_hash"]),
 				root: lower(row["ack_merkle_root_hash"]), tx: lower(row["ack_blockchain_tx_hash"]), path: row["ack_merkle_proof"],
-				token: row["ack_tsa_token_file"], evid: row["ack_blockchain_evidence_file"]})
+				token: row["ack_tsa_token_file"], evid: row["ack_blockchain_evidence_file"], email: row["email_id"]})
 			r.Export.Acknowledgements++
 		}
 	}
 	for _, row := range atts.rows {
 		items = append(items, &exportItem{kind: "attachment", id: row["attachment_id"], label: row["filename"], hash: lower(row["file_hash"]),
 			root: lower(row["merkle_root_hash"]), tx: lower(row["blockchain_tx_hash"]), path: row["merkle_proof"],
-			token: row["tsa_token_file"], evid: row["blockchain_evidence_file"]})
+			token: row["tsa_token_file"], evid: row["blockchain_evidence_file"], email: row["email_id"], size: row["size_bytes"]})
 		r.Export.Attachments++
 	}
 
@@ -248,6 +278,8 @@ func runExport(archive string, rest []string, opt Options, started time.Time) (*
 			r.Export.Incomplete++
 		}
 	}
+
+	r.Export.Entries = exportEntries(items)
 
 	var list []*Anchoring
 	for _, a := range anchorings {
@@ -269,6 +301,51 @@ func runExport(archive string, rest []string, opt Options, started time.Time) (*
 	orderSteps(r)
 	r.Started, r.Finished = started, time.Now()
 	return r.Localize(EN), nil
+}
+
+// exportEntries lists the rows for the report: each certified email is
+// followed by its acknowledgement and its attachments; an attachment whose
+// email is not in the export comes last.
+func exportEntries(items []*exportItem) []ExportEntry {
+	entry := func(it *exportItem) ExportEntry {
+		date := it.date
+		if at, err := time.Parse(time.RFC3339, date); err == nil {
+			date = at.UTC().Format("2006-01-02 15:04:05 UTC") // as the other dates of the report
+		}
+		to := strings.Join(strings.FieldsFunc(it.to, func(r rune) bool { return r == ';' }), "; ")
+		e := ExportEntry{Kind: it.kind, ID: it.id, Label: it.label, From: it.from, To: to, Date: date, Size: it.size,
+			Fingerprint: it.hash, Root: it.root, Transaction: it.tx, Status: it.status}
+		if it.kind != "email" {
+			e.EmailID = it.email
+		}
+		return e
+	}
+	children := map[string][]*exportItem{}
+	emails := map[string]bool{}
+	for _, it := range items {
+		if it.kind == "email" {
+			emails[it.id] = true
+		} else {
+			children[it.email] = append(children[it.email], it)
+		}
+	}
+	out := make([]ExportEntry, 0, len(items))
+	for _, it := range items {
+		if it.kind != "email" {
+			continue
+		}
+		out = append(out, entry(it))
+		for _, c := range children[it.id] {
+			out = append(out, entry(c))
+		}
+		delete(children, it.id) // an email listed twice does not list its rows twice
+	}
+	for _, it := range items {
+		if it.kind != "email" && !emails[it.email] {
+			out = append(out, entry(it))
+		}
+	}
+	return out
 }
 
 // exportItem verifies one row: path, token, anchoring.

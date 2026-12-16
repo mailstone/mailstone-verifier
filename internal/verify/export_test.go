@@ -131,6 +131,32 @@ func TestExportVerified(t *testing.T) {
 	if r.Files[0].Role != RoleExport || len(r.Files[0].SHA256) != 64 {
 		t.Errorf("archive listed as %+v", r.Files[0])
 	}
+
+	// The report lists the rows: each certified email, its attachments
+	// under it.
+	if len(s.Entries) != 3 {
+		t.Fatalf("%d entries listed, 3 rows in the export", len(s.Entries))
+	}
+	emails := map[string]bool{}
+	for i, e := range s.Entries {
+		if e.Status != OK || len(e.Fingerprint) != 64 || e.Label == "" || e.Transaction == "" {
+			t.Errorf("entry %d: %+v", i, e)
+		}
+		switch e.Kind {
+		case "email":
+			emails[e.ID] = true
+			if e.EmailID != "" {
+				t.Errorf("entry %d: an email belongs to no other email: %+v", i, e)
+			}
+		case "attachment":
+			if i == 0 || !emails[e.EmailID] || (s.Entries[i-1].ID != e.EmailID && s.Entries[i-1].EmailID != e.EmailID) {
+				t.Errorf("entry %d: the attachment does not follow its certified email: %+v", i, e)
+			}
+		}
+	}
+	if s.Entries[0].Kind != "email" {
+		t.Errorf("the list starts with %+v", s.Entries[0])
+	}
 }
 
 // An export made before the Merkle paths and the anchor evidence were
