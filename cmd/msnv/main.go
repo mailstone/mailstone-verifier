@@ -38,7 +38,7 @@ func main() {
 	version := flag.Bool("version", false, "print the version and exit")
 	anchors := flag.Bool("anchors", false, "print the trust anchors compiled into this version and exit")
 	flag.Usage = func() {
-		fmt.Fprintln(os.Stderr, "usage: msnv [--json] [--lang fr] [--stellar] [--pv record.pdf] [--detail steps.txt] <proof.pdf> [email.pdf attachment… receipt.pdf]")
+		fmt.Fprintln(os.Stderr, "usage: msnv [--json] [--lang fr] [--stellar] [--pv record.pdf] [--detail steps.txt] <proof.pdf | export.zip> [email.pdf attachment… receipt.pdf]")
 		flag.PrintDefaults()
 	}
 	flag.Parse()

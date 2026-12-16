@@ -317,6 +317,8 @@ func (a *App) VerifyFiles(req VerifyRequest) VerifyResponse {
 		return VerifyResponse{ErrorCode: "no-proof"}
 	case errors.Is(err, verify.ErrSeveralProofs):
 		return VerifyResponse{ErrorCode: "several-proofs"}
+	case errors.Is(err, verify.ErrSeveralExports):
+		return VerifyResponse{ErrorCode: "several-exports"}
 	case errors.Is(err, verify.ErrNewerFormat):
 		return VerifyResponse{ErrorCode: "newer-format"}
 	case err != nil:

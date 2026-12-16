@@ -224,50 +224,14 @@ func (v *legacyRun) evidence(list []*Anchoring) int {
 		if ev == nil || trust.EnvironmentOf(a.Network) == "" {
 			continue
 		}
-		subject := m("s.tx", short(a.Transaction))
-		root, _ := hex.DecodeString(a.Root)
-		rep, err := anchorevidence.Verify(ev, anchorevidence.Options{ExpectedRoot: root, Accounts: []string{ev.Account}})
-		if err == nil && trust.NormalizeNetwork(rep.Network) != a.Network {
-			err = fmt.Errorf("the evidence is for network %q, the proof names %q", rep.Network, a.Network)
-		}
-		switch {
-		case errors.Is(err, anchorevidence.ErrTrustOutdated):
-			a.Evidence = "outdated-list"
-			v.outdated = true
-			v.r.add("anchor.evidence", Info, subject, m("evidence.outdated"))
-			v.evidenceStep(a, ev, nil, err)
-			continue
-		case err != nil:
-			a.Evidence = "failed"
+		switch v.checkEvidence(a, ev) {
+		case "verified":
+			proven++
+		case "failed":
 			if from != nil {
 				from.failed = true
 			}
-			v.r.add("anchor.evidence", Fail, subject, m("evidence.failed", err.Error()))
-			v.evidenceStep(a, ev, nil, err)
-			continue
 		}
-		closed := rep.CloseTime.UTC().Format(dateLayout)
-		a.LedgerNumber, a.LedgerTime, a.Account = int64(rep.Ledger), closed, rep.Account
-		a.Validators, a.Threshold, a.TopTier = rep.Organizations, rep.Threshold, rep.Known
-		if trust.AccountOn(a.Network, rep.Account) == nil {
-			a.Evidence = "foreign-account"
-			v.foreignAccount = true
-			v.r.add("anchor.evidence", Info, subject, m("evidence.account", short(a.Root), rep.Ledger, closed, rep.Account))
-			v.evidenceStep(a, ev, rep, nil)
-			continue
-		}
-		a.Evidence = "verified"
-		proven++
-		v.r.add("anchor.evidence", OK, subject, m("evidence.ok", rep.Ledger, closed, short(a.Root), m("env."+trust.EnvironmentOf(a.Network)), len(rep.Organizations), rep.Known, rep.Threshold))
-		if rep.Others > 0 {
-			v.r.add("anchor.evidence", Info, subject, m("evidence.others", rep.Others))
-		}
-		if !a.tokenTime.IsZero() {
-			if d := rep.CloseTime.Sub(a.tokenTime); d > 24*time.Hour || d < -24*time.Hour {
-				v.r.add("ledger.dates", Info, subject, m("ledger.dates", closed, a.TokenTime))
-			}
-		}
-		v.evidenceStep(a, ev, rep, nil)
 	}
 	// What the proof says of each evidence file handed over.
 	for _, h := range v.handed {
@@ -282,6 +246,53 @@ func (v *legacyRun) evidence(list []*Anchoring) int {
 		}
 	}
 	return proven
+}
+
+// checkEvidence verifies one anchor evidence against the anchoring it is
+// given for, records the outcome in the anchoring and in the report, and
+// returns that outcome (Anchoring.Evidence).
+func (v *legacyRun) checkEvidence(a *Anchoring, ev *anchorevidence.Evidence) string {
+	subject := m("s.tx", short(a.Transaction))
+	root, _ := hex.DecodeString(a.Root)
+	rep, err := anchorevidence.Verify(ev, anchorevidence.Options{ExpectedRoot: root, Accounts: []string{ev.Account}})
+	if err == nil && trust.NormalizeNetwork(rep.Network) != a.Network {
+		err = fmt.Errorf("the evidence is for network %q, the proof names %q", rep.Network, a.Network)
+	}
+	switch {
+	case errors.Is(err, anchorevidence.ErrTrustOutdated):
+		a.Evidence = "outdated-list"
+		v.outdated = true
+		v.r.add("anchor.evidence", Info, subject, m("evidence.outdated"))
+		v.evidenceStep(a, ev, nil, err)
+		return a.Evidence
+	case err != nil:
+		a.Evidence = "failed"
+		v.r.add("anchor.evidence", Fail, subject, m("evidence.failed", err.Error()))
+		v.evidenceStep(a, ev, nil, err)
+		return a.Evidence
+	}
+	closed := rep.CloseTime.UTC().Format(dateLayout)
+	a.LedgerNumber, a.LedgerTime, a.Account = int64(rep.Ledger), closed, rep.Account
+	a.Validators, a.Threshold, a.TopTier = rep.Organizations, rep.Threshold, rep.Known
+	if trust.AccountOn(a.Network, rep.Account) == nil {
+		a.Evidence = "foreign-account"
+		v.foreignAccount = true
+		v.r.add("anchor.evidence", Info, subject, m("evidence.account", short(a.Root), rep.Ledger, closed, rep.Account))
+		v.evidenceStep(a, ev, rep, nil)
+		return a.Evidence
+	}
+	a.Evidence = "verified"
+	v.r.add("anchor.evidence", OK, subject, m("evidence.ok", rep.Ledger, closed, short(a.Root), m("env."+trust.EnvironmentOf(a.Network)), len(rep.Organizations), rep.Known, rep.Threshold))
+	if rep.Others > 0 {
+		v.r.add("anchor.evidence", Info, subject, m("evidence.others", rep.Others))
+	}
+	if !a.tokenTime.IsZero() {
+		if d := rep.CloseTime.Sub(a.tokenTime); d > 24*time.Hour || d < -24*time.Hour {
+			v.r.add("ledger.dates", Info, subject, m("ledger.dates", closed, a.TokenTime))
+		}
+	}
+	v.evidenceStep(a, ev, rep, nil)
+	return a.Evidence
 }
 
 // coverage counts the documents the proof covers and those handed over.

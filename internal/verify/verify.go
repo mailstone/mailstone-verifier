@@ -184,6 +184,9 @@ type Report struct {
 	Steps []Step   `json:"steps"`
 	Notes []string `json:"notes,omitempty"`
 
+	// Export is set when the run verified an export of proofs.
+	Export *ExportSummary `json:"export,omitempty"`
+
 	LedgerConsulted bool      `json:"ledgerConsulted"`
 	Started         time.Time `json:"started"`
 	Finished        time.Time `json:"finished"`
@@ -281,6 +284,19 @@ func Run(paths []string, opt Options) (*Report, error) {
 	paths, err := expand(paths)
 	if err != nil {
 		return nil, err
+	}
+	// An export of proofs is verified row by row, from the archive alone;
+	// the other files are looked up in it.
+	for i, p := range paths {
+		if isExport(p) {
+			rest := append(append([]string{}, paths[:i]...), paths[i+1:]...)
+			for _, o := range rest {
+				if isExport(o) {
+					return nil, ErrSeveralExports
+				}
+			}
+			return runExport(p, rest, opt, started)
+		}
 	}
 	var ins []Input
 	same := map[string]bool{}
@@ -512,9 +528,10 @@ func RunInputs(ins []Input, opt Options) (*Report, error) {
 
 // Errors of Run that the caller turns into a message for the user.
 var (
-	ErrNoProof       = errors.New("none of the files is a MailStone proof dossier")
-	ErrSeveralProofs = errors.New("several proof dossiers were given: verify one proof at a time")
-	ErrNewerFormat   = errors.New("this proof dossier is in a newer format than this version reads: update MailStone Verifier")
+	ErrNoProof        = errors.New("none of the files is a MailStone proof dossier")
+	ErrSeveralProofs  = errors.New("several proof dossiers were given: verify one proof at a time")
+	ErrSeveralExports = errors.New("several exports of proofs were given: verify one export at a time")
+	ErrNewerFormat    = errors.New("this proof dossier is in a newer format than this version reads: update MailStone Verifier")
 )
 
 type legacyRun struct {

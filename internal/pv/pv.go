@@ -219,7 +219,11 @@ func Write(w io.Writer, r *verify.Report, meta Meta) error {
 	// 1. What this record states.
 	d.section(1, d.l("s.scope"))
 	d.font("", 8.5, ink)
-	d.para(d.l("scope.1"), 4.4)
+	if r.Format == verify.FormatExport {
+		d.para(d.l("scope.1.export"), 4.4)
+	} else {
+		d.para(d.l("scope.1"), 4.4)
+	}
 	p.Ln(1)
 	d.para(d.l("scope.2"), 4.4)
 
@@ -245,7 +249,22 @@ func Write(w io.Writer, r *verify.Report, meta Meta) error {
 		d.font("", 8.5, ink)
 		d.para(d.l("anchorings.none"), 4.4)
 	}
+	// An export of a whole account holds hundreds of anchorings: one line
+	// each, the detail being in the checks and in the detailed record.
+	compact := r.Format == verify.FormatExport && len(r.Anchorings) > maxDetailedAnchorings
 	for i, a := range r.Anchorings {
+		if compact {
+			if i == 0 {
+				d.font("", 8.5, ink)
+				d.para(fmt.Sprintf(d.l("anchorings.compact"), len(r.Anchorings)), 4.4)
+				p.Ln(1)
+			}
+			if p.GetY() > 270 {
+				p.AddPage()
+			}
+			d.kv(a.Transaction[:min(16, len(a.Transaction))]+"…", d.evidenceShort(a), false)
+			continue
+		}
 		if p.GetY() > 215 {
 			p.AddPage()
 		}
@@ -338,6 +357,21 @@ func (d *doc) authority(a verify.Anchoring) string {
 		return d.l("tsa.internal")
 	}
 	return d.l("tsa.unknown")
+}
+
+// maxDetailedAnchorings is the number of anchorings of an export described
+// in full; above it they are listed one per line.
+const maxDetailedAnchorings = 20
+
+// evidenceShort is evidence on one line, for the long lists of an export.
+func (d *doc) evidenceShort(a verify.Anchoring) string {
+	switch a.Evidence {
+	case "verified", "foreign-account":
+		return fmt.Sprintf(d.l("evidence.short."+a.Evidence), a.LedgerNumber, a.LedgerTime)
+	case "outdated-list", "failed":
+		return d.l("evidence." + a.Evidence)
+	}
+	return d.l("evidence.absent")
 }
 
 // evidence words what the anchor evidence of an anchoring proved.

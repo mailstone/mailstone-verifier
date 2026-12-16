@@ -30,7 +30,9 @@ Quatre outils restent disponibles pour contrôler une seule valeur à la main (l
 - ✅ **Vérifier une preuve à partir de ses fichiers** - Déposez le Dossier de preuve avec la Preuve de contenu, les pièces jointes ou le Récépissé (ou un dossier qui les contient) ; chaque fichier reçoit son propre résultat, et une seule pièce jointe accompagnée de la preuve suffit
 - ✅ **Intégrité et origine, séparément** - « Conforme — émis par MailStone », « Conforme — document de test », « Intègre — origine non établie » ou « Non conforme » ; l'origine repose sur des [ancres de confiance](docs/trust-anchors.md) compilées dans l'outil, jamais sur ce que le document dit de lui-même
 - ✅ **Cachet électronique** - Un fichier modifié après avoir été cacheté est rejeté, même pour un seul octet ajouté
-- ✅ **Registre Stellar, à la demande** - La transaction d'ancrage doit porter la racine de Merkle et provenir d'un compte de MailStone ; seuls les identifiants des transactions sont envoyés
+- ✅ **Ancrage prouvé sans le réseau** - Un Dossier de preuve porte le [dossier d'ancrage](docs/FORMAT-mailstone-stellar-anchor-1.md) de chaque ancrage : la transaction Stellar, son bloc et les signatures des validateurs ; le résultat ne dépend pas de ce qu'un serveur conserve encore de l'historique
+- ✅ **Export de preuves** - Déposez l'archive ZIP téléchargée depuis MailStone pour un dossier ou un compte : chaque ligne est vérifiée à partir de l'archive seule (empreinte, chemin de Merkle, jeton d'horodatage, ancrage), et un fichier déposé avec elle est comparé à son empreinte
+- ✅ **Registre Stellar, à la demande** - Une seconde source : la transaction d'ancrage doit porter la racine de Merkle et provenir d'un compte de MailStone ; seuls les identifiants des transactions sont envoyés
 - ✅ **Procès-verbal de vérification** - Un PDF (et un JSON) qui indique le verdict, l'empreinte de chaque fichier, chaque contrôle et l'empreinte de l'exécutable utilisé
 - ✅ **Ligne de commande** - `msnv`, le même moteur pour les scripts et les audits
 - ✅ **Calcul d'empreinte SHA-256** - Calcul rapide et sûr de l'empreinte de n'importe quel fichier
