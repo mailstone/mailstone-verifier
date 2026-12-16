@@ -4,7 +4,7 @@
 
 # MailStone Verifier
 
-![MailStone Verifier](https://img.shields.io/badge/version-2.3.0-blue)
+![MailStone Verifier](https://img.shields.io/badge/version-2.4.0-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Go Version](https://img.shields.io/badge/go-1.26+-00ADD8?logo=go)
 
@@ -21,7 +21,7 @@ Quatre outils restent disponibles pour contrôler une seule valeur à la main (l
 3. **Vérification Merkle** - Vérifie qu'une empreinte fait partie d'un arbre de Merkle et reconstruit la racine
 4. **Vérification ERE** - Contrôle la signature Ed25519 de la décision du destinataire et recalcule l'empreinte de chaque événement d'un envoi
 
-**Version actuelle : 2.3.0** — voir [CHANGELOG.md](CHANGELOG.md). Nouveautés de la 2.3 : la vérification par dépôt des fichiers, pour les Dossiers de preuve émis jusqu'à présent comme pour ceux au format [`mailstone-preuve/1`](docs/FORMAT-mailstone-preuve-1.md) ; le cachet électronique ; l'origine d'une preuve établie par rapport à des [ancres de confiance](docs/trust-anchors.md) publiées ; la consultation facultative du registre Stellar ; le Procès-verbal de vérification ; et la ligne de commande `msnv`.
+**Version actuelle : 2.4.0** — voir [CHANGELOG.md](CHANGELOG.md). Nouveautés de la 2.4 : l'ancrage prouvé sans le réseau, à partir du [dossier d'ancrage](docs/FORMAT-mailstone-stellar-anchor-1.md) que porte un Dossier de preuve ; la vérification d'un export de preuves, dont les lignes sont listées dans le résultat et dans le Procès-verbal de vérification ; le registre Stellar comme seconde source, pour un Dossier comme pour un export ; et le service d'horodatage de MailStone parmi les [ancres de confiance](docs/trust-anchors.md).
 
 ---
 
