@@ -246,7 +246,7 @@ func Write(w io.Writer, r *verify.Report, meta Meta) error {
 		d.para(d.l("anchorings.none"), 4.4)
 	}
 	for i, a := range r.Anchorings {
-		if p.GetY() > 240 {
+		if p.GetY() > 215 {
 			p.AddPage()
 		}
 		p.SetX(left)
@@ -259,6 +259,10 @@ func Write(w io.Writer, r *verify.Report, meta Meta) error {
 		}
 		d.kv(d.l("tx"), a.Transaction, true)
 		d.kv(d.l("network"), "Stellar "+a.Network, false)
+		d.kv(d.l("evidence"), d.evidence(a), false)
+		if len(a.Validators) > 0 {
+			d.kv(d.l("validators"), strings.Join(a.Validators, ", "), false)
+		}
 		d.kv(d.l("ledger"), d.ledger(a), false)
 		if a.Account != "" {
 			d.kv(d.l("account"), a.Account, true)
@@ -336,7 +340,27 @@ func (d *doc) authority(a verify.Anchoring) string {
 	return d.l("tsa.unknown")
 }
 
+// evidence words what the anchor evidence of an anchoring proved.
+func (d *doc) evidence(a verify.Anchoring) string {
+	from := d.l("evidence.from.dossier")
+	if a.EvidenceFrom != "" && a.EvidenceFrom != "dossier" {
+		from = fmt.Sprintf(d.l("evidence.from.file"), a.EvidenceFrom)
+	}
+	switch a.Evidence {
+	case "verified":
+		return fmt.Sprintf(d.l("evidence.verified"), from, a.LedgerNumber, a.LedgerTime, len(a.Validators), a.TopTier, a.Threshold)
+	case "foreign-account":
+		return fmt.Sprintf(d.l("evidence.foreign-account"), from, a.LedgerNumber, a.LedgerTime)
+	case "outdated-list", "failed":
+		return d.l("evidence." + a.Evidence)
+	}
+	return d.l("evidence.absent")
+}
+
 func (d *doc) ledger(a verify.Anchoring) string {
+	if a.Ledger == "not-consulted" && a.Evidence == "verified" {
+		return d.l("ledger.not-consulted.proven")
+	}
 	switch a.Ledger {
 	case "confirmed", "foreign-account":
 		return fmt.Sprintf(d.l("ledger."+a.Ledger), a.LedgerNumber, a.LedgerTime)

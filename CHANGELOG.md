@@ -4,6 +4,21 @@ All notable changes to MailStone Verifier are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.4.0] - Unreleased
+
+### Added
+
+- **The anchoring, proven without the network.** Proof dossiers now carry the *anchor evidence* of each of their anchorings: the Stellar transaction, the ledger that holds it and the messages by which the validators of the network signed that ledger. The Verifier checks it on the reader's machine — transaction hash, content, signature, result, ledger header, inclusion in the ledger, signatures of the validators — so the result no longer depends on what a server still keeps of the history. The format is published (`docs/FORMAT-mailstone-stellar-anchor-1.md`), with three real examples used by the tests (`internal/anchorevidence`).
+- **Validator lists as trust anchors.** The signatures are counted against the organisations of the top tier of the network, per epoch, so that an old proof is verified with the list of its time. The lists are published in full in `docs/trust-anchors.md`; their fingerprint is shown in About, printed in every verification record and by `msnv --anchors`. An evidence that needs a newer list is answered "update MailStone Verifier", not "not conforming".
+- **Evidence handed over as a file.** An anchor evidence file (as found in an export of proofs) dropped with a dossier that carries none proves its anchoring the same way.
+- The verification record and the detailed record state, for each anchoring, what the evidence proved: ledger, close time, sending account, organisations whose validators signed.
+
+### Changed
+
+- The origin of an unsealed dossier is established when its anchor evidence shows every anchoring was sent by a MailStone account; consulting the ledger is no longer needed for that.
+- Reading the Stellar ledger stays an option, as a second source. When both are available they must agree on the ledger of the transaction.
+- A dossier without anchor evidence (those issued before it existed) is verified as before; the report says the anchoring is then the one the document states, unless the ledger is consulted.
+
 ## [2.3.0] - 2026-12-05
 
 ### Added

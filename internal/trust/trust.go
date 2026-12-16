@@ -29,6 +29,8 @@ import (
 	"fmt"
 	"strings"
 	"time"
+
+	"mailstone-verifier/internal/anchorevidence"
 )
 
 //go:embed anchors/seal.pem
@@ -206,10 +208,11 @@ func ClassifyTimestamp(signer *x509.Certificate, carried []*x509.Certificate, at
 
 // Kinds of anchor, for display.
 const (
-	KindSealOrganisation = "seal-organisation" // Value: the organisation identifier
-	KindSealCertificate  = "seal-certificate"  // Label: common name; Value: SHA-256 of the certificate
-	KindStellarAccount   = "stellar-account"   // Label: network; Value: account identifier
-	KindTimestampCA      = "timestamp-ca"      // Label: common name; Value: SHA-256 of the certificate
+	KindSealOrganisation  = "seal-organisation"  // Value: the organisation identifier
+	KindSealCertificate   = "seal-certificate"   // Label: common name; Value: SHA-256 of the certificate
+	KindStellarAccount    = "stellar-account"    // Label: network; Value: account identifier
+	KindTimestampCA       = "timestamp-ca"       // Label: common name; Value: SHA-256 of the certificate
+	KindStellarValidators = "stellar-validators" // Label: network; Value: fingerprint of the validator list
 )
 
 // Entry is one anchor, as shown to the reader and published with the tool.
@@ -234,6 +237,14 @@ func List() []Entry {
 	}
 	for _, a := range accounts {
 		out = append(out, Entry{Kind: KindStellarAccount, Label: a.Network, Value: a.ID, Environment: a.Environment})
+	}
+	// The validator lists an anchor evidence is verified against: one value
+	// per network, the fingerprint of the list published in
+	// docs/trust-anchors.md.
+	for _, a := range accounts {
+		if list := anchorevidence.DefaultTrust(a.Network); list != nil {
+			out = append(out, Entry{Kind: KindStellarValidators, Label: a.Network, Value: list.Fingerprint(), Environment: a.Environment})
+		}
 	}
 	for _, c := range qualifiedCerts {
 		out = append(out, Entry{Kind: KindTimestampCA, Label: c.Subject.CommonName, Value: fingerprint(c), ValidUntil: c.NotAfter.UTC().Format("2006-01-02")})

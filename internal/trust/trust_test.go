@@ -39,7 +39,7 @@ func TestAccounts(t *testing.T) {
 }
 
 func TestListNamesEveryAnchor(t *testing.T) {
-	if got := len(List()); got != 1+len(sealCerts)+len(accounts)+len(qualifiedCerts) {
+	if got := len(List()); got != 1+len(sealCerts)+2*len(accounts)+len(qualifiedCerts) {
 		t.Fatalf("List: %d entries", got)
 	}
 }

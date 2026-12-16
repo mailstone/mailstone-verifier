@@ -140,8 +140,17 @@
     }
 
     function ledgerText(a) {
+        if (a.ledger === 'not-consulted' && a.evidence === 'verified') return t('v.ledger.not-consulted.proven');
         const key = 'v.ledger.' + a.ledger;
         return t(key, { n: a.ledgerNumber, at: a.ledgerTime });
+    }
+
+    function evidenceText(a) {
+        const from = (a.evidenceFrom && a.evidenceFrom !== 'dossier')
+            ? t('v.evidence.from.file', { name: a.evidenceFrom }) : t('v.evidence.from.dossier');
+        const known = ['verified', 'foreign-account', 'outdated-list', 'failed'];
+        const key = 'v.evidence.' + (known.includes(a.evidence) ? a.evidence : 'absent');
+        return t(key, { from: from, n: a.ledgerNumber, at: a.ledgerTime, k: (a.validators || []).length, tier: a.topTier, need: a.threshold });
     }
 
     function authorityText(a) {
@@ -164,6 +173,8 @@
             }
             block.appendChild(row(t('v.tx'), a.transaction, true));
             block.appendChild(row(t('v.network'), 'Stellar ' + a.network));
+            block.appendChild(row(t('v.evidence'), evidenceText(a)));
+            if (a.validators && a.validators.length) block.appendChild(row(t('v.validators'), a.validators.join(', ')));
             block.appendChild(row(t('v.ledger'), ledgerText(a)));
             if (a.account) block.appendChild(row(t('v.account'), a.account, true));
             if (a.source) block.appendChild(row(t('v.source'), a.source));
