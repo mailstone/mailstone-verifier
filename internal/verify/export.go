@@ -291,6 +291,7 @@ func runExport(archive string, rest []string, opt Options, started time.Time) (*
 		}
 		return list[i].Transaction < list[j].Transaction
 	})
+	v.exportLedger(list)
 	for _, a := range list {
 		r.Anchorings = append(r.Anchorings, *a)
 	}
@@ -504,6 +505,35 @@ func (v *legacyRun) exportItem(it *exportItem, read func(string) ([]byte, error)
 	v.r.add(code, it.status, subject, m("export.item", parts[0], parts[1], parts[2]))
 }
 
+// maxExportLookups bounds what an export asks of the ledger: beyond it the
+// reader would wait minutes for a second source of what the anchor evidence
+// already proves.
+const maxExportLookups = 200
+
+// exportLedger reads, when asked, the anchoring transactions of an export
+// from the Stellar ledger. Only an anchoring whose network is known, that
+// is one with a readable anchor evidence, can be looked up: the export
+// names no network otherwise.
+func (v *legacyRun) exportLedger(list []*Anchoring) {
+	if v.opt.Ledger == nil || len(list) == 0 {
+		return
+	}
+	var known []*Anchoring
+	for _, a := range list {
+		if trust.EnvironmentOf(a.Network) != "" {
+			known = append(known, a)
+		}
+	}
+	switch {
+	case len(known) == 0:
+		v.r.add("ledger.transaction", Info, m("s.proof"), m("ledger.export.unknown"))
+	case len(known) > maxExportLookups:
+		v.r.add("ledger.transaction", Info, m("s.proof"), m("ledger.export.many", len(known), maxExportLookups))
+	default:
+		v.consult(known)
+	}
+}
+
 // exportFiles places the files handed over with the archive: each is looked
 // up by its fingerprint among the rows.
 func (v *legacyRun) exportFiles(paths []string, items []*exportItem) {
@@ -611,6 +641,19 @@ func (v *legacyRun) exportConclude(items int) {
 		r.explanation = append(r.explanation, m("why.test"))
 	} else if v.internalTSA {
 		r.explanation = append(r.explanation, m("why.unqualified"))
+	}
+	if r.LedgerConsulted {
+		confirmed := 0
+		for _, a := range r.Anchorings {
+			if a.Ledger == "confirmed" {
+				confirmed++
+			}
+		}
+		if confirmed == len(r.Anchorings) {
+			r.explanation = append(r.explanation, mn("why.ledger.yes", confirmed))
+		} else {
+			r.explanation = append(r.explanation, m("why.ledger.part", confirmed, len(r.Anchorings)))
+		}
 	}
 	r.explanation = append(r.explanation, m("why.export.files"))
 }

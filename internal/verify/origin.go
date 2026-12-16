@@ -132,8 +132,17 @@ func (v *legacyRun) ledger() {
 		}
 		return
 	}
+	v.consult(list)
+}
+
+// consult reads each anchoring transaction from the Stellar ledger: its
+// memo must be the root, its sender an account of MailStone, and its ledger
+// the one the anchor evidence proves when there is one.
+func (v *legacyRun) consult(list []*Anchoring) {
 	v.r.LedgerConsulted = true
-	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
+	// A dossier has a few anchorings, an export may have many: the time
+	// allowed grows with their number.
+	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second+time.Duration(len(list))*2*time.Second)
 	defer cancel()
 	for _, a := range list {
 		if trust.EnvironmentOf(a.Network) == "" {

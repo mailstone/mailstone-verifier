@@ -12,6 +12,7 @@ import (
 	"strings"
 	"testing"
 
+	"mailstone-verifier/internal/stellar"
 	"mailstone-verifier/internal/trust"
 )
 
@@ -324,5 +325,63 @@ func TestExportOneAtATime(t *testing.T) {
 	other := archive(t, map[string][]byte{"readme.txt": []byte("x")})
 	if isExport(other) {
 		t.Fatal("any ZIP taken for an export")
+	}
+}
+
+// With the ledger asked for, each anchoring of an export is also read from
+// it, and the ledger must agree with the anchor evidence.
+func TestExportLedgerConsulted(t *testing.T) {
+	path := archive(t, exportFiles(t))
+	offline, err := Run([]string{path}, Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if offline.LedgerConsulted {
+		t.Fatal("the ledger is consulted without being asked for")
+	}
+	agree := ledger{}
+	for _, a := range offline.Anchorings {
+		agree[a.Transaction] = &stellar.Transaction{Hash: a.Transaction, Ledger: a.LedgerNumber, Successful: true,
+			Account: a.Account, MemoHash: a.Root, Source: "test"}
+	}
+	r, err := Run([]string{path}, Options{Ledger: agree})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !r.LedgerConsulted || r.Verdict != VerdictConforming || r.Export.Verified != 3 {
+		t.Fatalf("consulted=%v verdict=%s summary=%+v", r.LedgerConsulted, r.Verdict, r.Export)
+	}
+	for _, a := range r.Anchorings {
+		if a.Ledger != "confirmed" || a.Evidence != "verified" || a.Source != "test" {
+			t.Errorf("anchoring %+v", a)
+		}
+	}
+	if s, n := check(r, "ledger.transaction"); s != OK || n != 2 {
+		t.Errorf("ledger.transaction = %s ×%d", s, n)
+	}
+
+	// A server that places a transaction in another ledger contradicts the
+	// evidence: the export does not hold.
+	other := ledger{}
+	for k, tx := range agree {
+		c := *tx.(*stellar.Transaction)
+		c.Ledger++
+		other[k] = &c
+	}
+	r, err = Run([]string{path}, Options{Ledger: other})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r.Verdict != VerdictNonConforming {
+		t.Errorf("verdict=%s with a ledger that contradicts the evidence", r.Verdict)
+	}
+
+	// A transaction the source no longer keeps takes nothing away.
+	r, err = Run([]string{path}, Options{Ledger: ledger{}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r.Verdict != VerdictConforming || r.Anchorings[0].Ledger != "not-found" {
+		t.Errorf("verdict=%s ledger=%s when the source keeps nothing", r.Verdict, r.Anchorings[0].Ledger)
 	}
 }
