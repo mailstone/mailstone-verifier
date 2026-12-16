@@ -430,6 +430,8 @@ func (v *legacyRun) exportItem(it *exportItem, read func(string) ([]byte, error)
 			switch ref.class {
 			case trust.TimestampQualified:
 				who = m("tsa.qualified", ref.authority)
+			case trust.TimestampRecognised:
+				who, v.recognisedTSA = m("tsa.recognised", ref.tok.Signer.Subject.CommonName, ref.authority), true
 			case trust.TimestampInternal:
 				who, v.internalTSA = m("tsa.internal"), true
 			default:
@@ -641,6 +643,9 @@ func (v *legacyRun) exportConclude(items int) {
 		r.explanation = append(r.explanation, m("why.test"))
 	} else if v.internalTSA {
 		r.explanation = append(r.explanation, m("why.unqualified"))
+	}
+	if v.recognisedTSA && r.Environment != trust.Test {
+		r.explanation = append(r.explanation, m("why.recognised"))
 	}
 	if r.LedgerConsulted {
 		confirmed := 0

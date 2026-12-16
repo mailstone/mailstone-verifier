@@ -546,12 +546,13 @@ type legacyRun struct {
 	proofDoc   *pdftext.Document
 	opt        Options
 
-	leaves      map[string]*leafRef  // leaf hash → where it is anchored
-	rootOK      map[string]bool      // root → every path to it recomputed
-	tokenOn     map[string]string    // hash covered by a valid token → token date
-	tokens_     map[string]*tokenRef // hash covered by a valid token → that token
-	unknownTSA  bool
-	internalTSA bool
+	leaves        map[string]*leafRef  // leaf hash → where it is anchored
+	rootOK        map[string]bool      // root → every path to it recomputed
+	tokenOn       map[string]string    // hash covered by a valid token → token date
+	tokens_       map[string]*tokenRef // hash covered by a valid token → that token
+	unknownTSA    bool
+	internalTSA   bool
+	recognisedTSA bool // a token comes from a unit recognised by the issuer of its certificate
 
 	// Anchor evidence: the one the proof dossier carries, and the files
 	// handed over (index in r.Files → their content).
@@ -731,6 +732,8 @@ func (v *legacyRun) tokens() {
 		switch ref.class {
 		case trust.TimestampQualified:
 			who = m("tsa.qualified", ref.authority)
+		case trust.TimestampRecognised:
+			who, v.recognisedTSA = m("tsa.recognised", tok.Signer.Subject.CommonName, ref.authority), true
 		case trust.TimestampInternal:
 			who, v.internalTSA = m("tsa.internal"), true
 		default:

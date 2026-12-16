@@ -504,6 +504,9 @@ func (v *legacyRun) conclude(proofSeal *seal.Result) {
 	} else if v.internalTSA {
 		r.explanation = append(r.explanation, m("why.unqualified"))
 	}
+	if v.recognisedTSA && r.Environment != trust.Test {
+		r.explanation = append(r.explanation, m("why.recognised"))
+	}
 	switch {
 	case !r.LedgerConsulted:
 		r.explanation = append(r.explanation, m("why.ledger.no"))

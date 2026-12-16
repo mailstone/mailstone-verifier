@@ -39,6 +39,9 @@ var sealPEM []byte
 //go:embed anchors/timestamp-qualified.pem
 var qualifiedPEM []byte
 
+//go:embed anchors/timestamp-recognised.pem
+var recognisedPEM []byte
+
 // SealOrganisation is the organisation identifier (ETSI EN 319 412-1,
 // attribute 2.5.4.97) of MailStone in its seal certificate. The authority
 // issues certificates to many organisations: chaining to it is not enough,
@@ -129,6 +132,9 @@ func parsePEM(data []byte) []*x509.Certificate {
 var (
 	sealCerts      = parsePEM(sealPEM)
 	qualifiedCerts = parsePEM(qualifiedPEM)
+	// Authorities whose timestamping units are recognised without being
+	// reported as a qualified service.
+	recognisedCerts = parsePEM(recognisedPEM)
 )
 
 func selfSigned(c *x509.Certificate) bool {
@@ -165,9 +171,10 @@ func OrganisationIdentifier(c *x509.Certificate) string {
 
 // Classes of timestamping authority.
 const (
-	TimestampQualified = "qualified" // chains to a qualified authority MailStone uses
-	TimestampInternal  = "internal"  // MailStone's internal, self-signed authority: not qualified, and not authenticated
-	TimestampUnknown   = "unknown"
+	TimestampQualified  = "qualified"  // chains to a qualified authority MailStone uses
+	TimestampRecognised = "recognised" // its certificate is issued by an authority this version knows; not reported as qualified
+	TimestampInternal   = "internal"   // MailStone's internal, self-signed authority: not qualified, and not authenticated
+	TimestampUnknown    = "unknown"
 )
 
 // internalTSA is the subject of the internal authority used on the test
@@ -185,20 +192,29 @@ func ClassifyTimestamp(signer *x509.Certificate, carried []*x509.Certificate, at
 	if signer == nil {
 		return TimestampUnknown, ""
 	}
-	roots, inter := x509.NewCertPool(), x509.NewCertPool()
-	for _, c := range qualifiedCerts {
-		roots.AddCert(c)
-	}
+	inter := x509.NewCertPool()
 	for _, c := range carried {
 		if c != signer {
 			inter.AddCert(c)
 		}
 	}
-	chains, err := signer.Verify(x509.VerifyOptions{Roots: roots, Intermediates: inter, CurrentTime: at,
-		KeyUsages: []x509.ExtKeyUsage{x509.ExtKeyUsageTimeStamping}})
-	if err == nil {
-		last := chains[0][len(chains[0])-1]
-		return TimestampQualified, last.Subject.CommonName
+	reaches := func(anchors []*x509.Certificate) string {
+		roots := x509.NewCertPool()
+		for _, c := range anchors {
+			roots.AddCert(c)
+		}
+		chains, err := signer.Verify(x509.VerifyOptions{Roots: roots, Intermediates: inter, CurrentTime: at,
+			KeyUsages: []x509.ExtKeyUsage{x509.ExtKeyUsageTimeStamping}})
+		if err != nil {
+			return ""
+		}
+		return chains[0][len(chains[0])-1].Subject.CommonName
+	}
+	if name := reaches(qualifiedCerts); name != "" {
+		return TimestampQualified, name
+	}
+	if name := reaches(recognisedCerts); name != "" {
+		return TimestampRecognised, name
 	}
 	if signer.Subject.String() == internalTSA && string(signer.RawSubject) == string(signer.RawIssuer) {
 		return TimestampInternal, signer.Subject.CommonName
@@ -212,6 +228,7 @@ const (
 	KindSealCertificate   = "seal-certificate"   // Label: common name; Value: SHA-256 of the certificate
 	KindStellarAccount    = "stellar-account"    // Label: network; Value: account identifier
 	KindTimestampCA       = "timestamp-ca"       // Label: common name; Value: SHA-256 of the certificate
+	KindTimestampIssuer   = "timestamp-issuer"   // Label: common name; Value: SHA-256 of the certificate
 	KindStellarValidators = "stellar-validators" // Label: network; Value: fingerprint of the validator list
 )
 
@@ -248,6 +265,9 @@ func List() []Entry {
 	}
 	for _, c := range qualifiedCerts {
 		out = append(out, Entry{Kind: KindTimestampCA, Label: c.Subject.CommonName, Value: fingerprint(c), ValidUntil: c.NotAfter.UTC().Format("2006-01-02")})
+	}
+	for _, c := range recognisedCerts {
+		out = append(out, Entry{Kind: KindTimestampIssuer, Label: c.Subject.CommonName, Value: fingerprint(c), ValidUntil: c.NotAfter.UTC().Format("2006-01-02")})
 	}
 	return out
 }

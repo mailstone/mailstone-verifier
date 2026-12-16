@@ -195,6 +195,7 @@
 
     function authorityText(a) {
         if (a.tokenClass === 'qualified') return t('v.tsa.qualified', { name: a.tokenAuthority });
+        if (a.tokenClass === 'recognised') return t('v.tsa.recognised', { unit: a.tokenSigner, name: a.tokenAuthority });
         return t('v.tsa.' + (a.tokenClass === 'internal' ? 'internal' : 'unknown'));
     }
 

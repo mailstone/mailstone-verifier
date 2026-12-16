@@ -371,6 +371,8 @@ func (d *doc) authority(a verify.Anchoring) string {
 	switch a.TokenClass {
 	case trust.TimestampQualified:
 		return fmt.Sprintf(d.l("tsa.qualified"), a.TokenAuthority)
+	case trust.TimestampRecognised:
+		return fmt.Sprintf(d.l("tsa.recognised"), a.TokenSigner, a.TokenAuthority)
 	case trust.TimestampInternal:
 		return d.l("tsa.internal")
 	}

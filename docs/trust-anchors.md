@@ -93,8 +93,17 @@ A timestamp token is reported as **qualified** when the certificate that signed 
 |---|---|
 | UANATACA CA1 2021 (valid until 2034-06-03) | `9b083dc45b1bec211f93098f915d3d5ee2d7dfa93720fed4e286b83c1ef4469a` |
 | UANATACA CA2 2021 (valid until 2034-06-03) | `15ceab339144d48d352eef1c227f4d2ef4fc1756dead602c22be32d52100e69a` |
+| MailStone-TimeStamp Unit1.1 (valid until 2029-05-09) | `760b1669d826ca7d79f77bfa0c9891acc0f696420f814318ce56c5358155f8b8` |
+
+The last one is the unit of MailStone's own qualified timestamping service ("MailStone TimeStamp", French trusted list). The trusted list gives the certificate of the unit itself, so that certificate is pinned, not the authority that issued it.
 
 MailStone also runs an internal timestamping authority, used on the test environments and, in production, as a fallback when the qualified service cannot be reached. Its certificate is self-signed: it can be recognised by name only, which proves nothing. A token it signed is reported as **not qualified**, and it never counts towards the origin.
+
+A token is reported as **recognised** when the certificate that signed it chains, at the date of the token, to the authority below. It issues the certificates of the units of MailStone's timestamping service: the qualified unit listed above, and others that are not on the trusted list, such as the unit of the test environments. A token of one of those others is not reported as a qualified timestamp; it does not count against the origin. Provenance: header of `internal/trust/anchors/timestamp-recognised.pem`.
+
+| Authority | SHA-256 of the certificate |
+|---|---|
+| Certinomis - Timestamp CA (valid until 2033-10-18) | `e51e998355f742822f6bc4f7aa6342041f031e10f730db6f9a67722b03f36819` |
 
 A token signed by any other authority is reported as unknown to this version, and the origin is then "not established".
 

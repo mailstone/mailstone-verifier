@@ -163,6 +163,10 @@ func (v *legacyRun) tokenStep(der []byte, tok *timestamp.Token, ref *tokenRef, i
 		redo = append(redo,
 			"# authorities: internal/trust/anchors/timestamp-qualified.pem of the Verifier's source code",
 			fmt.Sprintf("openssl ts -verify -digest %s -in %s.tsr -CAfile timestamp-qualified.pem -partial_chain", tok.Imprint, file))
+	case trust.TimestampRecognised:
+		redo = append(redo,
+			"# authority: internal/trust/anchors/timestamp-recognised.pem of the Verifier's source code",
+			fmt.Sprintf("openssl ts -verify -digest %s -in %s.tsr -CAfile timestamp-recognised.pem -partial_chain", tok.Imprint, file))
 	default:
 		redo = append(redo,
 			"# self-signed authority: the token is checked against the certificate it carries, which proves no identity.",

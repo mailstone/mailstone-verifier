@@ -75,6 +75,7 @@ var labels = map[string][2]string{
 	"token.v":         {"%s, signed by \"%s\", serial %s", "%s, signé par « %s », numéro %s"},
 	"authority":       {"Timestamping authority", "Autorité d'horodatage"},
 	"tsa.qualified":   {"qualified authority known to this version (%s)", "autorité qualifiée connue de cette version (%s)"},
+	"tsa.recognised":  {"\"%s\", whose certificate is issued by %s: not reported as a qualified timestamp by this version", "« %s », dont le certificat est émis par %s : horodatage non présenté comme qualifié par cette version"},
 	"tsa.internal":    {"internal authority of MailStone, self-signed: not a qualified timestamp", "autorité interne de MailStone, autosignée : horodatage non qualifié"},
 	"tsa.unknown":     {"unknown to this version", "inconnue de cette version"},
 	"tx":              {"Stellar transaction", "Transaction Stellar"},
@@ -122,5 +123,6 @@ var labels = map[string][2]string{
 	"anchor.stellar-account":    {"Stellar - anchoring account on the %s network", "Stellar - compte d'ancrage sur le réseau %s"},
 	"anchor.stellar-validators": {"Stellar - validators of the %s network, fingerprint of the list", "Stellar - validateurs du réseau %s, empreinte de la liste"},
 	"anchor.timestamp-ca":       {"Timestamping - qualified authority \"%s\", SHA-256 of its certificate", "Horodatage - autorité qualifiée « %s », SHA-256 de son certificat"},
+	"anchor.timestamp-issuer":   {"Timestamping - authority \"%s\" whose units are recognised, SHA-256 of its certificate", "Horodatage - autorité « %s » dont les unités sont reconnues, SHA-256 de son certificat"},
 	"until":                     {"valid until %s", "valide jusqu'au %s"},
 }

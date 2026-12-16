@@ -112,6 +112,7 @@ var catalog = map[string][2]string{
 	"token.leaf":      {"leaf", "feuille"},
 	"token.none":      {"no timestamp token in the document covers this root", "aucun jeton d'horodatage du document ne porte sur cette racine"},
 	"tsa.qualified":   {"qualified timestamping authority (%s)", "autorité d'horodatage qualifiée (%s)"},
+	"tsa.recognised":  {"authority \"%s\", whose certificate is issued by %s: not reported as a qualified timestamp by this version", "autorité « %s », dont le certificat est émis par %s : horodatage non présenté comme qualifié par cette version"},
 	"tsa.internal":    {"internal authority of MailStone, self-signed: not a qualified timestamp", "autorité interne de MailStone, autosignée : horodatage non qualifié"},
 	"tsa.unknown":     {"authority unknown to this version of the Verifier", "autorité inconnue de cette version du Verifier"},
 
@@ -260,6 +261,7 @@ var catalog = map[string][2]string{
 	"why.nothing":     {"Nothing is anchored yet in this document. Download it again once the delivery has been timestamped and anchored, then verify again.", "Rien n'est encore ancré dans ce document. Téléchargez-le de nouveau lorsque l'envoi aura été horodaté et ancré, puis vérifiez de nouveau."},
 	"why.test":        {"It was produced on a test environment of MailStone (Stellar test network).", "Il a été produit par un environnement de test de MailStone (réseau de test Stellar)."},
 	"why.unqualified": {"At least one timestamp comes from MailStone's internal authority: it is not a qualified timestamp.", "Au moins un horodatage provient de l'autorité interne de MailStone : ce n'est pas un horodatage qualifié."},
+	"why.recognised":  {"At least one timestamp comes from an authority recognised by the issuer of its certificate: this version does not report it as a qualified timestamp.", "Au moins un horodatage provient d'une autorité reconnue par l'émetteur de son certificat : cette version ne le présente pas comme un horodatage qualifié."},
 	"why.origin.no":   {"The files match the proof, but this version of the Verifier cannot establish that MailStone issued it: %s.", "Les fichiers correspondent à la preuve, mais cette version du Verifier ne peut pas établir que MailStone l'a émise : %s."},
 	"why.origin.yes":  {"Origin: %s.", "Origine : %s."},
 	"why.fail":        {"%d failures. The first: %s — %s", "%d échecs. Le premier : %s — %s"},
