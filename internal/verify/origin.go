@@ -156,7 +156,11 @@ func (v *legacyRun) consult(list []*Anchoring) {
 			a.Ledger = "not-found"
 			v.r.step("ledger.transaction", Info, m("st.ledger", a.Transaction), m("st.ledger.how"),
 				[]Value{val("network", a.Network), val("root.expected", a.Root), val("outcome", "not-found")})
-			v.r.add("ledger.transaction", Info, subject, m("ledger.notfound"))
+			if a.Evidence == "verified" {
+				v.r.add("ledger.transaction", Info, subject, m("ledger.notfound.proven"))
+			} else {
+				v.r.add("ledger.transaction", Info, subject, m("ledger.notfound"))
+			}
 			continue
 		case err != nil:
 			a.Ledger = "error"
@@ -195,6 +199,21 @@ func (v *legacyRun) consult(list []*Anchoring) {
 				}
 			}
 		}
+	}
+}
+
+// ledgerGone says, when it is so, that anchorings the ledger did not
+// confirm are only out of the history the source keeps: their anchor
+// evidence proves them, and nothing is wrong.
+func (r *Report) ledgerGone() {
+	gone := 0
+	for _, a := range r.Anchorings {
+		if a.Ledger == "not-found" && a.Evidence == "verified" {
+			gone++
+		}
+	}
+	if gone > 0 {
+		r.explanation = append(r.explanation, m("why.ledger.gone", gone))
 	}
 }
 
@@ -492,6 +511,7 @@ func (v *legacyRun) conclude(proofSeal *seal.Result) {
 		r.explanation = append(r.explanation, mn("why.ledger.yes", confirmed))
 	default:
 		r.explanation = append(r.explanation, m("why.ledger.part", confirmed, len(r.Anchorings)))
+		r.ledgerGone()
 	}
 	if v.block != nil {
 		r.explanation = append(r.explanation, m("why.block"))

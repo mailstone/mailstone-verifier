@@ -100,6 +100,7 @@ var labels = map[string][2]string{
 	"ledger.confirmed":               {"confirmed: ledger %d, closed on %s; memo equal to the root; sent by an account of MailStone", "confirmé : bloc %d, clos le %s ; mémo égal à la racine ; émise par un compte de MailStone"},
 	"ledger.foreign-account":         {"ledger %d, closed on %s; memo equal to the root, but the sending account is not one of MailStone", "bloc %d, clos le %s ; mémo égal à la racine, mais le compte émetteur n'est pas un compte de MailStone"},
 	"ledger.not-found":               {"transaction not found on the source consulted: not verifiable on this source", "transaction introuvable sur la source consultée : non vérifiable sur cette source"},
+	"ledger.not-found.proven":        {"no longer in the history of the source consulted: the anchoring remains proven by its anchor evidence", "plus dans l'historique de la source consultée : l'ancrage reste prouvé par son dossier d'ancrage"},
 	"ledger.mismatch":                {"the transaction does not anchor this root", "la transaction n'ancre pas cette racine"},
 	"ledger.error":                   {"the ledger could not be consulted", "le registre n'a pas pu être consulté"},
 

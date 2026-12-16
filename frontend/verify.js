@@ -180,6 +180,7 @@
 
     function ledgerText(a) {
         if (a.ledger === 'not-consulted' && a.evidence === 'verified') return t('v.ledger.not-consulted.proven');
+        if (a.ledger === 'not-found' && a.evidence === 'verified') return t('v.ledger.not-found.proven');
         const key = 'v.ledger.' + a.ledger;
         return t(key, { n: a.ledgerNumber, at: a.ledgerTime });
     }

@@ -384,4 +384,10 @@ func TestExportLedgerConsulted(t *testing.T) {
 	if r.Verdict != VerdictConforming || r.Anchorings[0].Ledger != "not-found" {
 		t.Errorf("verdict=%s ledger=%s when the source keeps nothing", r.Verdict, r.Anchorings[0].Ledger)
 	}
+	if s, n := check(r, "ledger.transaction"); s != Info || n != 2 {
+		t.Errorf("a transaction out of the history is a note, not a failure: %s ×%d", s, n)
+	}
+	if !strings.Contains(strings.Join(r.Localize(FR).Explanation, " "), "ce n'est pas une erreur") {
+		t.Errorf("the verdict does not say the missing history is no error: %v", r.Explanation)
+	}
 }

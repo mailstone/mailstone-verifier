@@ -653,6 +653,7 @@ func (v *legacyRun) exportConclude(items int) {
 			r.explanation = append(r.explanation, mn("why.ledger.yes", confirmed))
 		} else {
 			r.explanation = append(r.explanation, m("why.ledger.part", confirmed, len(r.Anchorings)))
+			r.ledgerGone()
 		}
 	}
 	r.explanation = append(r.explanation, m("why.export.files"))

@@ -413,6 +413,9 @@ func (d *doc) ledger(a verify.Anchoring) string {
 	if a.Ledger == "not-consulted" && a.Evidence == "verified" {
 		return d.l("ledger.not-consulted.proven")
 	}
+	if a.Ledger == "not-found" && a.Evidence == "verified" {
+		return d.l("ledger.not-found.proven")
+	}
 	switch a.Ledger {
 	case "confirmed", "foreign-account":
 		return fmt.Sprintf(d.l("ledger."+a.Ledger), a.LedgerNumber, a.LedgerTime)
