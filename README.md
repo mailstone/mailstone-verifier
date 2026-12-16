@@ -30,7 +30,9 @@ Four tools remain for checking a single value by hand (the advanced mode):
 - ✅ **Verify a proof from its files** - Drop the proof dossier with the content proof, the attachments or the deposit receipt (or a folder holding them); each file gets its own result, and one attachment with the proof is enough
 - ✅ **Integrity and origin, separately** - "Conforming — issued by MailStone", "Conforming — test document", "Intact — origin not established" or "Not conforming"; the origin rests on [trust anchors](docs/trust-anchors.md) compiled into the tool, never on what the document says of itself
 - ✅ **Electronic seal** - A file changed after it was sealed is rejected, down to one byte appended
-- ✅ **Stellar ledger, on request** - The anchoring transaction must carry the Merkle root and come from a MailStone account; only transaction hashes are sent
+- ✅ **Anchoring proven without the network** - A proof dossier carries the [anchor evidence](docs/FORMAT-mailstone-stellar-anchor-1.md) of each anchoring: the Stellar transaction, its ledger and the validators' signatures; the result does not depend on what a server still keeps of the history
+- ✅ **Export of proofs** - Drop the ZIP archive downloaded from MailStone for a folder or an account: each row is verified from the archive alone (fingerprint, Merkle path, timestamp token, anchoring), and a file handed over with it is compared with its fingerprint
+- ✅ **Stellar ledger, on request** - A second source: the anchoring transaction must carry the Merkle root and come from a MailStone account; only transaction hashes are sent
 - ✅ **Verification record** - A PDF (and JSON) stating the verdict, the fingerprint of every file, each check, and the fingerprint of the executable that ran
 - ✅ **Command line** - `msnv`, the same engine for scripts and audits
 - ✅ **SHA-256 Hash Calculation** - Fast and secure hashing of any file

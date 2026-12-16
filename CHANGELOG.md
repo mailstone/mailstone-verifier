@@ -4,6 +4,25 @@ All notable changes to MailStone Verifier are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.4.0] - Unreleased
+
+### Added
+
+- **The anchoring, proven without the network.** Proof dossiers now carry the *anchor evidence* of each of their anchorings: the Stellar transaction, the ledger that holds it and the messages by which the validators of the network signed that ledger. The Verifier checks it on the reader's machine — transaction hash, content, signature, result, ledger header, inclusion in the ledger, signatures of the validators — so the result no longer depends on what a server still keeps of the history. The format is published (`docs/FORMAT-mailstone-stellar-anchor-1.md`), with three real examples used by the tests (`internal/anchorevidence`).
+- **Validator lists as trust anchors.** The signatures are counted against the organisations of the top tier of the network, per epoch, so that an old proof is verified with the list of its time. The lists are published in full in `docs/trust-anchors.md`; their fingerprint is shown in About, printed in every verification record and by `msnv --anchors`. An evidence that needs a newer list is answered "update MailStone Verifier", not "not conforming".
+- **Verify an export of proofs.** The ZIP archive a customer downloads from MailStone for a folder or for the whole account is verified by dropping it (or `msnv export.zip`): each certified email, attachment and acknowledgement is checked from the archive alone — the Merkle path leads from the fingerprint to the root, a timestamp token covers the root, the anchor evidence proves the anchoring. A content proof or an attachment handed over with the archive is recognised by its fingerprint. An export made before the Merkle paths or the anchor evidence were included is verified for what it gives, and the report says what is missing. In the verification record, an export with more than twenty anchorings lists them one per line.
+- **The rows of an export, listed.** The result, the verification record and the detailed record list what the export holds: each certified email with its subject, date, sender and recipients, identifier and fingerprint, and under it its attachments and its acknowledgement, each with the outcome of its verification. The data export (JSON) carries the same list.
+- **The ledger as a second source for an export.** With the Stellar ledger asked for, each anchoring of an export is also read from it, and must lie in the ledger its anchor evidence proves. An export that refers to more than 200 transactions is not looked up: the report says so, each anchoring being proven by its evidence.
+- **MailStone's timestamping service.** The unit of MailStone's qualified timestamping service ("MailStone-TimeStamp Unit1.1", French eIDAS trusted list) is a trust anchor: its tokens are reported as qualified. Tokens of the other units whose certificates Certinomis - Timestamp CA issues, such as the unit of the test environments, are recognised instead of "unknown", without being reported as qualified: the origin is no longer "not established" because of them.
+- **Evidence handed over as a file.** An anchor evidence file (as found in an export of proofs) dropped with a dossier that carries none proves its anchoring the same way.
+- The verification record and the detailed record state, for each anchoring, what the evidence proved: ledger, close time, sending account, organisations whose validators signed.
+
+### Changed
+
+- The origin of an unsealed dossier is established when its anchor evidence shows every anchoring was sent by a MailStone account; consulting the ledger is no longer needed for that.
+- Reading the Stellar ledger stays an option, as a second source. When both are available they must agree on the ledger of the transaction.
+- A dossier without anchor evidence (those issued before it existed) is verified as before; the report says the anchoring is then the one the document states, unless the ledger is consulted.
+
 ## [2.3.0] - 2026-12-05
 
 ### Added

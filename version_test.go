@@ -1,28 +1,36 @@
 package main
 
 import (
-	"encoding/json"
 	"os"
+	"strings"
 	"testing"
 
 	"mailstone-verifier/internal"
 )
 
-// The version printed in the records is the one the binaries are built with.
-func TestVersionMatchesWailsJSON(t *testing.T) {
-	b, err := os.ReadFile("wails.json")
+// The window shows the version as "vMAJOR.MINOR" in its top bar: the three
+// places that carry it must follow internal.Version.
+func TestTopBarShowsTheVersion(t *testing.T) {
+	parts := strings.SplitN(internal.Version, ".", 3)
+	if len(parts) < 2 {
+		t.Fatalf("unexpected version %q", internal.Version)
+	}
+	short := "v" + parts[0] + "." + parts[1]
+
+	html, err := os.ReadFile("frontend/index.html")
 	if err != nil {
 		t.Fatal(err)
 	}
-	var cfg struct {
-		Info struct {
-			ProductVersion string `json:"productVersion"`
-		} `json:"info"`
+	if !strings.Contains(string(html), `data-i18n="topbar.version">`+short+`<`) {
+		t.Errorf("frontend/index.html does not show %s", short)
 	}
-	if err := json.Unmarshal(b, &cfg); err != nil {
+
+	js, err := os.ReadFile("frontend/i18n.js")
+	if err != nil {
 		t.Fatal(err)
 	}
-	if cfg.Info.ProductVersion != internal.Version {
-		t.Fatalf("wails.json says %s, internal.Version says %s", cfg.Info.ProductVersion, internal.Version)
+	want := `'topbar.version': '` + short + `'`
+	if n := strings.Count(string(js), want); n != strings.Count(string(js), `'topbar.version':`) || n == 0 {
+		t.Errorf("frontend/i18n.js: every language must show %s", short)
 	}
 }

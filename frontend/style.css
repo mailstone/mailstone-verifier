@@ -773,6 +773,11 @@ select.input-text option {
 .v-check { display: flex; gap: 12px; align-items: flex-start; padding: 8px 0; border-bottom: 1px solid var(--border); }
 .v-check:last-child { border-bottom: none; }
 .v-check .chip { min-width: 78px; text-align: center; margin-top: 1px; }
+.v-entry-block { padding: 6px 0; border-bottom: 1px solid var(--border); }
+.v-entry-block:last-child { border-bottom: 0; }
+.v-entry { display: flex; gap: 12px; align-items: flex-start; padding: 5px 0; }
+.v-entry-attachment, .v-entry-ack { margin-left: 28px; }
+.v-entry-hash { font-family: 'Courier New', monospace; font-size: 11.5px; color: var(--text-secondary); word-break: break-all; }
 .v-check-subject { font-size: 12.5px; font-weight: 600; }
 .v-check-detail { font-size: 12.5px; color: var(--text-secondary); line-height: 1.5; word-break: break-word; }
 

@@ -17,17 +17,20 @@ package verify
 
 import (
 	"bytes"
+	"compress/gzip"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"sort"
 	"strings"
 	"time"
 
+	"mailstone-verifier/internal/anchorevidence"
 	"mailstone-verifier/internal/bloc"
 	"mailstone-verifier/internal/evidence"
 	"mailstone-verifier/internal/legacy"
@@ -68,6 +71,7 @@ const (
 	RoleAttachment   = "attachment"
 	RoleReceipt      = "receipt"
 	RoleData         = "verification-data" // the block of the dossier, extracted from it and handed over as a file
+	RoleAnchor       = "anchor-evidence"   // Stellar anchor evidence handed over as a file (export of proofs)
 	RoleUnknown      = "unknown"
 )
 
@@ -134,6 +138,17 @@ type Anchoring struct {
 	LedgerTime   string `json:"ledgerTime,omitempty"`
 	Account      string `json:"account,omitempty"`
 	Source       string `json:"source,omitempty"`
+	// Evidence is the outcome of the anchor evidence, verified without the
+	// network: "absent", "verified", "foreign-account", "outdated-list" or
+	// "failed". When verified, LedgerNumber, LedgerTime and Account are
+	// those the evidence proves.
+	Evidence string `json:"evidence"`
+	// EvidenceFrom: "dossier" (carried by the sealed proof dossier) or the
+	// name of the file handed over.
+	EvidenceFrom string   `json:"evidenceFrom,omitempty"`
+	Validators   []string `json:"validators,omitempty"` // organisations whose validator signed the ledger
+	Threshold    int      `json:"threshold,omitempty"`  // organisations required for that ledger
+	TopTier      int      `json:"topTier,omitempty"`    // organisations of the validator list for that ledger
 
 	tokenTime time.Time
 }
@@ -168,6 +183,9 @@ type Report struct {
 	// values, for an expert who wants to redo the verification by hand.
 	Steps []Step   `json:"steps"`
 	Notes []string `json:"notes,omitempty"`
+
+	// Export is set when the run verified an export of proofs.
+	Export *ExportSummary `json:"export,omitempty"`
 
 	LedgerConsulted bool      `json:"ledgerConsulted"`
 	Started         time.Time `json:"started"`
@@ -246,6 +264,11 @@ type Input struct {
 	// Attached is the content of the file mailstone-preuve.txt attached to
 	// the PDF, nil when there is none.
 	Attached []byte
+	// Anchors is the Stellar anchor evidence the file holds: the private
+	// stream of a PDF, or the whole of a file that is one. AnchorsErr is
+	// set when the file holds one that cannot be read.
+	Anchors    *anchorevidence.Bundle
+	AnchorsErr error
 }
 
 // Run verifies the files at paths. Exactly one of them must be a proof
@@ -261,6 +284,19 @@ func Run(paths []string, opt Options) (*Report, error) {
 	paths, err := expand(paths)
 	if err != nil {
 		return nil, err
+	}
+	// An export of proofs is verified row by row, from the archive alone;
+	// the other files are looked up in it.
+	for i, p := range paths {
+		if isExport(p) {
+			rest := append(append([]string{}, paths[:i]...), paths[i+1:]...)
+			for _, o := range rest {
+				if isExport(o) {
+					return nil, ErrSeveralExports
+				}
+			}
+			return runExport(p, rest, opt, started)
+		}
 	}
 	var ins []Input
 	same := map[string]bool{}
@@ -283,6 +319,13 @@ func Run(paths []string, opt Options) (*Report, error) {
 			if att, err := pdfattach.Find(b, bloc.FileName); err == nil {
 				in.Attached = att
 			}
+			if raw, err := pdfattach.CatalogStream(b, anchorevidence.CatalogKey); err != nil {
+				in.AnchorsErr = err
+			} else if raw != nil {
+				in.Anchors, in.AnchorsErr = anchorevidence.ParseBundle(raw)
+			}
+		} else if looksLikeEvidence(b) {
+			in.Anchors, in.AnchorsErr = anchorevidence.ParseBundle(b)
 		}
 		ins = append(ins, in)
 	}
@@ -291,6 +334,24 @@ func Run(paths []string, opt Options) (*Report, error) {
 		r.Started = started
 	}
 	return r, err
+}
+
+// looksLikeEvidence tells an anchor evidence file (JSON, gzip-compressed or
+// not) from any other file handed over, without decoding it.
+func looksLikeEvidence(b []byte) bool {
+	if len(b) >= 2 && b[0] == 0x1f && b[1] == 0x8b {
+		zr, err := gzip.NewReader(bytes.NewReader(b))
+		if err != nil {
+			return false
+		}
+		head := make([]byte, 512)
+		n, _ := io.ReadFull(zr, head)
+		b = head[:n]
+	}
+	if len(b) > 512 {
+		b = b[:512]
+	}
+	return bytes.Contains(b, []byte(`"`+anchorevidence.Format)) // the bundle format has the same prefix
 }
 
 // maxFiles bounds what one run reads: a folder dropped by mistake (a home
@@ -410,6 +471,7 @@ func RunInputs(ins []Input, opt Options) (*Report, error) {
 		// Never nil: the report is read as JSON by the page and by scripts.
 		Files: []File{}, Anchorings: []Anchoring{}, Checks: []Check{}, Steps: []Step{}, Explanation: []string{}}
 	v := &legacyRun{r: r, proof: proof, proofDoc: ins[proofIdx].Doc, opt: opt}
+	v.carried, v.carriedErr = ins[proofIdx].Anchors, ins[proofIdx].AnchorsErr
 	if block != nil {
 		v.block = block.block
 		v.blockLines, _ = block.block.Lines()
@@ -434,6 +496,18 @@ func RunInputs(ins []Input, opt Options) (*Report, error) {
 	v.sealStep(pf, ins[proofIdx].Seal)
 	for i, in := range ins {
 		if i != proofIdx {
+			if in.Doc == nil && (in.Anchors != nil || in.AnchorsErr != nil) {
+				// Placed once the anchorings are known (evidence()).
+				f := File{Path: in.Path, Name: filepath.Base(in.Path), Size: in.Size, SHA256: in.SHA256, Role: RoleAnchor, Status: Info}
+				if in.AnchorsErr != nil {
+					f.Status, f.detail = Fail, m("file.anchor.unreadable", in.AnchorsErr.Error())
+				} else {
+					v.handed = append(v.handed, handedEvidence{file: len(r.Files), bundle: in.Anchors})
+				}
+				r.Files = append(r.Files, f)
+				v.fileStep(f)
+				continue
+			}
 			f := v.file(in)
 			v.sealOf(&f, in.Seal)
 			r.Files = append(r.Files, f)
@@ -454,9 +528,10 @@ func RunInputs(ins []Input, opt Options) (*Report, error) {
 
 // Errors of Run that the caller turns into a message for the user.
 var (
-	ErrNoProof       = errors.New("none of the files is a MailStone proof dossier")
-	ErrSeveralProofs = errors.New("several proof dossiers were given: verify one proof at a time")
-	ErrNewerFormat   = errors.New("this proof dossier is in a newer format than this version reads: update MailStone Verifier")
+	ErrNoProof        = errors.New("none of the files is a MailStone proof dossier")
+	ErrSeveralProofs  = errors.New("several proof dossiers were given: verify one proof at a time")
+	ErrSeveralExports = errors.New("several exports of proofs were given: verify one export at a time")
+	ErrNewerFormat    = errors.New("this proof dossier is in a newer format than this version reads: update MailStone Verifier")
 )
 
 type legacyRun struct {
@@ -471,17 +546,32 @@ type legacyRun struct {
 	proofDoc   *pdftext.Document
 	opt        Options
 
-	leaves      map[string]*leafRef  // leaf hash → where it is anchored
-	rootOK      map[string]bool      // root → every path to it recomputed
-	tokenOn     map[string]string    // hash covered by a valid token → token date
-	tokens_     map[string]*tokenRef // hash covered by a valid token → that token
-	unknownTSA  bool
-	internalTSA bool
+	leaves        map[string]*leafRef  // leaf hash → where it is anchored
+	rootOK        map[string]bool      // root → every path to it recomputed
+	tokenOn       map[string]string    // hash covered by a valid token → token date
+	tokens_       map[string]*tokenRef // hash covered by a valid token → that token
+	unknownTSA    bool
+	internalTSA   bool
+	recognisedTSA bool // a token comes from a unit recognised by the issuer of its certificate
+
+	// Anchor evidence: the one the proof dossier carries, and the files
+	// handed over (index in r.Files → their content).
+	carried    *anchorevidence.Bundle
+	carriedErr error
+	handed     []handedEvidence
+	outdated   bool // an evidence needs a validator list newer than this version's
 
 	foreignAccount bool // an anchoring was sent by an account that is not MailStone's
 	unknownNetwork bool
 	contentSum     string // registered delivery: SHA-256 of the content proof
 	depositLeaf    string
+}
+
+type handedEvidence struct {
+	file   int // index in r.Files
+	bundle *anchorevidence.Bundle
+	used   int // anchorings of the proof it served
+	failed bool
 }
 
 type tokenRef struct {
@@ -642,6 +732,8 @@ func (v *legacyRun) tokens() {
 		switch ref.class {
 		case trust.TimestampQualified:
 			who = m("tsa.qualified", ref.authority)
+		case trust.TimestampRecognised:
+			who, v.recognisedTSA = m("tsa.recognised", tok.Signer.Subject.CommonName, ref.authority), true
 		case trust.TimestampInternal:
 			who, v.internalTSA = m("tsa.internal"), true
 		default:

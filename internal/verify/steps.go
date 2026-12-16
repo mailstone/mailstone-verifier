@@ -8,6 +8,7 @@ import (
 	"sort"
 	"strings"
 
+	"mailstone-verifier/internal/anchorevidence"
 	"mailstone-verifier/internal/evidence"
 	"mailstone-verifier/internal/legacy"
 	"mailstone-verifier/internal/seal"
@@ -162,6 +163,10 @@ func (v *legacyRun) tokenStep(der []byte, tok *timestamp.Token, ref *tokenRef, i
 		redo = append(redo,
 			"# authorities: internal/trust/anchors/timestamp-qualified.pem of the Verifier's source code",
 			fmt.Sprintf("openssl ts -verify -digest %s -in %s.tsr -CAfile timestamp-qualified.pem -partial_chain", tok.Imprint, file))
+	case trust.TimestampRecognised:
+		redo = append(redo,
+			"# authority: internal/trust/anchors/timestamp-recognised.pem of the Verifier's source code",
+			fmt.Sprintf("openssl ts -verify -digest %s -in %s.tsr -CAfile timestamp-recognised.pem -partial_chain", tok.Imprint, file))
 	default:
 		redo = append(redo,
 			"# self-signed authority: the token is checked against the certificate it carries, which proves no identity.",
@@ -251,6 +256,41 @@ func (v *legacyRun) ledgerStep(a *Anchoring, memo string, successful bool) {
 		"# source_account must be one of the anchoring accounts listed in docs/trust-anchors.md")
 }
 
+// evidenceStep records the offline verification of an anchor evidence.
+func (v *legacyRun) evidenceStep(a *Anchoring, ev *anchorevidence.Evidence, rep *anchorevidence.Report, err error) {
+	status := Info
+	switch a.Evidence {
+	case "verified":
+		status = OK
+	case "failed":
+		status = Fail
+	}
+	values := []Value{
+		val("carried_by", a.EvidenceFrom), val("format", ev.Format), val("network", ev.Network), val("transaction", ev.TxHash),
+		val("root.expected", a.Root), val("memo (hex)", ev.MerkleRoot), val("ledger", ev.Ledger), val("ledger.hash", ev.LedgerHash),
+		val("closed_at", ev.CloseTime), val("source_account", ev.Account),
+		val("source_account.is_mailstone", trust.AccountOn(a.Network, ev.Account) != nil),
+		val("validator_messages", len(ev.SCPEnvelopesXDR)),
+	}
+	if rep != nil {
+		values = append(values, val("validators.confirming", strings.Join(rep.Organizations, ", ")),
+			val("validators.required", fmt.Sprintf("%d of %d", rep.Threshold, rep.Known)), val("validators.unlisted", rep.Others))
+	}
+	if err != nil {
+		values = append(values, val("error", err.Error()))
+	}
+	values = append(values, val("outcome", a.Evidence))
+	cp := anchorevidence.Checkpoint(ev.Ledger)
+	archive := map[string]string{anchorevidence.NetworkPublic: "https://history.stellar.org/prd/core-live/core_live_001",
+		anchorevidence.NetworkTestnet: "https://history.stellar.org/prd/core-testnet/core_testnet_001"}[ev.Network]
+	v.r.step("anchor.evidence", status, m("st.evidence", a.Transaction), m("st.evidence.how"), values,
+		"# the evidence is the stream /"+anchorevidence.CatalogKey+" of the PDF catalog (format: docs/FORMAT-mailstone-stellar-anchor-1.md)",
+		"# every field ending in _xdr is Stellar XDR in base64:  echo <value> | base64 -d | stellar xdr decode --type <type>",
+		"# independent comparison, with the network: the ledger header of the public history archive must hash to ledger.hash",
+		fmt.Sprintf("curl -s %s/ledger/%02x/%02x/%02x/ledger-%08x.xdr.gz | gunzip > ledgers.xdr     # checkpoint %d", archive, byte(cp>>24), byte(cp>>16), byte(cp>>8), cp, cp),
+		"# validators and organisations: docs/trust-anchors.md")
+}
+
 func sortedKeys(mm map[string]string) []string {
 	keys := make([]string, 0, len(mm))
 	for k := range mm {
@@ -261,11 +301,12 @@ func sortedKeys(mm map[string]string) []string {
 }
 
 // orderSteps puts the steps in the order of the reasoning — the files, the
-// paths, the events, the tokens, the decision, the seals, the ledger —
+// paths, the events, the tokens, the decision, the seals, the anchor
+// evidence, the ledger —
 // whatever the order they were computed in, and numbers them.
 func orderSteps(r *Report) {
 	rank := map[string]int{"block.read": 0, "file.fingerprint": 1, "merkle.path": 2, "event.leaf": 3, "timestamp.token": 4,
-		"decision.signature": 5, "seal": 6, "ledger.transaction": 7}
+		"decision.signature": 5, "seal": 6, "anchor.evidence": 7, "ledger.transaction": 8}
 	sort.SliceStable(r.Steps, func(i, j int) bool { return rank[r.Steps[i].Kind] < rank[r.Steps[j].Kind] })
 	for i := range r.Steps {
 		r.Steps[i].Number = i + 1
