@@ -284,7 +284,7 @@ func (v *legacyRun) evidenceStep(a *Anchoring, ev *anchorevidence.Evidence, rep 
 	archive := map[string]string{anchorevidence.NetworkPublic: "https://history.stellar.org/prd/core-live/core_live_001",
 		anchorevidence.NetworkTestnet: "https://history.stellar.org/prd/core-testnet/core_testnet_001"}[ev.Network]
 	v.r.step("anchor.evidence", status, m("st.evidence", a.Transaction), m("st.evidence.how"), values,
-		"# the evidence is the stream /"+anchorevidence.CatalogKey+" of the PDF catalog (format: docs/FORMAT-mailstone-stellar-anchor-1.md)",
+		"# the evidence is the stream /"+anchorevidence.CatalogKey+" of the PDF catalog (format: docs/FORMAT-mailstone-stellar-anchor-2.md)",
 		"# every field ending in _xdr is Stellar XDR in base64:  echo <value> | base64 -d | stellar xdr decode --type <type>",
 		"# independent comparison, with the network: the ledger header of the public history archive must hash to ledger.hash",
 		fmt.Sprintf("curl -s %s/ledger/%02x/%02x/%02x/ledger-%08x.xdr.gz | gunzip > ledgers.xdr     # checkpoint %d", archive, byte(cp>>24), byte(cp>>16), byte(cp>>8), cp, cp),

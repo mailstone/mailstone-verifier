@@ -45,6 +45,28 @@ func (e *Error) Unwrap() error { return e.Err }
 // The evidence is probably sound and the list of this verifier too old.
 var ErrTrustOutdated = errors.New("the validator list of this verifier is probably out of date, update the verifier")
 
+// ErrFormatNewer: the document names a version of the format this verifier
+// does not know yet. Nothing can be said of the evidence; the verifier is
+// too old for it.
+var ErrFormatNewer = errors.New("this evidence uses a version of the format more recent than this verifier, update the verifier")
+
+// newerFormat tells a version of the format above the ones known from
+// anything else ("mailstone-stellar-anchor/3", not "something/1").
+func newerFormat(format string) bool {
+	const prefix = "mailstone-stellar-anchor/"
+	if len(format) <= len(prefix) || format[:len(prefix)] != prefix {
+		return false
+	}
+	n := 0
+	for _, c := range format[len(prefix):] {
+		if c < '0' || c > '9' || n > 1<<20 {
+			return false
+		}
+		n = n*10 + int(c-'0')
+	}
+	return n > 2
+}
+
 func fail(c Check, format string, a ...any) error {
 	return &Error{Check: c, Err: fmt.Errorf(format, a...)}
 }
@@ -149,7 +171,15 @@ func Verify(ev *Evidence, opt Options) (*Report, error) {
 		return nil, fail(CheckSignature, "no valid signature of %s", ev.Account)
 	}
 
-	// 5. Result.
+	// 5. Result. Version 2 reads it in the result set of the ledger, which
+	// control 9 ties to the header.
+	if d.v2 {
+		r, ok := resultIn(&d.resultSet, d.txHash)
+		if !ok {
+			return nil, fail(CheckInclusion, "transaction is not in the ledger's result set")
+		}
+		d.result = *r
+	}
 	if d.result.Result.Code != xdr.TransactionResultCodeTxSuccess {
 		return nil, fail(CheckResult, "result is %s", d.result.Result.Code)
 	}
@@ -195,17 +225,27 @@ func Verify(ev *Evidence, opt Options) (*Report, error) {
 		return nil, fail(CheckAccount, "%s is not a known MailStone account", ev.Account)
 	}
 
-	// 9. Inclusion in the transaction set named by the header.
-	setHash := sha256.Sum256(d.txSetRaw)
-	if !bytes.Equal(setHash[:], d.header.ScpValue.TxSetHash[:]) {
-		return nil, fail(CheckInclusion, "transaction set hash %x is not the header's %x", setHash, d.header.ScpValue.TxSetHash)
-	}
-	found, err := txSetContains(&d.txSet, d.envRaw)
-	if err != nil {
-		return nil, fail(CheckInclusion, "%v", err)
-	}
-	if !found {
-		return nil, fail(CheckInclusion, "transaction is not in the ledger's transaction set")
+	// 9. Inclusion in the ledger: the set carried by the document is the
+	// one the header names, and it holds the transaction. Version 2: the
+	// result set, where control 5 found the transaction by its hash.
+	// Version 1: the transaction set, searched for the exact envelope.
+	if d.v2 {
+		setHash := sha256.Sum256(d.resultSetRaw)
+		if !bytes.Equal(setHash[:], d.header.TxSetResultHash[:]) {
+			return nil, fail(CheckInclusion, "result set hash %x is not the header's %x", setHash, d.header.TxSetResultHash)
+		}
+	} else {
+		setHash := sha256.Sum256(d.txSetRaw)
+		if !bytes.Equal(setHash[:], d.header.ScpValue.TxSetHash[:]) {
+			return nil, fail(CheckInclusion, "transaction set hash %x is not the header's %x", setHash, d.header.ScpValue.TxSetHash)
+		}
+		found, err := txSetContains(&d.txSet, d.envRaw)
+		if err != nil {
+			return nil, fail(CheckInclusion, "%v", err)
+		}
+		if !found {
+			return nil, fail(CheckInclusion, "transaction is not in the ledger's transaction set")
+		}
 	}
 
 	// 10. Validation by the network.
@@ -291,14 +331,17 @@ func Verify(ev *Evidence, opt Options) (*Report, error) {
 
 // decoded holds the binary form of a document.
 type decoded struct {
+	v2                       bool // version 2: result set, no transaction set
 	root, txHash, ledgerHash []byte
 	closeTime                time.Time
 	envRaw, headerRaw        []byte
 	txSetRaw                 []byte
+	resultSetRaw             []byte
 	env                      xdr.TransactionEnvelope
 	result                   xdr.TransactionResult
 	header                   xdr.LedgerHeader
 	txSet                    xdr.GeneralizedTransactionSet
+	resultSet                xdr.TransactionResultSet
 	scp                      []xdr.ScpEnvelope
 }
 
@@ -307,7 +350,10 @@ func decode(ev *Evidence) (*decoded, error) {
 	if ev == nil {
 		return nil, fail(CheckFormat, "no document")
 	}
-	if ev.Format != Format {
+	if ev.Format != FormatV1 && ev.Format != FormatV2 {
+		if newerFormat(ev.Format) {
+			return nil, &Error{Check: CheckFormat, Err: fmt.Errorf("format %q: %w", ev.Format, ErrFormatNewer)}
+		}
 		return nil, fail(CheckFormat, "unknown format %q", ev.Format)
 	}
 	pass, ok := Passphrase(ev.Network)
@@ -317,7 +363,7 @@ func decode(ev *Evidence) (*decoded, error) {
 	if ev.NetworkPassphrase != pass {
 		return nil, fail(CheckFormat, "passphrase does not match network %q", ev.Network)
 	}
-	d := &decoded{}
+	d := &decoded{v2: ev.Format == FormatV2}
 	var err error
 	hash32 := func(name, s string) ([]byte, error) {
 		b, err := hex.DecodeString(s)
@@ -360,14 +406,28 @@ func decode(ev *Evidence) (*decoded, error) {
 	if d.env.Type != xdr.EnvelopeTypeEnvelopeTypeTx || d.env.V1 == nil {
 		return nil, fail(CheckFormat, "envelope_xdr is %s, a plain transaction is expected", d.env.Type)
 	}
-	if _, err = bin("result_xdr", ev.ResultXDR, &d.result); err != nil {
-		return nil, err
-	}
 	if d.headerRaw, err = bin("ledger_header_xdr", ev.LedgerHeaderXDR, &d.header); err != nil {
 		return nil, err
 	}
-	if d.txSetRaw, err = bin("tx_set_xdr", ev.TxSetXDR, &d.txSet); err != nil {
-		return nil, err
+	if d.v2 {
+		// One way only to tie the transaction to the ledger: a version 2
+		// document does not carry the pieces of version 1.
+		if ev.ResultXDR != "" || ev.TxSetXDR != "" {
+			return nil, fail(CheckFormat, "result_xdr and tx_set_xdr do not belong to %s", FormatV2)
+		}
+		if d.resultSetRaw, err = bin("result_set_xdr", ev.ResultSetXDR, &d.resultSet); err != nil {
+			return nil, err
+		}
+	} else {
+		if ev.ResultSetXDR != "" {
+			return nil, fail(CheckFormat, "result_set_xdr does not belong to %s", FormatV1)
+		}
+		if _, err = bin("result_xdr", ev.ResultXDR, &d.result); err != nil {
+			return nil, err
+		}
+		if d.txSetRaw, err = bin("tx_set_xdr", ev.TxSetXDR, &d.txSet); err != nil {
+			return nil, err
+		}
 	}
 	var qs xdr.ScpQuorumSet
 	if _, err = bin("quorum_set_xdr", ev.QuorumSetXDR, &qs); err != nil {
@@ -424,6 +484,22 @@ func timeBounds(c xdr.Preconditions) *xdr.TimeBounds {
 		}
 	}
 	return nil
+}
+
+// resultIn returns the result of a transaction in the result set of its
+// ledger. A hash present twice is refused: the set would not say which
+// result is the transaction's.
+func resultIn(set *xdr.TransactionResultSet, txHash []byte) (*xdr.TransactionResult, bool) {
+	var out *xdr.TransactionResult
+	for i := range set.Results {
+		if bytes.Equal(set.Results[i].TransactionHash[:], txHash) {
+			if out != nil {
+				return nil, false
+			}
+			out = &set.Results[i].Result
+		}
+	}
+	return out, out != nil
 }
 
 // txSetContains tells whether the exact envelope bytes are one of the

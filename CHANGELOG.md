@@ -4,6 +4,16 @@ All notable changes to MailStone Verifier are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **Version 2 of the anchor evidence.** MailStone now issues its anchor evidence in the format `mailstone-stellar-anchor/2`, about a third of the size of version 1: instead of every transaction of the ledger, it carries the result set of the ledger, which the ledger header commits to as well and which names each transaction applied by its hash, with its result. The Verifier reads both versions, in a proof dossier (which may carry both), in an export of proofs and as a file handed over. The format is described in `docs/FORMAT-mailstone-stellar-anchor-2.md`. **Version 2.4.0 and earlier report a version 2 evidence as not holding: update to verify the dossiers issued from now on.**
+
+### Changed
+
+- An anchor evidence in a version of its format more recent than the Verifier is no longer reported as a failure: the result says the Verifier must be updated, as it already does for a validator list that is out of date.
+
 ## [2.4.0] - 2026-12-16
 
 ### Added

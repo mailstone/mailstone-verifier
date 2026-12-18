@@ -388,7 +388,7 @@ func (d *doc) evidenceShort(a verify.Anchoring) string {
 	switch a.Evidence {
 	case "verified", "foreign-account":
 		return fmt.Sprintf(d.l("evidence.short."+a.Evidence), a.LedgerNumber, a.LedgerTime)
-	case "outdated-list", "failed":
+	case "outdated-list", "newer-format", "failed":
 		return d.l("evidence." + a.Evidence)
 	}
 	return d.l("evidence.absent")
@@ -405,7 +405,7 @@ func (d *doc) evidence(a verify.Anchoring) string {
 		return fmt.Sprintf(d.l("evidence.verified"), from, a.LedgerNumber, a.LedgerTime, len(a.Validators), a.TopTier, a.Threshold)
 	case "foreign-account":
 		return fmt.Sprintf(d.l("evidence.foreign-account"), from, a.LedgerNumber, a.LedgerTime)
-	case "outdated-list", "failed":
+	case "outdated-list", "newer-format", "failed":
 		return d.l("evidence." + a.Evidence)
 	}
 	return d.l("evidence.absent")

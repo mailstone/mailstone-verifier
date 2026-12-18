@@ -287,6 +287,14 @@ func (v *legacyRun) checkEvidence(a *Anchoring, ev *anchorevidence.Evidence) str
 		err = fmt.Errorf("the evidence is for network %q, the proof names %q", rep.Network, a.Network)
 	}
 	switch {
+	case errors.Is(err, anchorevidence.ErrFormatNewer):
+		// A version of the format this verifier does not know yet: nothing
+		// is said against the evidence, the verifier is too old for it.
+		a.Evidence = "newer-format"
+		v.newerFormat = true
+		v.r.add("anchor.evidence", Info, subject, m("evidence.newer"))
+		v.evidenceStep(a, ev, nil, err)
+		return a.Evidence
 	case errors.Is(err, anchorevidence.ErrTrustOutdated):
 		a.Evidence = "outdated-list"
 		v.outdated = true
@@ -492,6 +500,8 @@ func (v *legacyRun) conclude(proofSeal *seal.Result) {
 	case len(r.Anchorings) == 0:
 	case proven == len(r.Anchorings):
 		r.explanation = append(r.explanation, mn("why.evidence.yes", proven))
+	case v.newerFormat:
+		r.explanation = append(r.explanation, m("why.evidence.newer"))
 	case v.outdated:
 		r.explanation = append(r.explanation, m("why.evidence.outdated"))
 	case proven > 0:

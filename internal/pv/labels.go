@@ -89,6 +89,7 @@ var labels = map[string][2]string{
 	"evidence.absent":                {"none: the anchoring is not proven without the network", "aucun : l'ancrage n'est pas prouvé sans le réseau"},
 	"evidence.verified":              {"verified without the network (%s): ledger %d, closed on %s; memo equal to the root; sent by an account of MailStone; ledger signed by %d of the %d top-tier organisations (%d required)", "vérifié sans le réseau (%s) : bloc %d, clos le %s ; mémo égal à la racine ; émise par un compte de MailStone ; bloc signé par %d des %d organisations de premier rang (%d requises)"},
 	"evidence.foreign-account":       {"verified without the network (%s): ledger %d, closed on %s; memo equal to the root, but the sending account is not one of MailStone", "vérifié sans le réseau (%s) : bloc %d, clos le %s ; mémo égal à la racine, mais le compte émetteur n'est pas un compte de MailStone"},
+	"evidence.newer-format":          {"in a format more recent than this version: update MailStone Verifier", "dans un format plus récent que cette version : mettez à jour MailStone Verifier"},
 	"evidence.outdated-list":         {"not verifiable with the validator list of this version: update MailStone Verifier", "non vérifiable avec la liste de validateurs de cette version : mettez à jour MailStone Verifier"},
 	"evidence.failed":                {"it does not hold", "il ne tient pas"},
 	"evidence.short.verified":        {"verified without the network: ledger %d, closed on %s", "vérifié sans le réseau : bloc %d, clos le %s"},

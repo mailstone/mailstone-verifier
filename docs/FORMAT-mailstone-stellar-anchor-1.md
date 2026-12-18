@@ -4,6 +4,8 @@ A MailStone proof states that a Merkle root was written in a transaction of the 
 
 It is public data, taken from the history archives of the Stellar network. Nothing in it comes from MailStone except the transaction itself.
 
+Dossiers issued today carry [version 2](FORMAT-mailstone-stellar-anchor-2.md) of this format. Version 1, described here, stays valid and verifiable: it is the one carried by the dossiers sealed with it.
+
 ## Where it is found
 
 | Place | Form |
@@ -30,7 +32,7 @@ JSON, UTF-8. Hashes are lower-case hexadecimal; fields ending in `_xdr` are Stel
 | `ledger` | Sequence number of the ledger that holds it |
 | `close_time` | Close time of that ledger (RFC 3339, UTC) |
 | `envelope_xdr` | `TransactionEnvelope`: the transaction and its signatures |
-| `result_xdr` | `TransactionResultPair`: its result |
+| `result_xdr` | `TransactionResult`: its result |
 | `ledger_header_xdr` | `LedgerHeader` of that ledger |
 | `ledger_hash` | SHA-256 of the ledger header |
 | `checkpoint` | History archive checkpoint that holds the ledger |
