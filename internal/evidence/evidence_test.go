@@ -1,6 +1,9 @@
 package evidence
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
+	"errors"
 	"strings"
 	"testing"
 )
@@ -162,5 +165,153 @@ func TestComputeDepositStagingAndTruncatedID(t *testing.T) {
 	fields[FieldContentHash] = fields[FieldContentHash][:63]
 	if _, err := Compute(StageDeposit, fields); err == nil || !strings.Contains(err.Error(), "64 hex") {
 		t.Fatalf("truncated content_hash must be refused, got err=%v", err)
+	}
+}
+
+// Version 2 of the leaves of the mails sent to the recipient. The vectors
+// are those of the platform (shared/pkg/ereoutbox, TestEvidenceV2Vectors):
+// both sides must produce the same leaves from the same facts.
+func v2Submission() map[string]string {
+	return map[string]string{
+		FieldSubmittedAt:    "2026-12-19T08:15:04.123456Z",
+		FieldMailService:    "TEM",
+		FieldMessageFrom:    "service@example.org",
+		FieldMessageTo:      "destinataire@example.net",
+		FieldMessageSubject: "Vous avez reçu un Envoi Recommandé Électronique",
+		FieldTemplate:       "ere_recipient_notification",
+		FieldTemplateSHA256: strings.Repeat("ab", 32),
+		FieldLanguage:       "fr",
+		FieldAttachments:    "1ceb10d6ba0cb05ae9f5a2eec3fcf8fb5e44e2a5d1f8d8f0ec4f3f8a6a4fa0c3 notice.pdf",
+		FieldRelayResponse:  "250 2.0.0 Ok: queued as 4c1b2a\r\n",
+	}
+}
+
+func v2Facts(base map[string]string, submission bool) map[string]string {
+	out := map[string]string{}
+	if submission {
+		for k, v := range v2Submission() {
+			out[k] = v
+		}
+	}
+	for k, v := range base {
+		out[k] = v
+	}
+	return out
+}
+
+func TestVersion2Vectors(t *testing.T) {
+	const (
+		ere    = "3f0c2a0e-7f43-4d59-9c1b-0a4a5d3a9b10"
+		msg    = "0b6f3c52-1111-4222-8333-444455556666"
+		at     = "2026-12-19T08:15:09.654321Z"
+		server = "250 2.0.0 OK 1766132109 a1-20020a05600c.41 - gsmtp"
+	)
+	sum := sha256.Sum256([]byte("notice"))
+	attachments := hex.EncodeToString(sum[:]) + " notice.pdf"
+	cases := []struct {
+		name, stage string
+		fields      map[string]string
+		want        string
+	}{
+		{"emission", StageEmission, v2Facts(map[string]string{FieldFormat: FormatEmissionV2, FieldEREID: ere, FieldMessageID: msg, FieldAttachments: attachments}, true),
+			"295604cff1f031815c008087773a717c9eb041d2f38b06da50fbececbd068cf1"},
+		{"delivery with submission", StageDelivery, v2Facts(map[string]string{FieldFormat: FormatDeliveryV2, FieldEREID: ere, FieldMessageID: msg,
+			FieldDeliveredAt: at, FieldServerResponse: server, FieldAttachments: attachments}, true),
+			"e527cba2f28cc8ebee368c3bfba2c44dd9074e95214c24bc99277f88f79e1672"},
+		{"delivery without submission", StageDelivery, map[string]string{FieldFormat: FormatDeliveryV2, FieldEREID: ere, FieldMessageID: msg,
+			FieldDeliveredAt: at, FieldServerResponse: server},
+			"d8a1863fe87c8920042e01c84d9201a3b676f7db044f228fa8aa85d4b0528369"},
+		{"delivery without answer", StageDelivery, map[string]string{FieldFormat: FormatDeliveryV2, FieldEREID: ere, FieldMessageID: msg, FieldDeliveredAt: at},
+			"615afa7f4d42e3b587927c130a1769c9350f6409d65e0f16edededbf0ac6ceb5"},
+		{"presentation", StagePresentation, v2Facts(map[string]string{FieldFormat: FormatPresentationV2, FieldEREID: ere,
+			FieldMessageID: "7a7a7a7a-1111-4222-8333-444455556666", FieldOrdinal: "2", FieldPresentedAt: at, FieldServerResponse: server,
+			FieldAttachments: attachments}, true),
+			"31a7ceb2e784bdc821b036c66afcde62db2de4d99223ec11a28406a5b0ead56e"},
+	}
+	for _, c := range cases {
+		res, err := Compute(c.stage, c.fields)
+		if err != nil {
+			t.Errorf("%s: %v", c.name, err)
+			continue
+		}
+		if res.LeafHash != c.want {
+			t.Errorf("%s: leaf %s, want %s\n%s", c.name, res.LeafHash, c.want, res.Canonical)
+		}
+	}
+}
+
+// Every fact of a version 2 leaf is committed: one altered byte anywhere
+// changes the leaf.
+func TestVersion2EveryFactCounts(t *testing.T) {
+	base := v2Facts(map[string]string{FieldFormat: FormatPresentationV2, FieldEREID: "3f0c2a0e-7f43-4d59-9c1b-0a4a5d3a9b10",
+		FieldMessageID: "msg", FieldOrdinal: "2", FieldPresentedAt: "2026-12-19T08:15:09.654321Z", FieldServerResponse: "250 OK"}, true)
+	ref, err := Compute(StagePresentation, base)
+	if err != nil {
+		t.Fatal(err)
+	}
+	alter := map[string]string{FieldEREID: "3f0c2a0e-7f43-4d59-9c1b-0a4a5d3a9b11", FieldOrdinal: "3",
+		FieldPresentedAt: "2026-12-19T08:15:09.654322Z", FieldSubmittedAt: "2026-12-19T08:15:04.123457Z"}
+	for name, value := range base {
+		if name == FieldFormat {
+			continue
+		}
+		altered := map[string]string{}
+		for k, v := range base {
+			altered[k] = v
+		}
+		if v, ok := alter[name]; ok {
+			altered[name] = v
+		} else {
+			altered[name] = value + "x"
+		}
+		res, err := Compute(StagePresentation, altered)
+		if err != nil {
+			t.Errorf("%s altered: %v", name, err)
+			continue
+		}
+		if res.LeafHash == ref.LeafHash {
+			t.Errorf("altering %s leaves the leaf unchanged", name)
+		}
+	}
+	// A free text is hashed to the byte: a trailing space counts.
+	spaced := map[string]string{}
+	for k, v := range base {
+		spaced[k] = v
+	}
+	spaced[FieldServerResponse] += " "
+	if res, _ := Compute(StagePresentation, spaced); res == nil || res.LeafHash == ref.LeafHash {
+		t.Error("a trailing space in an answer leaves the leaf unchanged")
+	}
+}
+
+func TestVersion2Formats(t *testing.T) {
+	base := map[string]string{FieldEREID: "3f0c2a0e-7f43-4d59-9c1b-0a4a5d3a9b10", FieldMessageID: "msg", FieldDeliveredAt: "2026-12-19T08:15:09Z"}
+	with := func(format string) map[string]string {
+		out := map[string]string{FieldFormat: format}
+		for k, v := range base {
+			out[k] = v
+		}
+		return out
+	}
+	if _, err := Compute(StageDelivery, with("ere-delivery:v3")); !errors.Is(err, ErrNewerFormat) {
+		t.Errorf("a version 3 leaf: %v, want ErrNewerFormat", err)
+	}
+	for _, format := range []string{"ere-emission:v2", "ere-delivery:v1", "ere-delivery:v0", "something", "ere-delivery:v2x"} {
+		_, err := Compute(StageDelivery, with(format))
+		if err == nil || errors.Is(err, ErrNewerFormat) {
+			t.Errorf("format %q on a delivery: %v, want a plain refusal", format, err)
+		}
+	}
+	// Without the fact, the leaf is of version 1, as before.
+	v1, err := Compute(StageDelivery, base)
+	if err != nil {
+		t.Fatal(err)
+	}
+	v2, err := Compute(StageDelivery, with(FormatDeliveryV2))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if v1.LeafHash == v2.LeafHash || !strings.HasPrefix(v1.Canonical, "ere-delivery:v1\n") {
+		t.Errorf("version 1 and 2 are not told apart: %s / %s", v1.Canonical, v2.Canonical)
 	}
 }

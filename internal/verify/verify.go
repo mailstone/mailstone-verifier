@@ -677,6 +677,11 @@ func (v *legacyRun) stages() {
 		}
 		v.stageStep(st, res, err)
 		switch {
+		case errors.Is(err, evidence.ErrNewerFormat):
+			// Sealed in a version of the leaf this version does not know:
+			// nothing is wrong with the document, the leaf cannot be
+			// recomputed here. Its anchoring is still checked below.
+			v.r.add("event.leaf", Info, subject, m("event.newer", st.Fields[evidence.FieldFormat]))
 		case err != nil:
 			v.r.add("event.leaf", Fail, subject, m("event.hash.err", err.Error()))
 		case strings.ToLower(res.LeafHash) != st.LeafHash:

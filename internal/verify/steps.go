@@ -4,6 +4,7 @@ import (
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"sort"
 	"strings"
@@ -112,8 +113,12 @@ func (v *legacyRun) stageStep(st legacy.Stage, res *evidence.Result, err error) 
 		values = append(values, val("fact."+name, st.Fields[name]))
 	}
 	if err != nil {
+		status := Fail
+		if errors.Is(err, evidence.ErrNewerFormat) {
+			status = Info // a newer version of the leaf: not a defect of the document
+		}
 		values = append(values, val("error", err.Error()), val("leaf.stated", st.LeafHash))
-		v.r.step("event.leaf", Fail, title, m("st.event.how"), values)
+		v.r.step("event.leaf", status, title, m("st.event.how"), values)
 		return
 	}
 	status := OK

@@ -21,6 +21,7 @@ import (
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"regexp"
 	"strconv"
@@ -64,6 +65,48 @@ const (
 	FieldExpiresAt      = "expires_at"
 )
 
+// Version 2 of the leaves of the mails sent to the recipient (emission,
+// first presentation, later presentations). A leaf of version 2 names its
+// version in the fact "format"; a leaf without that fact is of version 1.
+//
+// Version 2 commits, on top of the identifiers and the instant, to what was
+// submitted and to what was answered: the sending service, the addresses,
+// the subject, the template and its fingerprint, the language, the
+// attachments, the relay's answer to the submission and the recipient
+// server's answer to the delivery. A fixed-shape value is written on its line
+// as is; a free text (subject, attachment list, an answer) enters by the
+// hexadecimal SHA-256 of its exact bytes.
+const (
+	FieldFormat         = "format"
+	FieldMailService    = "mail_service"
+	FieldMessageFrom    = "message_from"
+	FieldMessageTo      = "message_to"
+	FieldMessageSubject = "message_subject"
+	FieldTemplate       = "message_template"
+	FieldTemplateSHA256 = "message_template_sha256"
+	FieldLanguage       = "message_language"
+	FieldAttachments    = "message_attachments"
+	FieldRelayResponse  = "relay_response"
+	FieldServerResponse = "server_response"
+
+	FormatEmissionV2     = "ere-emission:v2"
+	FormatDeliveryV2     = "ere-delivery:v2"
+	FormatPresentationV2 = "ere-presentation:v2"
+)
+
+// ErrNewerFormat: the event names a version of its leaf this version of the
+// verifier does not know. Nothing is wrong with the document; the verifier
+// is to be updated.
+var ErrNewerFormat = errors.New("this event is sealed in a version more recent than this verifier, update the verifier")
+
+// formatRe reads "ere-<event>:v<n>".
+var formatRe = regexp.MustCompile(`^ere-(emission|delivery|presentation):v([0-9]{1,6})$`)
+
+// freeText are the facts hashed to the byte: nothing is trimmed or joined.
+var freeText = map[string]bool{
+	FieldSubject: true, FieldMessageSubject: true, FieldAttachments: true, FieldRelayResponse: true, FieldServerResponse: true,
+}
+
 // Result carries the recomputed leaf and the exact text that was hashed, so
 // the reader sees what the leaf commits to.
 type Result struct {
@@ -81,7 +124,7 @@ func Compute(stage string, fields map[string]string) (*Result, error) {
 	// document inserted where the string was too long for the column. The
 	// subject is the one free-text fact and is hashed exactly as printed.
 	get := func(name string) string {
-		if name == FieldSubject {
+		if freeText[name] {
 			return fields[name]
 		}
 		return strings.Join(strings.Fields(fields[name]), "")
@@ -119,6 +162,92 @@ func Compute(stage string, fields map[string]string) (*Result, error) {
 		preimage  []byte
 		printable string
 	)
+	if format := get(FieldFormat); format != "" {
+		// Version 2 and later: the event names the version of its leaf.
+		want := map[string]string{StageEmission: FormatEmissionV2, StageDelivery: FormatDeliveryV2, StagePresentation: FormatPresentationV2}[stage]
+		m := formatRe.FindStringSubmatch(format)
+		switch {
+		case m == nil || want == "" || !strings.HasPrefix(want, "ere-"+m[1]+":"):
+			return nil, fmt.Errorf("format %q does not belong to stage %q", format, stage)
+		case format != want:
+			if n, _ := strconv.Atoi(m[2]); n > 2 {
+				return nil, fmt.Errorf("format %q: %w", format, ErrNewerFormat)
+			}
+			return nil, fmt.Errorf("format %q is not a known version of stage %q", format, stage)
+		}
+		id, err := uuidOf(FieldEREID)
+		if err != nil {
+			return nil, err
+		}
+		if err := need(FieldMessageID); err != nil {
+			return nil, err
+		}
+		instant := func(name string) (string, error) {
+			at, err := parseTime(get(name))
+			if err != nil {
+				return "", err
+			}
+			return at.Format(time.RFC3339Nano), nil
+		}
+		digest := func(name string) string {
+			sum := sha256.Sum256([]byte(fields[name]))
+			return hex.EncodeToString(sum[:])
+		}
+		// The submission of a message: its instant, then its elements.
+		submission := func() ([]string, error) {
+			at, err := instant(FieldSubmittedAt)
+			if err != nil {
+				return nil, err
+			}
+			return []string{at, get(FieldMailService), get(FieldMessageFrom), get(FieldMessageTo), digest(FieldMessageSubject),
+				get(FieldTemplate), get(FieldTemplateSHA256), get(FieldLanguage), digest(FieldAttachments), digest(FieldRelayResponse)}, nil
+		}
+		// A delivered message carries its submission when it was known.
+		optional := func() ([]string, error) {
+			if get(FieldSubmittedAt) == "" {
+				return []string{"submission:0"}, nil
+			}
+			lines, err := submission()
+			return append([]string{"submission:1"}, lines...), err
+		}
+		var lines []string
+		switch stage {
+		case StageEmission:
+			sub, err := submission()
+			if err != nil {
+				return nil, err
+			}
+			lines = append([]string{FormatEmissionV2, id, get(FieldMessageID)}, sub...)
+		case StageDelivery:
+			at, err := instant(FieldDeliveredAt)
+			if err != nil {
+				return nil, err
+			}
+			sub, err := optional()
+			if err != nil {
+				return nil, err
+			}
+			lines = append([]string{FormatDeliveryV2, id, at, get(FieldMessageID), digest(FieldServerResponse)}, sub...)
+		case StagePresentation:
+			n, err := strconv.Atoi(get(FieldOrdinal))
+			if err != nil || n < 2 {
+				return nil, fmt.Errorf("ordinal must be an integer ≥ 2 (the first presentation is the 'delivery' stage)")
+			}
+			at, err := instant(FieldPresentedAt)
+			if err != nil {
+				return nil, err
+			}
+			sub, err := optional()
+			if err != nil {
+				return nil, err
+			}
+			lines = append([]string{FormatPresentationV2, id, strconv.Itoa(n), at, get(FieldMessageID), digest(FieldServerResponse)}, sub...)
+		}
+		printable = strings.Join(lines, "\n")
+		preimage = []byte(printable)
+		sum := sha256.Sum256(preimage)
+		return &Result{Stage: stage, LeafHash: hex.EncodeToString(sum[:]), Canonical: printable, Preimage: hex.EncodeToString(preimage)}, nil
+	}
 	switch stage {
 	case StageDeposit:
 		if err := need(FieldEREID, FieldSenderEmail, FieldRecipientEmail, FieldContentHash); err != nil {

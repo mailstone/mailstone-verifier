@@ -102,6 +102,40 @@ Nothing in the block is believed. Each value is either recomputed or compared wi
 | `TRANSACTION`, `LEDGER` | On request, the transaction is read from the ledger: its memo is the root |
 | `EMETTEUR` | Compared with the verifier's trust anchors ([trust-anchors.md](trust-anchors.md)) and with what is observed: the certificate that seals the PDF, the account that sent each transaction. A declaration that matches nothing proves nothing; one that contradicts what is observed is reported |
 
+### 4.1 Events of the mails sent to the recipient, version 2
+
+The events `emission`, `remise` and `presentation` of a registered delivery exist in two versions. An event of version 2 names its version in the fact `format` (`ere-emission:v2`, `ere-delivery:v2`, `ere-presentation:v2`); an event without that fact is of version 1 and hashes the identifiers and the instant only.
+
+Version 2 commits in addition to what was submitted and to what was answered. Its facts are:
+
+| Fact | Meaning |
+|---|---|
+| `ere_id`, `provider_message_id` | The delivery, and the message as the sending service knows it |
+| `submitted_at`, `delivered_at`, `presented_at` | Instants, RFC 3339, UTC, to the microsecond |
+| `ordinal` | `presentation` only: rank of the presentation, 2 and above |
+| `mail_service` | The sending service the message was handed to |
+| `message_from`, `message_to` | Sender and recipient addresses of the message |
+| `message_subject` | Subject of the message (free text) |
+| `message_template`, `message_template_sha256` | Name of the template the message was rendered from, and SHA-256 of that template |
+| `message_language` | Language of the message |
+| `message_attachments` | Attachments, one per line: SHA-256, a space, the file name (free text; absent without attachment) |
+| `relay_response` | Answer of the sending service to the submission, verbatim (free text) |
+| `server_response` | Answer of the recipient's mail server to the delivery, verbatim (free text) |
+
+The body of the message is not part of the proof and is not kept.
+
+The canonical text has one value per line, joined by a line feed, without a final line feed. A value of fixed shape is written as is. A free text enters by the hexadecimal SHA-256 of its exact bytes, so that a line break of its own cannot shift the lines; a free text that is absent enters as the SHA-256 of the empty string.
+
+The *submission* of a message is ten lines: `submitted_at`, `mail_service`, `message_from`, `message_to`, SHA-256 of `message_subject`, `message_template`, `message_template_sha256`, `message_language`, SHA-256 of `message_attachments`, SHA-256 of `relay_response`.
+
+| Event | Lines of the canonical text |
+|---|---|
+| `emission` | `ere-emission:v2`, `ere_id`, `provider_message_id`, then the submission |
+| `remise` | `ere-delivery:v2`, `ere_id`, `delivered_at`, `provider_message_id`, SHA-256 of `server_response`, then `submission:1` and the submission of the message that was delivered, or `submission:0` when the event carries no `submitted_at` |
+| `presentation` | `ere-presentation:v2`, `ere_id`, `ordinal`, `presented_at`, `provider_message_id`, SHA-256 of `server_response`, then `submission:1` and the submission, or `submission:0` |
+
+A verifier that meets a `format` above the versions it knows reports that it must be updated; it does not report the document as failing.
+
 The readable pages of the dossier (the summary, the timeline) are not part of the block. A verifier does not check them line by line; it shows the facts it recomputed, for the reader to compare.
 
 ## 5. The `CONTROLE` line

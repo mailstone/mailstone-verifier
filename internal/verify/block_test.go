@@ -314,3 +314,112 @@ func TestPresentationHashedToTheNanosecond(t *testing.T) {
 		t.Error("an emission was searched")
 	}
 }
+
+// emissionV2 rewrites the emission event of the registered-delivery example
+// with the facts of a version 2 leaf, under the given format, and returns
+// the leaf those facts hash to in version 2.
+func emissionV2(t *testing.T, b *bloc.Block, format string) string {
+	t.Helper()
+	for i, st := range b.Stages {
+		if st.Kind != "emission" {
+			continue
+		}
+		fields := map[string]string{
+			evidence.FieldFormat:         format,
+			evidence.FieldMailService:    "TEM",
+			evidence.FieldMessageFrom:    "service@example.org",
+			evidence.FieldMessageTo:      "marie@banc.test",
+			evidence.FieldMessageSubject: "Vous avez reçu un Envoi Recommandé Électronique",
+			evidence.FieldTemplate:       "ere_recipient_notification",
+			evidence.FieldTemplateSHA256: strings.Repeat("ab", 32),
+			evidence.FieldLanguage:       "fr",
+			evidence.FieldRelayResponse:  "250-2.0.0 Ok\r\n250 2.0.0 queued as 4c1b2a",
+		}
+		for _, f := range st.Facts {
+			fields[f.Name] = f.Value
+		}
+		b.Stages[i].Facts = nil
+		for name, value := range fields {
+			b.Stages[i].Facts = append(b.Stages[i].Facts, bloc.Fact{Name: name, Value: value})
+		}
+		fields[evidence.FieldFormat] = evidence.FormatEmissionV2
+		res, err := evidence.Compute(evidence.StageEmission, fields)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for j := range b.Leaves {
+			if b.Leaves[j].ID == st.ID {
+				b.Leaves[j].Hash = res.LeafHash
+			}
+		}
+		return res.LeafHash
+	}
+	t.Fatal("the example has no emission event")
+	return ""
+}
+
+// An event sealed in version 2 is recomputed from its facts as the block
+// carries them, an answer on several lines included; one byte changed in the
+// relay's answer and the leaf no longer recomputes. (The example's batch was
+// anchored with the version 1 leaf: only the recomputation of the event is
+// looked at here.)
+func TestEventVersion2RecomputedFromTheBlock(t *testing.T) {
+	b, _ := example(t, "ere")
+	emissionV2(t, b, evidence.FormatEmissionV2)
+	raw := text(t, b)
+	r := run(t, append([]Input{dossier(raw, raw)}, files(b)...))
+	okCount := 0
+	for _, c := range r.Checks {
+		if c.Code == "event.leaf" {
+			if c.Status != OK {
+				t.Errorf("event.leaf = %s: %s", c.Status, c.Detail)
+			}
+			okCount++
+		}
+	}
+	if okCount != len(b.Stages) {
+		t.Errorf("%d events recomputed, %d in the block", okCount, len(b.Stages))
+	}
+
+	b, _ = example(t, "ere")
+	emissionV2(t, b, evidence.FormatEmissionV2)
+	for i, st := range b.Stages {
+		if st.Kind != "emission" {
+			continue
+		}
+		for j, f := range st.Facts {
+			if f.Name == evidence.FieldRelayResponse {
+				b.Stages[i].Facts[j].Value = strings.Replace(f.Value, "4c1b2a", "4c1b2b", 1)
+			}
+		}
+	}
+	raw = text(t, b)
+	r = run(t, append([]Input{dossier(raw, raw)}, files(b)...))
+	if s, _ := check(r, "event.leaf"); s != Fail || r.Verdict != VerdictNonConforming {
+		t.Errorf("one byte of the relay's answer changed: event.leaf=%s verdict=%s", s, r.Verdict)
+	}
+}
+
+// An event sealed in a version this verifier does not know is not a defect
+// of the document: the reader is told to update.
+func TestEventInANewerVersion(t *testing.T) {
+	b, _ := example(t, "ere")
+	emissionV2(t, b, "ere-emission:v3")
+	raw := text(t, b)
+	r := run(t, append([]Input{dossier(raw, raw)}, files(b)...))
+	var told bool
+	for _, c := range r.Checks {
+		if c.Code != "event.leaf" {
+			continue
+		}
+		if c.Status == Fail {
+			t.Errorf("event.leaf failed: %s", c.Detail)
+		}
+		if c.Status == Info && strings.Contains(c.Detail, "ere-emission:v3") {
+			told = true
+		}
+	}
+	if !told {
+		t.Error("the reader is not told the event is in a newer version")
+	}
+}
