@@ -4,7 +4,7 @@
 
 # MailStone Verifier
 
-![MailStone Verifier](https://img.shields.io/badge/version-2.4.0-blue)
+![MailStone Verifier](https://img.shields.io/badge/version-2.5.0-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Go Version](https://img.shields.io/badge/go-1.26+-00ADD8?logo=go)
 
@@ -21,7 +21,7 @@ Quatre outils restent disponibles pour contrôler une seule valeur à la main (l
 3. **Vérification Merkle** - Vérifie qu'une empreinte fait partie d'un arbre de Merkle et reconstruit la racine
 4. **Vérification ERE** - Contrôle la signature Ed25519 de la décision du destinataire et recalcule l'empreinte de chaque événement d'un envoi
 
-**Version actuelle : 2.4.0** — voir [CHANGELOG.md](CHANGELOG.md). Nouveautés de la 2.4 : l'ancrage prouvé sans le réseau, à partir du [dossier d'ancrage](docs/FORMAT-mailstone-stellar-anchor-2.md) que porte un Dossier de preuve ; la vérification d'un export de preuves, dont les lignes sont listées dans le résultat et dans le Procès-verbal de vérification ; le registre Stellar comme seconde source, pour un Dossier comme pour un export ; et le service d'horodatage de MailStone parmi les [ancres de confiance](docs/trust-anchors.md).
+**Version actuelle : 2.5.0** — voir [CHANGELOG.md](CHANGELOG.md). Nouveautés de la 2.5 : la version 2 du [dossier d'ancrage](docs/FORMAT-mailstone-stellar-anchor-2.md), environ le tiers de la taille de la version 1, lue comme la version 1 ; la version 2 des évènements des courriels adressés au destinataire d'un envoi recommandé, recalculée à partir des faits du Dossier ; et les Dossiers de preuve produits par le nouveau moteur de mise en page de MailStone. **La version 2.4.0 et les précédentes signalent comme non établis les Dossiers émis désormais : mettez à jour pour les vérifier.**
 
 ---
 

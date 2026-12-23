@@ -4,7 +4,7 @@
 
 # MailStone Verifier
 
-![MailStone Verifier](https://img.shields.io/badge/version-2.4.0-blue)
+![MailStone Verifier](https://img.shields.io/badge/version-2.5.0-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Go Version](https://img.shields.io/badge/go-1.26+-00ADD8?logo=go)
 
@@ -21,7 +21,7 @@ Four tools remain for checking a single value by hand (the advanced mode):
 3. **Merkle Verifier** - Verify that a hash is included in a Merkle tree and reconstruct the root
 4. **ERE Verifier** - Check the recipient's Ed25519 decision signature and recompute the evidence hash of every event of a delivery
 
-**Current version: 2.4.0** — see [CHANGELOG.md](CHANGELOG.md). New in 2.4: the anchoring proven without the network, from the [anchor evidence](docs/FORMAT-mailstone-stellar-anchor-2.md) a proof dossier carries; the verification of an export of proofs, whose rows are listed in the result and in the verification record; the Stellar ledger as a second source, for a dossier and for an export; and MailStone's own timestamping service among the [trust anchors](docs/trust-anchors.md).
+**Current version: 2.5.0** — see [CHANGELOG.md](CHANGELOG.md). New in 2.5: version 2 of the [anchor evidence](docs/FORMAT-mailstone-stellar-anchor-2.md), about a third of the size of version 1, read alongside version 1; version 2 of the events of the mails sent to the recipient of a registered delivery, recomputed from the facts of the dossier; and the proof dossiers produced by MailStone's new layout engine. **Version 2.4.0 and earlier report the dossiers issued from now on as not holding: update to verify them.**
 
 ---
 
