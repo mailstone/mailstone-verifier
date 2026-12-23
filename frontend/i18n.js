@@ -12,7 +12,7 @@
 
 const I18N = {
     en: {
-        'topbar.version': 'v2.4',
+        'topbar.version': 'v2.5',
         'topbar.export': 'Export',
         'topbar.exportTitle': 'Export the report of this session',
         'topbar.exportTxt': 'Text report (.txt)',
@@ -310,7 +310,7 @@ const I18N = {
         'copy.failed': 'Failed to copy to clipboard',
     },
     fr: {
-        'topbar.version': 'v2.4',
+        'topbar.version': 'v2.5',
         'topbar.export': 'Exporter',
         'topbar.exportTitle': 'Exporter le rapport de cette session',
         'topbar.exportTxt': 'Rapport texte (.txt)',
