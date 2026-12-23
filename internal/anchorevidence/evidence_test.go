@@ -8,10 +8,14 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/stellar/go-stellar-sdk/xdr"
 )
 
 // Reference anchors, read once from the public history archives and kept
-// in testdata.
+// in testdata, in both versions of the format: "<file>" is version 1, kept
+// as it was collected when that version was the current one, and v2(file)
+// is version 2.
 var references = []struct {
 	file    string
 	network string
@@ -70,10 +74,29 @@ func loadReference(t *testing.T, file string) *Evidence {
 	return ev
 }
 
+// v2 names the version 2 file of a reference.
+func v2(file string) string { return strings.TrimSuffix(file, ".json.gz") + "-v2.json.gz" }
+
 func TestVerifyReference(t *testing.T) {
 	for _, ref := range references {
+		for _, file := range []string{ref.file, v2(ref.file)} {
+			testVerifyReference(t, file, ref.txHash, ref.ledger, ref.root, ref.orgs)
+		}
+	}
+}
+
+func testVerifyReference(t *testing.T, file, txHash string, ledger uint32, root string, orgs int) {
+	ref := struct {
+		file, txHash, root string
+		ledger             uint32
+		orgs               int
+	}{file, txHash, root, ledger, orgs}
+	{
 		t.Run(ref.file, func(t *testing.T) {
 			ev := loadReference(t, ref.file)
+			if want := map[bool]string{false: FormatV1, true: FormatV2}[strings.HasSuffix(ref.file, "-v2.json.gz")]; ev.Format != want {
+				t.Fatalf("reference file is %s, want %s", ev.Format, want)
+			}
 			if ev.TxHash != ref.txHash || ev.Ledger != ref.ledger || ev.MerkleRoot != ref.root {
 				t.Fatalf("reference file does not match: %s ledger %d", ev.TxHash, ev.Ledger)
 			}
@@ -125,7 +148,11 @@ func TestVerifyRejects(t *testing.T) {
 		mutate func(ev *Evidence, opt *Options)
 		check  Check
 	}{
-		{"unknown format", func(ev *Evidence, _ *Options) { ev.Format = "mailstone-stellar-anchor/2" }, CheckFormat},
+		{"unknown format", func(ev *Evidence, _ *Options) { ev.Format = "mailstone-stellar-anchor/3" }, CheckFormat},
+		{"version 2 named on a version 1 document", func(ev *Evidence, _ *Options) { ev.Format = FormatV2 }, CheckFormat},
+		{"result set added to version 1", func(ev *Evidence, _ *Options) {
+			ev.ResultSetXDR = loadReference(t, v2(ref.file)).ResultSetXDR
+		}, CheckFormat},
 		{"missing header", func(ev *Evidence, _ *Options) { ev.LedgerHeaderXDR = "" }, CheckFormat},
 		{"trailing bytes", func(ev *Evidence, _ *Options) {
 			b, _ := base64.StdEncoding.DecodeString(ev.ResultXDR)
@@ -199,6 +226,135 @@ func TestVerifyRejectsForeignTxSet(t *testing.T) {
 	}
 }
 
+// Version 2: what ties the transaction to the ledger is the result set.
+func TestVerifyRejectsV2(t *testing.T) {
+	ref := references[0]
+	root := mustHex(t, ref.root)
+	account := loadReference(t, ref.file).Account
+	// resultSet rewrites the result set of the document.
+	resultSet := func(ev *Evidence, fn func(set *xdr.TransactionResultSet)) {
+		var set xdr.TransactionResultSet
+		if err := set.UnmarshalBinary(mustB64(t, ev.ResultSetXDR)); err != nil {
+			t.Fatal(err)
+		}
+		fn(&set)
+		b, err := set.MarshalBinary()
+		if err != nil {
+			t.Fatal(err)
+		}
+		ev.ResultSetXDR = base64.StdEncoding.EncodeToString(b)
+	}
+	mine := func(set *xdr.TransactionResultSet) int {
+		for i := range set.Results {
+			if hex.EncodeToString(set.Results[i].TransactionHash[:]) == ref.txHash {
+				return i
+			}
+		}
+		t.Fatal("transaction absent from the reference result set")
+		return -1
+	}
+	cases := []struct {
+		name   string
+		mutate func(ev *Evidence)
+		check  Check
+	}{
+		{"version 1 named on a version 2 document", func(ev *Evidence) { ev.Format = FormatV1 }, CheckFormat},
+		{"missing result set", func(ev *Evidence) { ev.ResultSetXDR = "" }, CheckFormat},
+		{"transaction set kept", func(ev *Evidence) { ev.TxSetXDR = loadReference(t, ref.file).TxSetXDR }, CheckFormat},
+		{"single result kept", func(ev *Evidence) { ev.ResultXDR = loadReference(t, ref.file).ResultXDR }, CheckFormat},
+		{"trailing bytes", func(ev *Evidence) {
+			ev.ResultSetXDR = base64.StdEncoding.EncodeToString(append(mustB64(t, ev.ResultSetXDR), 0, 0, 0, 0))
+		}, CheckFormat},
+		{"result set of another ledger", func(ev *Evidence) {
+			ev.ResultSetXDR = loadReference(t, v2(references[1].file)).ResultSetXDR
+		}, CheckInclusion},
+		{"transaction removed from the result set", func(ev *Evidence) {
+			resultSet(ev, func(set *xdr.TransactionResultSet) {
+				i := mine(set)
+				set.Results = append(set.Results[:i], set.Results[i+1:]...)
+			})
+		}, CheckInclusion},
+		{"transaction added to a foreign result set", func(ev *Evidence) {
+			var own xdr.TransactionResultPair
+			resultSet(ev, func(set *xdr.TransactionResultSet) { own = set.Results[mine(set)] })
+			ev.ResultSetXDR = loadReference(t, v2(references[1].file)).ResultSetXDR
+			resultSet(ev, func(set *xdr.TransactionResultSet) { set.Results = append(set.Results, own) })
+		}, CheckInclusion},
+		{"another result altered", func(ev *Evidence) {
+			resultSet(ev, func(set *xdr.TransactionResultSet) {
+				i := (mine(set) + 1) % len(set.Results)
+				set.Results[i].Result.FeeCharged++
+			})
+		}, CheckInclusion},
+		{"failed transaction", func(ev *Evidence) {
+			resultSet(ev, func(set *xdr.TransactionResultSet) {
+				set.Results[mine(set)].Result.Result = xdr.TransactionResultResult{Code: xdr.TransactionResultCodeTxBadSeq}
+			})
+		}, CheckResult},
+		{"transaction listed twice", func(ev *Evidence) {
+			resultSet(ev, func(set *xdr.TransactionResultSet) { set.Results = append(set.Results, set.Results[mine(set)]) })
+		}, CheckInclusion},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			ev := loadReference(t, v2(ref.file))
+			c.mutate(ev)
+			_, err := Verify(ev, Options{ExpectedRoot: root, Accounts: []string{account}})
+			var ve *Error
+			if !errors.As(err, &ve) {
+				t.Fatalf("expected a verification error, got %v", err)
+			}
+			if ve.Check != c.check {
+				t.Fatalf("failed at %q, want %q (%v)", ve.Check, c.check, err)
+			}
+		})
+	}
+}
+
+// The two versions of an anchor describe the same ledger, and version 2 is
+// the smaller one.
+func TestVersion2IsSmaller(t *testing.T) {
+	for _, ref := range references {
+		one, two := loadReference(t, ref.file), loadReference(t, v2(ref.file))
+		if one.LedgerHeaderXDR != two.LedgerHeaderXDR || one.EnvelopeXDR != two.EnvelopeXDR || one.TxHash != two.TxHash {
+			t.Fatalf("%s: the two versions do not describe the same anchor", ref.file)
+		}
+		a, _ := one.Marshal()
+		b, _ := two.Marshal()
+		t.Logf("%s: transaction set %d bytes, result set %d bytes; compressed document %d -> %d bytes",
+			ref.file, len(mustB64(t, one.TxSetXDR)), len(mustB64(t, two.ResultSetXDR)), len(a), len(b))
+		if len(b) >= len(a) {
+			t.Errorf("%s: version 2 (%d bytes) is not smaller than version 1 (%d bytes)", ref.file, len(b), len(a))
+		}
+	}
+}
+
+// A version of the format above the ones known is told apart from a
+// document that is simply not an anchor evidence.
+func TestNewerFormat(t *testing.T) {
+	for format, newer := range map[string]bool{
+		"mailstone-stellar-anchor/3":  true,
+		"mailstone-stellar-anchor/12": true,
+		"mailstone-stellar-anchor/0":  false,
+		"mailstone-stellar-anchor/":   false,
+		"mailstone-stellar-anchor/2b": false,
+		"mailstone-stellar-anchor/-3": false,
+		"mailstone-preuve/3":          false,
+		"":                            false,
+	} {
+		ev := loadReference(t, v2(references[0].file))
+		ev.Format = format
+		_, err := Verify(ev, Options{ExpectedRoot: mustHex(t, references[0].root), Accounts: []string{ev.Account}})
+		var ve *Error
+		if !errors.As(err, &ve) || ve.Check != CheckFormat {
+			t.Fatalf("%q: want a format failure, got %v", format, err)
+		}
+		if errors.Is(err, ErrFormatNewer) != newer {
+			t.Errorf("%q: newer = %v, want %v", format, !newer, newer)
+		}
+	}
+}
+
 func TestEpochAt(t *testing.T) {
 	for ledger, want := range map[uint32]int{62319687: 5, 63486399: 5, 63486400: 5, 64154432: 6, 64160767: 6, 64160768: 7, 66012533: 7} {
 		if got := publicTrust.EpochAt(ledger).Threshold; got != want {
@@ -227,6 +383,15 @@ func TestUnmarshalRefusesGarbage(t *testing.T) {
 	}
 }
 
+func mustB64(t *testing.T, s string) []byte {
+	t.Helper()
+	b, err := base64.StdEncoding.DecodeString(s)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return b
+}
+
 // A list that knows too few of the validators that signed answers "update
 // the verifier", which a caller can tell from an evidence that does not hold.
 func TestVerifyOutdatedList(t *testing.T) {
@@ -245,5 +410,36 @@ func TestVerifyOutdatedList(t *testing.T) {
 	ev.SCPEnvelopesXDR = nil
 	if _, err := Verify(ev, Options{ExpectedRoot: mustHex(t, ref.root), Accounts: []string{ev.Account}}); err == nil || errors.Is(err, ErrTrustOutdated) {
 		t.Fatalf("no message at all: %v", err)
+	}
+}
+
+// A PDF can carry anchors of both versions (stages anchored before and
+// after the change of format): each one is read and verified on its own.
+func TestBundleMixesVersions(t *testing.T) {
+	one, two := loadReference(t, references[1].file), loadReference(t, v2(references[0].file))
+	raw, err := NewBundle(one, two).JSON()
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := ParseBundle(raw)
+	if err != nil || len(b.Anchors) != 2 {
+		t.Fatalf("bundle: %v", err)
+	}
+	for i, ref := range []int{1, 0} {
+		ev := b.Find(references[ref].txHash)
+		if ev == nil {
+			t.Fatalf("anchor %d not found", i)
+		}
+		if _, err := Verify(ev, Options{ExpectedRoot: mustHex(t, references[ref].root), Accounts: []string{ev.Account}}); err != nil {
+			t.Fatalf("anchor %d (%s): %v", i, ev.Format, err)
+		}
+	}
+	// A single version 2 document is accepted where a bundle is expected.
+	single, err := two.Marshal()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if b, err := ParseBundle(single); err != nil || len(b.Anchors) != 1 || b.Anchors[0].Format != FormatV2 {
+		t.Fatalf("single version 2 document: %v", err)
 	}
 }

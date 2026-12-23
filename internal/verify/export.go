@@ -489,7 +489,7 @@ func (v *legacyRun) exportItem(it *exportItem, read func(string) ([]byte, error)
 		parts = append(parts, m("export.anchor.fail"))
 	case a.Evidence == "foreign-account":
 		parts = append(parts, m("export.anchor.foreign"))
-	case a.Evidence == "outdated-list":
+	case a.Evidence == "outdated-list", a.Evidence == "newer-format":
 		parts = append(parts, m("export.anchor.outdated"))
 	default:
 		v.r.Export.NoEvidence++
@@ -635,6 +635,9 @@ func (v *legacyRun) exportConclude(items int) {
 	}
 	if s.Unanchored > 0 {
 		r.explanation = append(r.explanation, m("why.export.unanchored", s.Unanchored))
+	}
+	if v.newerFormat {
+		r.explanation = append(r.explanation, m("why.evidence.newer"))
 	}
 	if v.outdated {
 		r.explanation = append(r.explanation, m("why.evidence.outdated"))

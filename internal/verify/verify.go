@@ -139,8 +139,8 @@ type Anchoring struct {
 	Account      string `json:"account,omitempty"`
 	Source       string `json:"source,omitempty"`
 	// Evidence is the outcome of the anchor evidence, verified without the
-	// network: "absent", "verified", "foreign-account", "outdated-list" or
-	// "failed". When verified, LedgerNumber, LedgerTime and Account are
+	// network: "absent", "verified", "foreign-account", "outdated-list",
+	// "newer-format" or "failed". When verified, LedgerNumber, LedgerTime and Account are
 	// those the evidence proves.
 	Evidence string `json:"evidence"`
 	// EvidenceFrom: "dossier" (carried by the sealed proof dossier) or the
@@ -351,7 +351,8 @@ func looksLikeEvidence(b []byte) bool {
 	if len(b) > 512 {
 		b = b[:512]
 	}
-	return bytes.Contains(b, []byte(`"`+anchorevidence.Format)) // the bundle format has the same prefix
+	// Every version of the format, and the bundle of several evidence.
+	return bytes.Contains(b, []byte(`"mailstone-stellar-anchor/`)) || bytes.Contains(b, []byte(`"`+anchorevidence.BundleFormat))
 }
 
 // maxFiles bounds what one run reads: a folder dropped by mistake (a home
@@ -556,10 +557,11 @@ type legacyRun struct {
 
 	// Anchor evidence: the one the proof dossier carries, and the files
 	// handed over (index in r.Files → their content).
-	carried    *anchorevidence.Bundle
-	carriedErr error
-	handed     []handedEvidence
-	outdated   bool // an evidence needs a validator list newer than this version's
+	carried     *anchorevidence.Bundle
+	carriedErr  error
+	handed      []handedEvidence
+	outdated    bool // an evidence needs a validator list newer than this version's
+	newerFormat bool // an evidence is in a version of its format this version does not know
 
 	foreignAccount bool // an anchoring was sent by an account that is not MailStone's
 	unknownNetwork bool
@@ -675,6 +677,11 @@ func (v *legacyRun) stages() {
 		}
 		v.stageStep(st, res, err)
 		switch {
+		case errors.Is(err, evidence.ErrNewerFormat):
+			// Sealed in a version of the leaf this version does not know:
+			// nothing is wrong with the document, the leaf cannot be
+			// recomputed here. Its anchoring is still checked below.
+			v.r.add("event.leaf", Info, subject, m("event.newer", st.Fields[evidence.FieldFormat]))
 		case err != nil:
 			v.r.add("event.leaf", Fail, subject, m("event.hash.err", err.Error()))
 		case strings.ToLower(res.LeafHash) != st.LeafHash:

@@ -204,3 +204,124 @@ func TestAnchorEvidenceAndLedger(t *testing.T) {
 		t.Fatalf("aged out: ledger=%s evidence=%s verdict=%s origin=%s", a.Ledger, a.Evidence, r.Verdict, r.Origin)
 	}
 }
+
+// bundleV2 is the evidence of the same dossier in version 2 of the format
+// (result set of the ledger in place of its transaction set).
+func bundleV2(t *testing.T, name string) *anchorevidence.Bundle {
+	t.Helper()
+	z, err := os.ReadFile("testdata/anchor/" + name + ".anchors-v2.json.gz")
+	if err != nil {
+		t.Fatal(err)
+	}
+	bd, err := anchorevidence.ParseBundle(z)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return bd
+}
+
+// Version 2 of the evidence proves the same anchorings, and a dossier may
+// carry both versions: a stage anchored before the change, one after.
+func TestAnchorEvidenceVersion2(t *testing.T) {
+	for name, want := range map[string]int{"mail": 1, "ere": 2} {
+		in, _, _ := anchored(t, name)
+		v1, v2 := bundle(t, name), bundleV2(t, name)
+		for _, e := range v2.Anchors {
+			if e.Format != anchorevidence.FormatV2 || e.TxSetXDR != "" {
+				t.Fatalf("%s: test evidence is %s", name, e.Format)
+			}
+		}
+		in.Anchors = v2
+		r := run(t, []Input{in})
+		if r.Verdict != VerdictConforming || len(r.Anchorings) != want {
+			t.Fatalf("%s: verdict=%s anchorings=%d", name, r.Verdict, len(r.Anchorings))
+		}
+		// Same facts as version 1 proves.
+		in1, _, _ := anchored(t, name)
+		in1.Anchors = v1
+		r1 := run(t, []Input{in1})
+		for i, a := range r.Anchorings {
+			b := r1.Anchorings[i]
+			if a.Evidence != "verified" || a.LedgerNumber != b.LedgerNumber || a.LedgerTime != b.LedgerTime || a.Account != b.Account || a.Threshold != b.Threshold {
+				t.Errorf("%s: version 2 proves %+v, version 1 %+v", name, a, b)
+			}
+		}
+		if s, n := check(r, "anchor.evidence"); s != OK || n != want {
+			t.Errorf("%s: anchor.evidence = %s ×%d", name, s, n)
+		}
+	}
+	// Both versions in one dossier.
+	in, _, _ := anchored(t, "ere")
+	mixed := bundle(t, "ere")
+	mixed.Anchors[1] = bundleV2(t, "ere").Find(mixed.Anchors[1].TxHash)
+	in.Anchors = mixed
+	if r := run(t, []Input{in}); r.Verdict != VerdictConforming || r.Anchorings[0].Evidence != "verified" || r.Anchorings[1].Evidence != "verified" {
+		t.Fatalf("mixed versions: verdict=%s %+v", r.Verdict, r.Anchorings)
+	}
+}
+
+// A version 2 evidence whose result set was altered does not hold.
+func TestAnchorEvidenceVersion2Altered(t *testing.T) {
+	in, _, _ := anchored(t, "mail")
+	bd := bundleV2(t, "mail")
+	raw, err := base64.StdEncoding.DecodeString(bd.Anchors[0].ResultSetXDR)
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw[len(raw)-1] ^= 1
+	bd.Anchors[0].ResultSetXDR = base64.StdEncoding.EncodeToString(raw)
+	in.Anchors = bd
+	r := run(t, []Input{in})
+	if r.Verdict != VerdictNonConforming || r.Anchorings[0].Evidence != "failed" {
+		t.Fatalf("verdict=%s evidence=%s", r.Verdict, r.Anchorings[0].Evidence)
+	}
+}
+
+// An evidence in a version of the format this verifier does not know yet is
+// not held against the dossier: the reader is told to update.
+func TestAnchorEvidenceNewerFormat(t *testing.T) {
+	in, _, _ := anchored(t, "mail")
+	bd := bundleV2(t, "mail")
+	bd.Anchors[0].Format = "mailstone-stellar-anchor/3"
+	in.Anchors = bd
+	r := run(t, []Input{in})
+	if r.Verdict == VerdictNonConforming || r.Anchorings[0].Evidence != "newer-format" {
+		t.Fatalf("verdict=%s evidence=%s", r.Verdict, r.Anchorings[0].Evidence)
+	}
+	if s, _ := check(r, "anchor.evidence"); s != Info {
+		t.Fatalf("anchor.evidence = %s", s)
+	}
+	if fr := strings.Join(r.Localize(FR).Explanation, " "); !strings.Contains(fr, "format plus récent") || !strings.Contains(fr, "mettez à jour") {
+		t.Fatalf("the explanation does not ask for an update: %s", fr)
+	}
+	// A format that is not an anchor evidence at all still fails.
+	bd.Anchors[0].Format = "something-else/1"
+	in.Anchors = bd
+	if r := run(t, []Input{in}); r.Anchorings[0].Evidence != "failed" {
+		t.Fatalf("unknown format: evidence=%s", r.Anchorings[0].Evidence)
+	}
+}
+
+func TestLooksLikeEvidence(t *testing.T) {
+	for _, name := range []string{"mail.anchors.json.gz", "mail.anchors-v2.json.gz"} {
+		z, err := os.ReadFile("testdata/anchor/" + name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !looksLikeEvidence(z) {
+			t.Errorf("%s is not recognised as an anchor evidence", name)
+		}
+	}
+	for _, ev := range bundleV2(t, "mail").Anchors {
+		single, err := ev.Marshal()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !looksLikeEvidence(single) {
+			t.Error("a single version 2 evidence is not recognised")
+		}
+	}
+	if looksLikeEvidence([]byte(`{"format":"mailstone-preuve/1"}`)) {
+		t.Error("a proof block is taken for an anchor evidence")
+	}
+}

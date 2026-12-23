@@ -21,7 +21,7 @@ Four tools remain for checking a single value by hand (the advanced mode):
 3. **Merkle Verifier** - Verify that a hash is included in a Merkle tree and reconstruct the root
 4. **ERE Verifier** - Check the recipient's Ed25519 decision signature and recompute the evidence hash of every event of a delivery
 
-**Current version: 2.4.0** — see [CHANGELOG.md](CHANGELOG.md). New in 2.4: the anchoring proven without the network, from the [anchor evidence](docs/FORMAT-mailstone-stellar-anchor-1.md) a proof dossier carries; the verification of an export of proofs, whose rows are listed in the result and in the verification record; the Stellar ledger as a second source, for a dossier and for an export; and MailStone's own timestamping service among the [trust anchors](docs/trust-anchors.md).
+**Current version: 2.4.0** — see [CHANGELOG.md](CHANGELOG.md). New in 2.4: the anchoring proven without the network, from the [anchor evidence](docs/FORMAT-mailstone-stellar-anchor-2.md) a proof dossier carries; the verification of an export of proofs, whose rows are listed in the result and in the verification record; the Stellar ledger as a second source, for a dossier and for an export; and MailStone's own timestamping service among the [trust anchors](docs/trust-anchors.md).
 
 ---
 
@@ -30,7 +30,7 @@ Four tools remain for checking a single value by hand (the advanced mode):
 - ✅ **Verify a proof from its files** - Drop the proof dossier with the content proof, the attachments or the deposit receipt (or a folder holding them); each file gets its own result, and one attachment with the proof is enough
 - ✅ **Integrity and origin, separately** - "Conforming — issued by MailStone", "Conforming — test document", "Intact — origin not established" or "Not conforming"; the origin rests on [trust anchors](docs/trust-anchors.md) compiled into the tool, never on what the document says of itself
 - ✅ **Electronic seal** - A file changed after it was sealed is rejected, down to one byte appended
-- ✅ **Anchoring proven without the network** - A proof dossier carries the [anchor evidence](docs/FORMAT-mailstone-stellar-anchor-1.md) of each anchoring: the Stellar transaction, its ledger and the validators' signatures; the result does not depend on what a server still keeps of the history
+- ✅ **Anchoring proven without the network** - A proof dossier carries the [anchor evidence](docs/FORMAT-mailstone-stellar-anchor-2.md) of each anchoring: the Stellar transaction, its ledger and the validators' signatures; the result does not depend on what a server still keeps of the history
 - ✅ **Export of proofs** - Drop the ZIP archive downloaded from MailStone for a folder or an account: each row is verified from the archive alone (fingerprint, Merkle path, timestamp token, anchoring), and a file handed over with it is compared with its fingerprint
 - ✅ **Stellar ledger, on request** - A second source: the anchoring transaction must carry the Merkle root and come from a MailStone account; only transaction hashes are sent
 - ✅ **Verification record** - A PDF (and JSON) stating the verdict, the fingerprint of every file, each check, and the fingerprint of the executable that ran

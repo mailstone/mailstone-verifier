@@ -76,7 +76,7 @@ func ParseBundle(b []byte) (*Bundle, error) {
 			}
 		}
 		return &out, nil
-	case Format:
+	case FormatV1, FormatV2:
 		var ev Evidence
 		if err := json.Unmarshal(raw, &ev); err != nil {
 			return nil, fmt.Errorf("anchorevidence: json: %w", err)

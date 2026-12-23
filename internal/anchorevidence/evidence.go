@@ -1,7 +1,17 @@
 // Package anchorevidence implements the Stellar anchor evidence file
-// ("mailstone-stellar-anchor/1"): the data that proves, with no network
-// access, that a MailStone Merkle root was written into a given ledger of
-// the Stellar network and that the network validated that ledger.
+// ("mailstone-stellar-anchor/2", and "/1" before it): the data that proves,
+// with no network access, that a MailStone Merkle root was written into a
+// given ledger of the Stellar network and that the network validated that
+// ledger.
+//
+// The two versions differ by the piece that ties the transaction to the
+// ledger header. Version 1 carries the transaction set of the ledger
+// (header field scpValue.txSetHash) and the result of the transaction on its
+// own. Version 2 carries the result set of the ledger (header field
+// txSetResultHash) and nothing else: the result set names every transaction
+// applied in the ledger by its hash, with its result, so it proves both that
+// the transaction is in the ledger and that it succeeded, for about a
+// quarter of the size. A verifier reads both versions.
 //
 // The package is self-contained on purpose (Stellar XDR types and the
 // standard library only) so the desktop verifier can vendor it as is.
@@ -20,9 +30,11 @@ import (
 )
 
 const (
-	// Format identifies the data layout. A verifier refuses a version it
-	// does not know.
-	Format = "mailstone-stellar-anchor/1"
+	// FormatV1 and FormatV2 identify the data layout. A verifier refuses a
+	// version it does not know. Format is the one produced today.
+	FormatV1 = "mailstone-stellar-anchor/1"
+	FormatV2 = "mailstone-stellar-anchor/2"
+	Format   = FormatV2
 
 	// CatalogKey is the private key of the PDF catalog that points to the
 	// gzip-compressed evidence stream.
@@ -35,8 +47,9 @@ const (
 	PassphraseTestnet = "Test SDF Network ; September 2015"
 
 	// maxDecodedSize bounds what Unmarshal accepts once inflated. The
-	// largest transaction set measured is a few hundred kilobytes; the
-	// bound leaves a wide margin and stops a decompression bomb.
+	// largest transaction set measured is a few hundred kilobytes (a
+	// result set is smaller); the bound leaves a wide margin and stops a
+	// decompression bomb.
 	maxDecodedSize = 32 << 20
 
 	// CheckpointFrequency is the number of ledgers per history archive
@@ -55,7 +68,8 @@ type Collected struct {
 }
 
 // Evidence is the JSON document. Binary fields are standard base64, hashes
-// are lower-case hexadecimal.
+// are lower-case hexadecimal. ResultXDR and TxSetXDR belong to version 1,
+// ResultSetXDR to version 2.
 type Evidence struct {
 	Format            string    `json:"format"`
 	Network           string    `json:"network"`
@@ -66,18 +80,20 @@ type Evidence struct {
 	Ledger            uint32    `json:"ledger"`
 	CloseTime         string    `json:"close_time"`
 	EnvelopeXDR       string    `json:"envelope_xdr"`
-	ResultXDR         string    `json:"result_xdr"`
+	ResultXDR         string    `json:"result_xdr,omitempty"`
 	LedgerHeaderXDR   string    `json:"ledger_header_xdr"`
 	LedgerHash        string    `json:"ledger_hash"`
 	Checkpoint        uint32    `json:"checkpoint"`
-	TxSetXDR          string    `json:"tx_set_xdr"`
+	TxSetXDR          string    `json:"tx_set_xdr,omitempty"`
+	ResultSetXDR      string    `json:"result_set_xdr,omitempty"`
 	SCPEnvelopesXDR   []string  `json:"scp_envelopes_xdr"`
 	QuorumSetXDR      string    `json:"quorum_set_xdr"`
 	Collected         Collected `json:"collected"`
 }
 
 // Parts carries the raw (binary) pieces of an evidence file, as stored in
-// the database. Build turns them into the JSON document.
+// the database. Build turns them into the JSON document: version 2 when
+// ResultSet is there, version 1 (Result and TxSet) otherwise.
 type Parts struct {
 	Network      string
 	MerkleRoot   []byte
@@ -88,6 +104,7 @@ type Parts struct {
 	LedgerHeader []byte
 	LedgerHash   []byte
 	TxSet        []byte
+	ResultSet    []byte
 	SCPEnvelopes [][]byte
 	QuorumSet    []byte
 	Source       string
@@ -133,7 +150,7 @@ func Build(p Parts) (*Evidence, error) {
 	}
 	b64 := base64.StdEncoding.EncodeToString
 	ev := &Evidence{
-		Format:            Format,
+		Format:            FormatV1,
 		Network:           p.Network,
 		NetworkPassphrase: pass,
 		Account:           account,
@@ -142,13 +159,18 @@ func Build(p Parts) (*Evidence, error) {
 		Ledger:            p.Ledger,
 		CloseTime:         time.Unix(int64(header.ScpValue.CloseTime), 0).UTC().Format(time.RFC3339),
 		EnvelopeXDR:       b64(p.Envelope),
-		ResultXDR:         b64(p.Result),
 		LedgerHeaderXDR:   b64(p.LedgerHeader),
 		LedgerHash:        hex.EncodeToString(p.LedgerHash),
 		Checkpoint:        Checkpoint(p.Ledger),
-		TxSetXDR:          b64(p.TxSet),
 		QuorumSetXDR:      b64(p.QuorumSet),
 		Collected:         Collected{Source: p.Source},
+	}
+	if len(p.ResultSet) > 0 {
+		ev.Format = FormatV2
+		ev.ResultSetXDR = b64(p.ResultSet)
+	} else {
+		ev.ResultXDR = b64(p.Result)
+		ev.TxSetXDR = b64(p.TxSet)
 	}
 	if !p.CollectedAt.IsZero() {
 		ev.Collected.At = p.CollectedAt.UTC().Format(time.RFC3339)
